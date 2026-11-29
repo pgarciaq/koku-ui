@@ -12,6 +12,11 @@ const { useIsVisualInsightsToggleEnabled } = require('components/featureToggle')
 
 const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>;
 
+// A chart's ariaTitle republishes the visible heading's text so screen readers
+// get a name for the graphic. Query the visible one rather than relaxing the
+// assertion to getAllByText, which would also pass if the heading disappeared.
+const getVisibleText = (text: string) => screen.getAllByText(text).find(el => !el.closest('svg'));
+
 describe('SavingsWaterfallChart', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -105,7 +110,7 @@ describe('SavingsWaterfallChart', () => {
     render(<SavingsWaterfallChart />, { wrapper });
 
     await waitFor(() => {
-      expect(screen.getByText('Potential Savings by Category')).toBeTruthy();
+      expect(getVisibleText('Potential Savings by Category')).toBeTruthy();
     });
   });
 
@@ -123,7 +128,7 @@ describe('SavingsWaterfallChart', () => {
     render(<SavingsWaterfallChart />, { wrapper });
 
     await waitFor(() => {
-      expect(screen.getByText('Potential Savings by Category')).toBeTruthy();
+      expect(getVisibleText('Potential Savings by Category')).toBeTruthy();
       expect(screen.getByText(/Total estimated.*\$1,234\.56.*USD\/month/)).toBeTruthy();
     });
   });
@@ -147,7 +152,7 @@ describe('SavingsWaterfallChart', () => {
     render(<SavingsWaterfallChart />, { wrapper });
 
     await waitFor(() => {
-      expect(screen.getByText('Potential Savings by Category')).toBeTruthy();
+      expect(getVisibleText('Potential Savings by Category')).toBeTruthy();
     });
   });
 });

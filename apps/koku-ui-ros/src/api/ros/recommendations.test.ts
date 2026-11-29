@@ -18,7 +18,9 @@ test('api run reports calls namespace endpoint', () => {
 test('api run report by id calls axios get', () => {
   const query = 'abc-123';
   runRosReport(RosType.namespace, query);
-  expect(axiosInstance.get).toHaveBeenCalledWith(`recommendations/openshift/namespace/${query}`);
+  // Detail reads always ask for the explanation block (getDetailQueryParams);
+  // the backend allows `include` on these routes (queryvocab `:247`).
+  expect(axiosInstance.get).toHaveBeenCalledWith(`recommendations/openshift/namespace/${query}?include=explanation`);
 });
 
 test('api run report without query calls axios get', () => {

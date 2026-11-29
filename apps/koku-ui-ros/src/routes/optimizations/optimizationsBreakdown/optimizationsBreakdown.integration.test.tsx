@@ -8,12 +8,14 @@ import { data } from './data';
 import OptimizationsBreakdown from './optimizationsBreakdown';
 
 const queryStateName = 'optimizationsDetailsState';
+// useBreakdownProjection reads `term`/`engine` from the list page's navigation
+// state (the pre-projection keys were `interval`/`optimizationType`).
 const mockLocation = {
   search: '?id=test-id',
   state: {
     [queryStateName]: {
-      interval: Interval.medium_term,
-      optimizationType: OptimizationType.performance,
+      term: Interval.medium_term,
+      engine: OptimizationType.performance,
     },
   },
 };
@@ -49,17 +51,19 @@ jest.mock('store/ros', () => ({
   },
 }));
 
+// The projection refactor moved term/engine off the breadcrumb header and onto
+// the configuration card, so that card is where the route-state sync is observed.
 jest.mock('./optimizationsBreakdownHeader', () => ({
-  OptimizationsBreakdownHeader: ({ currentInterval, optimizationType }: any) => (
-    <div>
-      <span data-testid="header-interval">{currentInterval}</span>
-      <span data-testid="header-optimization-type">{optimizationType}</span>
-    </div>
-  ),
+  OptimizationsBreakdownHeader: () => null,
 }));
 
 jest.mock('./optimizationsBreakdownConfiguration', () => ({
-  OptimizationsBreakdownConfiguration: () => <div data-testid="configuration" />,
+  OptimizationsBreakdownConfiguration: ({ currentInterval, optimizationType }: any) => (
+    <div>
+      <span data-testid="configuration-interval">{currentInterval}</span>
+      <span data-testid="configuration-optimization-type">{optimizationType}</span>
+    </div>
+  ),
 }));
 
 jest.mock('./optimizationsBreakdownUtilization', () => ({
@@ -82,8 +86,8 @@ describe('OptimizationsBreakdown', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId('header-interval')).toHaveTextContent(Interval.medium_term);
+      expect(screen.getByTestId('configuration-interval')).toHaveTextContent(Interval.medium_term);
     });
-    expect(screen.getByTestId('header-optimization-type')).toHaveTextContent(OptimizationType.performance);
+    expect(screen.getByTestId('configuration-optimization-type')).toHaveTextContent(OptimizationType.performance);
   });
 });

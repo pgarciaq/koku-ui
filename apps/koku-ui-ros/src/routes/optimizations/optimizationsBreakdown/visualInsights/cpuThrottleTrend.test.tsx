@@ -8,8 +8,6 @@ jest.mock('routes/components/charts/common/chartUtils', () => ({
   getResizeObserver: jest.fn(() => jest.fn()),
 }));
 
-jest.mock('routes/components/charts/theme', () => ({}));
-
 const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>;
 
 describe('CpuThrottleTrend', () => {

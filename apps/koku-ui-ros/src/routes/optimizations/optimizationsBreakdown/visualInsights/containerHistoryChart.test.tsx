@@ -9,9 +9,12 @@ jest.mock('routes/components/charts/common/chartUtils', () => ({
   getResizeObserver: jest.fn(() => jest.fn()),
 }));
 
-jest.mock('routes/components/charts/theme', () => ({}));
-
 const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>;
+
+// A chart's ariaTitle republishes the visible heading's text so screen readers
+// get a name for the graphic. Query the visible one rather than relaxing the
+// assertion to getAllByText, which would also pass if the heading disappeared.
+const getVisibleText = (text: string) => screen.getAllByText(text).find(el => !el.closest('svg'));
 
 const makeSampleRow = (overrides: Partial<HistoryRow> = {}): HistoryRow => ({
   recorded_at: '2026-06-15T12:00:00Z',
@@ -45,8 +48,8 @@ describe('ContainerHistoryChart', () => {
     ];
     const { container } = render(<ContainerHistoryChart data={data} />, { wrapper });
     expect(screen.queryByText('No recommendation history available for this container.')).toBeNull();
-    expect(screen.getByText('CPU Recommendation Trend')).toBeTruthy();
-    expect(screen.getByText('Memory Recommendation Trend')).toBeTruthy();
+    expect(getVisibleText('CPU Recommendation Trend')).toBeTruthy();
+    expect(getVisibleText('Memory Recommendation Trend')).toBeTruthy();
     expect(container.querySelector('div')).toBeTruthy();
   });
 

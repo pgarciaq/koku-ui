@@ -9,9 +9,12 @@ jest.mock('routes/components/charts/common/chartUtils', () => ({
   getResizeObserver: jest.fn(() => jest.fn()),
 }));
 
-jest.mock('routes/components/charts/theme', () => ({}));
-
 const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>;
+
+// A chart's ariaTitle republishes the visible heading's text so screen readers
+// get a name for the graphic. Query the visible one rather than relaxing the
+// assertion to getAllByText, which would also pass if the heading disappeared.
+const getVisibleText = (text: string) => screen.getAllByText(text).find(el => !el.closest('svg'));
 
 const makeDailyDigest = (overrides?: Partial<VmDailyDigestItem>): VmDailyDigestItem => ({
   bucket_date: '2026-06-01',
@@ -74,8 +77,8 @@ describe('VmIoSparkline', () => {
     ];
     const { container } = render(<VmIoSparkline dailyDigests={digests} />, { wrapper });
     expect(screen.queryByText('No I/O data available for this period')).toBeNull();
-    expect(screen.getByText('IOPS (p95)')).toBeTruthy();
-    expect(screen.getByText('Throughput (p95)')).toBeTruthy();
+    expect(getVisibleText('IOPS (p95)')).toBeTruthy();
+    expect(getVisibleText('Throughput (p95)')).toBeTruthy();
     expect(container.querySelectorAll('div').length).toBeGreaterThan(0);
   });
 });

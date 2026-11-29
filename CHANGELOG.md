@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **ROS recommendation paths:** `RosTypePaths` kept only the `ros` entry, so
+  `runRosReports`/`runRosReport` resolved `namespace` and `container` through an
+  `undefined` path segment. The routed `/optimizations/ocp` page
+  (`RosType.namespace` + `RosPathsType.recommendations`) therefore requested
+  `undefined?limit=10` and fell into `NotAvailable`; the backend serves both
+  `/recommendations/openshift/namespace` and `/container`. The two mappings are
+  restored, and the 11 remaining ROS suites that had gone red on the branch are
+  re-pointed at the shapes the projection refactor actually produces: the four
+  `useRosCount` consumers queue all four selectors in hook order, three chart
+  suites stop stubbing the PatternFly chart theme with `{}` and query the
+  visible heading rather than the `ariaTitle` copy, the breakdown sync test
+  asserts `term`/`engine` on the configuration card (the header no longer takes
+  them), `getConfiguration` is exercised with the native item envelope it now
+  receives, and the orphaned `getIdKeyForTab` test — whose function no longer
+  exists — is deleted. `RosTypePaths` is the only production change.
+  ([Issue #989](https://github.com/pgarciaq/ros-ocp-backend/issues/989))
+
 - **ROS list filters:** the Optimizations list surfaces (Containers, Projects,
   Namespaces, HCP) sent their filter keys as **bare** query parameters
   (`category=oversized`), which the backend's query-key gate (#961) never

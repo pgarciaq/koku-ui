@@ -31,11 +31,21 @@ describe('OptimizationsLink', () => {
     mockUseSelector.mockImplementation(() => undefined);
   });
 
-  test('renders a plain count when there are no recommendations', () => {
+  /**
+   * `useRosCount` reads four selectors in this order: the cached count, the
+   * fallback report, that report's fetch status, and its error. Queue all four
+   * so a change to that order fails here by name, instead of quietly feeding a
+   * report object into the count slot.
+   */
+  const mockCachedCount = (count: number) =>
     mockUseSelector
-      .mockImplementationOnce(() => ({ meta: { count: 0 } }))
+      .mockImplementationOnce(() => count)
+      .mockImplementationOnce(() => undefined)
       .mockImplementationOnce(() => FetchStatus.complete)
       .mockImplementationOnce(() => undefined);
+
+  test('renders a plain count when there are no recommendations', () => {
+    mockCachedCount(0);
 
     render(
       <MemoryRouter future={routerFuture}>
@@ -48,10 +58,7 @@ describe('OptimizationsLink', () => {
   });
 
   test('renders a link when recommendations exist', () => {
-    mockUseSelector
-      .mockImplementationOnce(() => ({ meta: { count: 3 } }))
-      .mockImplementationOnce(() => FetchStatus.complete)
-      .mockImplementationOnce(() => undefined);
+    mockCachedCount(3);
 
     render(
       <MemoryRouter future={routerFuture}>

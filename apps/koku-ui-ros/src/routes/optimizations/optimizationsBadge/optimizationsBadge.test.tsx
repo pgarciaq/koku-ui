@@ -28,11 +28,21 @@ describe('OptimizationsBadge', () => {
     mockUseSelector.mockImplementation(() => undefined);
   });
 
-  test('renders the recommendation count', () => {
+  /**
+   * `useRosCount` reads four selectors in this order: the cached count, the
+   * fallback report, that report's fetch status, and its error. Queue all four
+   * so a change to that order fails here by name, instead of quietly feeding a
+   * report object into the count slot.
+   */
+  const mockCachedCount = (count: number) =>
     mockUseSelector
-      .mockImplementationOnce(() => ({ meta: { count: 4 } }))
+      .mockImplementationOnce(() => count)
+      .mockImplementationOnce(() => undefined)
       .mockImplementationOnce(() => FetchStatus.complete)
       .mockImplementationOnce(() => undefined);
+
+  test('renders the recommendation count', () => {
+    mockCachedCount(4);
 
     render(
       <IntlProvider locale="en">

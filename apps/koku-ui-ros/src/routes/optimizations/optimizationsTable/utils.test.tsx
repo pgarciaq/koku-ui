@@ -1,17 +1,35 @@
 import { getConfiguration, getLinkState } from './utils';
 import { data } from '../optimizationsBreakdown/data';
 
-const recommendationEngine = data.data[0].recommendations.recommendation_terms.short_term.recommendation_engines.cost;
+// The list/table callers pass the whole recommendation item (getRequestProps),
+// whose native envelope is `{ recommendations: { current, recommendation_terms } }`.
+const recommendationItem = data.data[0];
 
 describe('getConfiguration', () => {
-  test('returns formatted and raw request values', () => {
-    const formatted = getConfiguration(recommendationEngine, true, false);
-    const raw = getConfiguration(recommendationEngine, false, false);
+  test('normalizes the native item envelope into formatted and raw request values', () => {
+    const formatted = getConfiguration(recommendationItem, true, false);
+    const raw = getConfiguration(recommendationItem, false, false);
 
-    expect(formatted?.cpuRequestConfig).toContain('5');
-    expect(formatted?.cpuRequestVariation).toContain('-0.17');
-    expect(raw?.cpuRequestConfig).toBe(5);
-    expect(raw?.cpuRequestVariation).toBe(-0.17000000000000015);
+    expect(formatted?.cpu_request_current).toBe('1.1 cores');
+    expect(formatted?.cpu_variation).toContain('-0.17');
+    expect(formatted?.memory_request_current).toBe('50.21 MiB');
+    expect(formatted?.memory_variation).toContain('MiB');
+
+    expect(raw?.cpu_request_current).toBe(1.1);
+    expect(raw?.cpu_variation).toBeCloseTo(-0.17, 10);
+    expect(raw?.memory_request_current).toBe(50.21);
+    expect(raw?.memory_variation).toBeCloseTo(187.99, 10);
+  });
+
+  test('still accepts the legacy flat shape', () => {
+    const legacy = {
+      cpu_request_current: { value: 5, format: 'cores' },
+      cpu_variation: { value: -0.17, format: 'cores' },
+    };
+
+    expect(getConfiguration(legacy, true, false)?.cpu_request_current).toBe('5 cores');
+    expect(getConfiguration(legacy, false, false)?.cpu_request_current).toBe(5);
+    expect(getConfiguration(legacy, false, false)?.cpu_variation).toBe(-0.17);
   });
 
   test('returns undefined when values are missing', () => {

@@ -179,6 +179,8 @@ export interface RecommendationReport extends RosReport {
 }
 
 export const RosTypePaths: Partial<Record<RosType, string>> = {
+  [RosType.container]: 'recommendations/openshift/container',
+  [RosType.namespace]: 'recommendations/openshift/namespace',
   [RosType.ros]: 'recommendations/openshift',
 };
 
