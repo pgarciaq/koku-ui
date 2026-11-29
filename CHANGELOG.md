@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **HCCM tests:** the automatic react-intl jest mock now formats messages like
+  the real implementation, adopting the mechanism #938 landed for ROS. ICU
+  placeholders interpolate (`100 (10 %)`, `CPU`, `Usage (core-hours)`), a
+  broken placeholder (missing value) fails the test instead of silently
+  rendering raw placeholders plus a params-JSON suffix, and
+  `injectIntl`-wrapped components receive a real `intl` prop instead of being
+  silently unwrapped. Because hccm's suite renders provider-free on purpose,
+  the mock injects the same fixed instance `useIntl` returns rather than making
+  twenty suites grow an `<IntlProvider>`. Five chart snapshots and the
+  rate-table snapshot were re-recorded, because they pinned the old mock's raw
+  `{placeholders}` plus JSON suffix; three deprecated cost-model suites matched
+  `<Select>` options **by** that suffix (`/"value":"cpu"/`) and now match the
+  visible label, and `reportSummaryItem`'s expectation — the fossil that
+  asserted the mock's broken output — is rewritten to the real interpolated
+  string. Test-infrastructure only — no production code change.
+  ([Issue #939](https://github.com/pgarciaq/ros-ocp-backend/issues/939))
+
 - **ROS tests:** the automatic react-intl jest mock now formats messages like
   the real implementation — ICU placeholders interpolate (`Value 42 of 100`,
   plurals resolve to their branches), and a broken placeholder (missing value)

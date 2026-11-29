@@ -499,7 +499,7 @@ exports[`reports are formatted to datums 1`] = `
                 text-anchor="start"
                 x="30.8"
               >
-                Usage ({dateRange}){"dateRange":""}
+                Usage ()
               </tspan>
             </text>
             <text
@@ -516,7 +516,7 @@ exports[`reports are formatted to datums 1`] = `
                 text-anchor="start"
                 x="70.39999999999999"
               >
-                Usage ({dateRange}){"dateRange":""}
+                Usage ()
               </tspan>
             </text>
             <text

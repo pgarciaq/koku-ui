@@ -318,7 +318,7 @@ exports[`reports are formatted to datums 1`] = `
                 text-anchor="start"
                 x="30.8"
               >
-                Cost ({dateRange}){"dateRange":""}
+                Cost ()
               </tspan>
             </text>
             <text
@@ -335,7 +335,7 @@ exports[`reports are formatted to datums 1`] = `
                 text-anchor="start"
                 x="70.39999999999999"
               >
-                Cost ({dateRange}){"dateRange":""}
+                Cost ()
               </tspan>
             </text>
           </g>
