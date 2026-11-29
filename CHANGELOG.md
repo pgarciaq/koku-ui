@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **HCCM display settings:** the data-retention section rendered even when the
+  build-time flag `KOKU_UI_SETTINGS_DATA_RETENTION_PERIOD` was off. The guard was
+  dropped in a broad UX commit and its import removed afterwards, so the
+  retention controls appeared alongside the API-driven feature they configure,
+  which the explorer pickers and `exportSubmit` still gate on the same flag. The
+  guard is restored. The remaining hccm suites that CI's first phase-branch run
+  exposed are test-side: the providers store test imported `defaultState` from
+  the reducer that never re-exported it, the feature toggle snapshot predated
+  `isQualityDashboardToggleEnabled` and the suite asserted a redux `Display`
+  selector that was never added (that feature is a build-time flag, and its
+  Unleash hook has its own test), the Display test set a variable no mock
+  consumed, three price-list suites imported `@patternfly/react-tokens` through
+  its ESM build (jest parses CJS only), and two mocks named a folder index while
+  the components import the module directly — so the real components ran and
+  asked for a redux store and a router the tests never provided.
+  ([Issue #990](https://github.com/pgarciaq/ros-ocp-backend/issues/990))
+
 - **ROS recommendation paths:** `RosTypePaths` kept only the `ros` entry, so
   `runRosReports`/`runRosReport` resolved `namespace` and `container` through an
   `undefined` path segment. The routed `/optimizations/ocp` page

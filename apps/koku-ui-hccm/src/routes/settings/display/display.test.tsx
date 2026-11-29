@@ -12,6 +12,16 @@ import { Display } from './display';
 
 let mockIsSettingsDataRetentionPeriodEnabled = true;
 
+// The page reads a module-level build-time flag, so the only way to flip it per
+// test is a live getter; a plain `let` would never influence the render.
+jest.mock('components/featureToggle', () => ({
+  __esModule: true,
+  ...jest.requireActual('components/featureToggle'),
+  get isSettingsDataRetentionPeriodEnabled() {
+    return mockIsSettingsDataRetentionPeriodEnabled;
+  },
+}));
+
 jest.mock('store/rbac', () => ({
   rbacSelectors: {
     selectRbacState: () => ({ isOrgAdmin: mockIsOrgAdmin() }),

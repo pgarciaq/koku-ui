@@ -1,5 +1,6 @@
 import { Card, CardBody, Title, TitleSizes, Tooltip } from '@patternfly/react-core';
 import { AccountSettingsType } from 'api/accountSettings';
+import { isSettingsDataRetentionPeriodEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
 import React, { useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -85,6 +86,11 @@ const Display: React.FC<DisplayProps> = ({ canWrite }) => {
   };
 
   const getDataRetention = () => {
+    // Build-time flag (COST-7396), read here as it is in the explorer pickers
+    // and exportSubmit; without it the retention controls do not exist.
+    if (!isSettingsDataRetentionPeriodEnabled) {
+      return null;
+    }
     return (
       <div style={styles.dataRetentionContainer}>
         <Title headingLevel="h2" style={styles.title} size={TitleSizes.md}>
