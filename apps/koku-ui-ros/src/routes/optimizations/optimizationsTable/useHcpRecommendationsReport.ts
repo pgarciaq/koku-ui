@@ -9,7 +9,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import type { HcpSubKey } from 'routes/optimizations/useHcpSubUrl';
-import { expandTagFilters } from 'routes/utils/filter';
 import { getOrderById, getOrderByValue } from 'routes/utils/orderBy';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
@@ -17,6 +16,7 @@ import { rosActions, rosSelectors } from 'store/ros';
 import { Interval, OptimizationType } from 'utils/commonTypes';
 
 import { hcpSubToScopeParams } from './optimizationsHcpTable/hcpTableUtils';
+import { hcpRecommendationsFilterKeys, splitRosListFilter } from './rosListFilter';
 
 export const hcpRecommendationsBaseQuery: RosQuery = {
   limit: 10,
@@ -44,21 +44,32 @@ export interface UseHcpRecommendationsReportProps {
   sub?: HcpSubKey;
 }
 
-export const useHcpRecommendationsReport = ({
-  cluster,
-  query,
-  skipFetch = false,
-  sub,
-}: UseHcpRecommendationsReportProps): HcpRecommendationsReportState => {
-  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+export interface BuildHcpRecommendationsQueryArgs {
+  cluster?: string | string[];
+  query: RosQuery;
+  sub?: HcpSubKey;
+}
+
+/**
+ * Builds the HCP list request. Exported as a pure function so a test can
+ * assert which keys reach the wire without mounting the hook.
+ */
+export const buildHcpRecommendationsQuery = ({ cluster, query, sub }: BuildHcpRecommendationsQueryArgs): RosQuery => {
   const order_by = getOrderById(query) || getOrderById(hcpRecommendationsBaseQuery);
   const order_how = getOrderByValue(query) || getOrderByValue(hcpRecommendationsBaseQuery);
 
-  const filterBy = expandTagFilters(query.filter_by);
+  const { filter, tagFilters } = splitRosListFilter(query.filter_by, hcpRecommendationsFilterKeys);
 
-  const reportQuery = withRosListProjection({
+  // Typed loosely: RosFilters describes the Koku report shapes, not the ROS
+  // route vocabulary this allowlist mirrors.
+  const routeFilter: Record<string, any> = {
     ...(cluster && { cluster }),
-    ...filterBy,
+    ...filter,
+  };
+
+  return withRosListProjection({
+    ...tagFilters,
+    filter: routeFilter,
     ...(sub ? hcpSubToScopeParams(sub) : {}),
     limit: query.limit,
     ...(query.after ? { after: query.after } : { offset: query.offset }),
@@ -68,6 +79,17 @@ export const useHcpRecommendationsReport = ({
     term: query.term,
     engine: query.engine,
   });
+};
+
+export const useHcpRecommendationsReport = ({
+  cluster,
+  query,
+  skipFetch = false,
+  sub,
+}: UseHcpRecommendationsReportProps): HcpRecommendationsReportState => {
+  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+
+  const reportQuery = buildHcpRecommendationsQuery({ cluster, query, sub });
   const reportQueryString = getQuery(reportQuery);
 
   const reportPathsType = RosPathsType.hcpRecommendations;

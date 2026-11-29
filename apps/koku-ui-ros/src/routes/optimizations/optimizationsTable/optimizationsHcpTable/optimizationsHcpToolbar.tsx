@@ -5,7 +5,7 @@ import type { Tag } from 'api/tags/tag';
 import { TagPathsType, TagType } from 'api/tags/tag';
 import messages from 'locales/messages';
 import React from 'react';
-import type { WrappedComponentProps } from 'react-intl';
+import type { IntlShape, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
 import { BasicToolbar } from 'routes/components/dataToolbar';
@@ -49,6 +49,31 @@ type OptimizationsHcpToolbarProps = OptimizationsHcpToolbarOwnProps &
 const tagPathsType = TagPathsType.ocp;
 const tagType = TagType.tag;
 
+export interface OptimizationsHcpCategoryOptionsArgs {
+  intl: IntlShape;
+  isClusterHidden?: boolean;
+}
+
+/**
+ * Exported so `rosListFilterKeys.test.ts` can assert every filter key this
+ * toolbar offers is declared by the route its table reads (see rosListFilter).
+ */
+export const getOptimizationsHcpCategoryOptions = ({
+  intl,
+  isClusterHidden,
+}: OptimizationsHcpCategoryOptionsArgs): ToolbarLabelGroup[] => {
+  const options = [
+    { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'hosted_cluster_id' }), key: 'hosted_cluster_id' },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
+      key: 'tag',
+    },
+  ];
+  return isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
+};
+
 class OptimizationsHcpToolbarBase extends React.Component<OptimizationsHcpToolbarProps, OptimizationsHcpToolbarState> {
   protected defaultState: OptimizationsHcpToolbarState = {};
   public state: OptimizationsHcpToolbarState = { ...this.defaultState };
@@ -68,17 +93,7 @@ class OptimizationsHcpToolbarBase extends React.Component<OptimizationsHcpToolba
 
   private getCategoryOptions = (): ToolbarLabelGroup[] => {
     const { intl, isClusterHidden } = this.props;
-
-    const options = [
-      { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'hosted_cluster_id' }), key: 'hosted_cluster_id' },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
-        key: 'tag',
-      },
-    ];
-    return isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
+    return getOptimizationsHcpCategoryOptions({ intl, isClusterHidden });
   };
 
   public render() {

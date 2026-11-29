@@ -5,7 +5,7 @@ import type { Tag } from 'api/tags/tag';
 import { TagPathsType, TagType } from 'api/tags/tag';
 import messages from 'locales/messages';
 import React from 'react';
-import type { WrappedComponentProps } from 'react-intl';
+import type { IntlShape, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
 import { BasicToolbar } from 'routes/components/dataToolbar';
@@ -51,6 +51,64 @@ type OptimizationsContainersToolbarProps = OptimizationsContainersToolbarOwnProp
 const tagPathsType = TagPathsType.ocp;
 const tagType = TagType.tag;
 
+export interface OptimizationsContainersCategoryOptionsArgs {
+  intl: IntlShape;
+  isClusterHidden?: boolean;
+  isProjectHidden?: boolean;
+  workloadTypeOptions?: { name: string; key: string }[];
+}
+
+/**
+ * Exported so `rosListFilterKeys.test.ts` can assert every filter key this
+ * toolbar offers is declared by the route its table reads (see rosListFilter).
+ */
+export const getOptimizationsContainersCategoryOptions = ({
+  intl,
+  isClusterHidden,
+  isProjectHidden,
+  workloadTypeOptions,
+}: OptimizationsContainersCategoryOptionsArgs): ToolbarLabelGroup[] => {
+  const defaultWorkloadTypes = [
+    { name: 'daemonset', key: 'daemonset' },
+    { name: 'deployment', key: 'deployment' },
+    { name: 'deploymentconfig', key: 'deploymentconfig' },
+    { name: 'replicaset', key: 'replicaset' },
+    { name: 'replicationcontroller', key: 'replicationcontroller' },
+    { name: 'statefulset', key: 'statefulset' },
+  ];
+
+  const options = [
+    { name: intl.formatMessage(messages.filterByValues, { value: 'container' }), key: 'container' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'workload' }), key: 'workload' },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'workload_type' }),
+      key: 'workload_type',
+      selectClassName: 'selectOverride',
+      selectOptions: workloadTypeOptions && workloadTypeOptions.length > 0 ? workloadTypeOptions : defaultWorkloadTypes,
+    },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'category' }),
+      key: 'category',
+      selectClassName: 'selectOverride',
+      selectOptions: [
+        { name: intl.formatMessage(messages.idleStateZombie), key: 'zombie' },
+        { name: intl.formatMessage(messages.idleStateIdle), key: 'idle' },
+        { name: intl.formatMessage(messages.categoryUndersized), key: 'undersized' },
+        { name: intl.formatMessage(messages.categoryOversized), key: 'oversized' },
+        { name: intl.formatMessage(messages.categoryOptimized), key: 'optimized' },
+      ],
+    },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
+      key: 'tag',
+    },
+  ];
+  const filteredOptions = isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
+  return isProjectHidden ? filteredOptions.filter(option => option.key !== 'project') : filteredOptions;
+};
+
 class OptimizationsContainersToolbarBase extends React.Component<
   OptimizationsContainersToolbarProps,
   OptimizationsContainersToolbarState
@@ -79,46 +137,12 @@ class OptimizationsContainersToolbarBase extends React.Component<
 
   private getCategoryOptions = (): ToolbarLabelGroup[] => {
     const { intl, isClusterHidden, isProjectHidden, workloadTypeOptions } = this.props;
-
-    const defaultWorkloadTypes = [
-      { name: 'daemonset', key: 'daemonset' },
-      { name: 'deployment', key: 'deployment' },
-      { name: 'deploymentconfig', key: 'deploymentconfig' },
-      { name: 'replicaset', key: 'replicaset' },
-      { name: 'replicationcontroller', key: 'replicationcontroller' },
-      { name: 'statefulset', key: 'statefulset' },
-    ];
-
-    const options = [
-      { name: intl.formatMessage(messages.filterByValues, { value: 'container' }), key: 'container' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'workload' }), key: 'workload' },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'workload_type' }),
-        key: 'workload_type',
-        selectClassName: 'selectOverride',
-        selectOptions: workloadTypeOptions && workloadTypeOptions.length > 0 ? workloadTypeOptions : defaultWorkloadTypes,
-      },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'category' }),
-        key: 'category',
-        selectClassName: 'selectOverride',
-        selectOptions: [
-          { name: intl.formatMessage(messages.idleStateZombie), key: 'zombie' },
-          { name: intl.formatMessage(messages.idleStateIdle), key: 'idle' },
-          { name: intl.formatMessage(messages.categoryUndersized), key: 'undersized' },
-          { name: intl.formatMessage(messages.categoryOversized), key: 'oversized' },
-          { name: intl.formatMessage(messages.categoryOptimized), key: 'optimized' },
-        ],
-      },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
-        key: 'tag',
-      },
-    ];
-    const filteredOptions = isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
-    return isProjectHidden ? filteredOptions.filter(option => option.key !== 'project') : filteredOptions;
+    return getOptimizationsContainersCategoryOptions({
+      intl,
+      isClusterHidden,
+      isProjectHidden,
+      workloadTypeOptions,
+    });
   };
 
   public render() {

@@ -5,7 +5,7 @@ import type { Tag } from 'api/tags/tag';
 import { TagPathsType, TagType } from 'api/tags/tag';
 import messages from 'locales/messages';
 import React from 'react';
-import type { WrappedComponentProps } from 'react-intl';
+import type { IntlShape, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
 import { BasicToolbar } from 'routes/components/dataToolbar';
@@ -49,6 +49,42 @@ type OptimizationsNamespacesToolbarProps = OptimizationsNamespacesToolbarOwnProp
 const tagPathsType = TagPathsType.ocp;
 const tagType = TagType.tag;
 
+export interface OptimizationsNamespacesCategoryOptionsArgs {
+  intl: IntlShape;
+  isClusterHidden?: boolean;
+}
+
+/**
+ * Exported so `rosListFilterKeys.test.ts` can assert every filter key this
+ * toolbar offers is declared by the route its table reads (see rosListFilter).
+ */
+export const getOptimizationsNamespacesCategoryOptions = ({
+  intl,
+  isClusterHidden,
+}: OptimizationsNamespacesCategoryOptionsArgs): ToolbarLabelGroup[] => {
+  const options = [
+    { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
+    { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'category' }),
+      key: 'category',
+      selectClassName: 'selectOverride',
+      selectOptions: [
+        { name: intl.formatMessage(messages.idleStateZombie), key: 'zombie' },
+        { name: intl.formatMessage(messages.idleStateIdle), key: 'idle' },
+        { name: intl.formatMessage(messages.categoryUndersized), key: 'undersized' },
+        { name: intl.formatMessage(messages.categoryOversized), key: 'oversized' },
+        { name: intl.formatMessage(messages.categoryOptimized), key: 'optimized' },
+      ],
+    },
+    {
+      name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
+      key: 'tag',
+    },
+  ];
+  return isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
+};
+
 class OptimizationsNamespacesToolbarBase extends React.Component<
   OptimizationsNamespacesToolbarProps,
   OptimizationsNamespacesToolbarState
@@ -71,28 +107,7 @@ class OptimizationsNamespacesToolbarBase extends React.Component<
 
   private getCategoryOptions = (): ToolbarLabelGroup[] => {
     const { intl, isClusterHidden } = this.props;
-
-    const options = [
-      { name: intl.formatMessage(messages.filterByValues, { value: 'cluster' }), key: 'cluster' },
-      { name: intl.formatMessage(messages.filterByValues, { value: 'project' }), key: 'project' },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'category' }),
-        key: 'category',
-        selectClassName: 'selectOverride',
-        selectOptions: [
-          { name: intl.formatMessage(messages.idleStateZombie), key: 'zombie' },
-          { name: intl.formatMessage(messages.idleStateIdle), key: 'idle' },
-          { name: intl.formatMessage(messages.categoryUndersized), key: 'undersized' },
-          { name: intl.formatMessage(messages.categoryOversized), key: 'oversized' },
-          { name: intl.formatMessage(messages.categoryOptimized), key: 'optimized' },
-        ],
-      },
-      {
-        name: intl.formatMessage(messages.filterByValues, { value: 'tag' }),
-        key: 'tag',
-      },
-    ];
-    return isClusterHidden ? options.filter(option => option.key !== 'cluster') : options;
+    return getOptimizationsNamespacesCategoryOptions({ intl, isClusterHidden });
   };
 
   public render() {

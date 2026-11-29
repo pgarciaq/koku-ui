@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **ROS list filters:** the Optimizations list surfaces (Containers, Projects,
+  Namespaces, HCP) sent their filter keys as **bare** query parameters
+  (`category=oversized`), which the backend's query-key gate (#961) never
+  inspects — it validates `filter[...]` only. An unread key was therefore a
+  silent no-op that widened the request rather than failing it. Each page now
+  sends its filters nested (`filter[category]=oversized`) and drops any key its
+  route does not declare, using a per-route allowlist that mirrors the backend
+  route vocabulary; tag filters keep their existing `filter[tag:<key>]` form and
+  `term`/`engine` stay top-level as list projections. A toolbar that offers a
+  key its route does not declare now fails a jest test instead of the request
+  quietly doing nothing.
+  ([Issue #985](https://github.com/pgarciaq/ros-ocp-backend/issues/985))
+
 - **HCCM tests:** the automatic react-intl jest mock now formats messages like
   the real implementation, adopting the mechanism #938 landed for ROS. ICU
   placeholders interpolate (`100 (10 %)`, `CPU`, `Usage (core-hours)`), a

@@ -8,12 +8,13 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
-import { expandTagFilters } from 'routes/utils/filter';
 import { getOrderById, getOrderByValue } from 'routes/utils/orderBy';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { Interval, OptimizationType } from 'utils/commonTypes';
+
+import { genericRecommendationsFilterKeys, splitRosListFilter } from './rosListFilter';
 
 export const optimizationsNamespacesBaseQuery: RosQuery = {
   limit: 10,
@@ -39,22 +40,37 @@ export interface UseOptimizationsNamespacesReportProps {
   skipFetch?: boolean;
 }
 
-export const useOptimizationsNamespacesReport = ({
+export interface BuildGenericRecommendationsQueryArgs {
+  cluster?: string | string[];
+  project?: string | string[];
+  query: RosQuery;
+}
+
+/**
+ * Builds the generic list request. Exported as a pure function so a test can
+ * assert which keys reach the wire without mounting the hook.
+ */
+export const buildGenericRecommendationsQuery = ({
   cluster,
   project,
   query,
-  skipFetch = false,
-}: UseOptimizationsNamespacesReportProps): OptimizationsNamespacesReportState => {
-  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+}: BuildGenericRecommendationsQueryArgs): RosQuery => {
   const order_by = getOrderById(query) || getOrderById(optimizationsNamespacesBaseQuery);
   const order_how = getOrderByValue(query) || getOrderByValue(optimizationsNamespacesBaseQuery);
 
-  const filterBy = expandTagFilters(query.filter_by);
+  const { filter, tagFilters } = splitRosListFilter(query.filter_by, genericRecommendationsFilterKeys);
 
-  const reportQuery = withRosListProjection({
+  // Typed loosely: RosFilters describes the Koku report shapes, not the ROS
+  // route vocabulary this allowlist mirrors.
+  const routeFilter: Record<string, any> = {
     ...(cluster && { cluster }),
     ...(project && { project }),
-    ...filterBy,
+    ...filter,
+  };
+
+  return withRosListProjection({
+    ...tagFilters,
+    filter: routeFilter,
     limit: query.limit,
     ...(query.after ? { after: query.after } : { offset: query.offset }),
     order_by,
@@ -62,6 +78,17 @@ export const useOptimizationsNamespacesReport = ({
     term: query.term,
     engine: query.engine,
   });
+};
+
+export const useOptimizationsNamespacesReport = ({
+  cluster,
+  project,
+  query,
+  skipFetch = false,
+}: UseOptimizationsNamespacesReportProps): OptimizationsNamespacesReportState => {
+  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+
+  const reportQuery = buildGenericRecommendationsQuery({ cluster, project, query });
   const reportQueryString = getQuery(reportQuery);
 
   const reportPathsType = RosPathsType.recommendations;

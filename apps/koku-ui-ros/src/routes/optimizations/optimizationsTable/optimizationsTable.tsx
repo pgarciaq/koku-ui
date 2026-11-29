@@ -16,7 +16,6 @@ import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
-import { expandTagFilters } from 'routes/utils/filter';
 import { getOrderById, getOrderByValue } from 'routes/utils/orderBy';
 import * as queryUtils from 'routes/utils/query';
 import { getQueryState } from 'routes/utils/queryState';
@@ -26,6 +25,7 @@ import { rosActions, rosSelectors } from 'store/ros';
 
 import { OptimizationsDataTable } from './optimizationsDataTable';
 import { OptimizationsToolbar } from './optimizationsToolbar';
+import { genericRecommendationsFilterKeys, splitRosListFilter } from './rosListFilter';
 import { getLinkState } from './utils';
 
 interface OptimizationsTableOwnProps {
@@ -227,22 +227,48 @@ const OptimizationsTable: React.FC<OptimizationsTableProps> = ({
   );
 };
 
-const useMapToProps = ({ cluster, project, query }: OptimizationsTableMapProps): OptimizationsTableStateProps => {
-  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+export interface BuildOptimizationsTableQueryArgs {
+  cluster?: string | string[];
+  project?: string | string[];
+  query: RosQuery;
+}
+
+/**
+ * Builds the legacy list table's request. Exported as a pure function so a test
+ * can assert which keys reach the wire without mounting the hook.
+ */
+export const buildOptimizationsTableQuery = ({
+  cluster,
+  project,
+  query,
+}: BuildOptimizationsTableQueryArgs): RosQuery => {
   const order_by = getOrderById(query) || getOrderById(baseQuery);
   const order_how = getOrderByValue(query) || getOrderByValue(baseQuery);
 
-  const filterBy = expandTagFilters(query.filter_by);
+  const { filter, tagFilters } = splitRosListFilter(query.filter_by, genericRecommendationsFilterKeys);
 
-  const reportQuery = withRosListProjection({
+  // Typed loosely: RosFilters describes the Koku report shapes, not the ROS
+  // route vocabulary this allowlist mirrors.
+  const routeFilter: Record<string, any> = {
     ...(cluster && { cluster }),
     ...(project && { project }),
-    ...filterBy,
+    ...filter,
+  };
+
+  return withRosListProjection({
+    ...tagFilters,
+    filter: routeFilter,
     limit: query.limit,
     ...(query.after ? { after: query.after } : { offset: query.offset }),
     order_by, // Flattened order by
     order_how, // Flattened order how
   });
+};
+
+const useMapToProps = ({ cluster, project, query }: OptimizationsTableMapProps): OptimizationsTableStateProps => {
+  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
+
+  const reportQuery = buildOptimizationsTableQuery({ cluster, project, query });
   const reportQueryString = getQuery(reportQuery);
   const report = useSelector((state: RootState) =>
     rosSelectors.selectRos(state, reportPathsType, reportType, reportQueryString)
