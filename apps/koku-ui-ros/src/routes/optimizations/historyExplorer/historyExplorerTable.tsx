@@ -1,5 +1,5 @@
-import { Table, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
 import type { ThProps } from '@patternfly/react-table';
+import { Table, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
 import type { HistoryRow } from 'api/ros/recommendationHistory';
 import messages from 'locales/messages';
 import React from 'react';
@@ -37,36 +37,54 @@ const HistoryExplorerTable: React.FC<HistoryExplorerTableProps> = ({
   };
 
   const toNum = (v: unknown): number | null => {
-    if (v == null) return null;
+    if (v == null) {
+      return null;
+    }
     const n = typeof v === 'number' ? v : Number(v);
     return Number.isFinite(n) ? n : null;
   };
 
   const formatMillicores = (value: unknown): string => {
     const n = toNum(value);
-    if (n == null) return '—';
-    if (n >= 1000) return `${(n / 1000).toFixed(2)} cores`;
+    if (n == null) {
+      return '—';
+    }
+    if (n >= 1000) {
+      return `${(n / 1000).toFixed(2)} cores`;
+    }
     return `${n}m`;
   };
 
   const formatKib = (value: unknown): string => {
     const n = toNum(value);
-    if (n == null) return '—';
-    if (n >= 1048576) return `${(n / 1048576).toFixed(2)} GiB`;
-    if (n >= 1024) return `${(n / 1024).toFixed(1)} MiB`;
+    if (n == null) {
+      return '—';
+    }
+    if (n >= 1048576) {
+      return `${(n / 1048576).toFixed(2)} GiB`;
+    }
+    if (n >= 1024) {
+      return `${(n / 1024).toFixed(1)} MiB`;
+    }
     return `${n} KiB`;
   };
 
   const formatSavings = (savings: HistoryRow['estimated_monthly_savings']): string => {
-    if (!savings) return '—';
+    if (!savings) {
+      return '—';
+    }
     const n = toNum(savings.value);
-    if (n == null) return '—';
+    if (n == null) {
+      return '—';
+    }
     return `$${n.toFixed(2)}`;
   };
 
   const formatConfidence = (value: unknown): string => {
     const n = toNum(value);
-    if (n == null) return '—';
+    if (n == null) {
+      return '—';
+    }
     return `${(n * 100).toFixed(0)}%`;
   };
 
@@ -131,9 +149,7 @@ const HistoryExplorerTable: React.FC<HistoryExplorerTableProps> = ({
       <Tbody>
         {!isLoading && data.length === 0 && (
           <Tr>
-            <Td colSpan={showAdvancedColumns ? 19 : 13}>
-              {intl.formatMessage(messages.historyNoData)}
-            </Td>
+            <Td colSpan={showAdvancedColumns ? 19 : 13}>{intl.formatMessage(messages.historyNoData)}</Td>
           </Tr>
         )}
         {data.map((row, idx) => (
@@ -154,7 +170,11 @@ const HistoryExplorerTable: React.FC<HistoryExplorerTableProps> = ({
             {showAdvancedColumns && (
               <>
                 <Td>{row.expl_data_days ?? '—'}</Td>
-                <Td>{toNum(row.expl_decay_half_life_hours) != null ? `${toNum(row.expl_decay_half_life_hours).toFixed(1)}h` : '—'}</Td>
+                <Td>
+                  {toNum(row.expl_decay_half_life_hours) != null
+                    ? `${toNum(row.expl_decay_half_life_hours).toFixed(1)}h`
+                    : '—'}
+                </Td>
                 <Td>{formatMillicores(row.expl_cpu_usage_p95_mc ?? null)}</Td>
                 <Td>{formatKib(row.expl_mem_usage_p95_kib ?? null)}</Td>
                 <Td>{row.expl_oom_count_sum ?? '—'}</Td>

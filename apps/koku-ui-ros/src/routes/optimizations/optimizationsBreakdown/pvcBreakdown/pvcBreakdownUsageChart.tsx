@@ -1,4 +1,3 @@
-import { Card, CardBody, CardTitle } from '@patternfly/react-core';
 import {
   Chart,
   ChartArea,
@@ -8,6 +7,7 @@ import {
   ChartThemeColor,
   ChartVoronoiContainer,
 } from '@patternfly/react-charts/victory';
+import { Card, CardBody, CardTitle } from '@patternfly/react-core';
 import type { PvcHistoricalUsagePoint } from 'api/ros/recommendations';
 import messages from 'locales/messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';

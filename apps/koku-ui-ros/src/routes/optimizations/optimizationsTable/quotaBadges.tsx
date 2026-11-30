@@ -5,10 +5,7 @@ import { useIntl } from 'react-intl';
 
 import type { QuotaRecommendationType, QuotaRiskLevel } from './quotaTableUtils';
 
-const recommendationTypeColors: Record<
-  QuotaRecommendationType,
-  'blue' | 'orange' | 'green' | 'grey'
-> = {
+const recommendationTypeColors: Record<QuotaRecommendationType, 'blue' | 'orange' | 'green' | 'grey'> = {
   tighten: 'blue',
   raise: 'orange',
   optimal: 'green',
@@ -25,7 +22,9 @@ const riskLevelColors: Record<QuotaRiskLevel, 'red' | 'orange' | 'yellow' | 'gre
 export function QuotaRecommendationTypeBadge({ type }: { type?: string }) {
   const intl = useIntl();
   const key = type as QuotaRecommendationType;
-  const messageKey = key ? (`quotaRecommendationType${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof typeof messages) : undefined;
+  const messageKey = key
+    ? (`quotaRecommendationType${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof typeof messages)
+    : undefined;
   if (!messageKey || !messages[messageKey]) {
     return <>{type ?? '—'}</>;
   }
@@ -39,7 +38,9 @@ export function QuotaRecommendationTypeBadge({ type }: { type?: string }) {
 export function QuotaRiskLevelBadge({ level }: { level?: string }) {
   const intl = useIntl();
   const key = level as QuotaRiskLevel;
-  const messageKey = key ? (`quotaRiskLevel${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof typeof messages) : undefined;
+  const messageKey = key
+    ? (`quotaRiskLevel${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof typeof messages)
+    : undefined;
   if (!messageKey || !messages[messageKey]) {
     return <>{level ?? '—'}</>;
   }

@@ -6,17 +6,14 @@ import { useLocation } from 'react-router-dom';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
-import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
+import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
 import { getQuotaGroupBy, type QuotaGroupBy } from '../quotaTableUtils';
-import {
-  quotaRecommendationsBaseQuery,
-  useQuotaRecommendationsReport,
-} from '../useQuotaRecommendationsReport';
+import { quotaRecommendationsBaseQuery, useQuotaRecommendationsReport } from '../useQuotaRecommendationsReport';
 import { getLinkState } from '../utils';
 import { OptimizationsQuotasDataTable } from './optimizationsQuotasDataTable';
 import { OptimizationsQuotasToolbar } from './optimizationsQuotasToolbar';
@@ -206,7 +203,6 @@ const OptimizationsQuotasTable: React.FC<OptimizationsQuotasTableOwnProps> = ({
         <>
           <OptimizationsQuotasDataTable
             breadcrumbLabel={breadcrumbLabel}
-            filterBy={query.filter_by}
             groupBy={quotaGroupBy}
             isLoading={false}
             linkPath={linkPath}

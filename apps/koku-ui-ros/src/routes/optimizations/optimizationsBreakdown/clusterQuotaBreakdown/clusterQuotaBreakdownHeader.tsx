@@ -8,9 +8,8 @@ import { QuotaRecommendationTypeBadge, QuotaRiskLevelBadge } from 'routes/optimi
 import { formatMoneyCell, formatUtilizationPercent } from 'routes/optimizations/optimizationsTable/quotaTableUtils';
 import { getClusterQuotaRecommendationId } from 'utils/recommendationIds';
 
-import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
-
 import { styles } from '../optimizationsBreakdownHeader.styles';
+import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 
 interface ClusterQuotaBreakdownHeaderOwnProps {
   breadcrumbLabel?: string;
@@ -72,9 +71,7 @@ const ClusterQuotaBreakdownHeader: React.FC<ClusterQuotaBreakdownHeaderOwnProps>
             <Content component={ContentVariants.dt}>{intl.formatMessage(messages.quotaMaxUtilization)}</Content>
             <Content component={ContentVariants.dd}>{formatUtilizationPercent(detail?.utilization)}</Content>
 
-            <Content component={ContentVariants.dt}>
-              {intl.formatMessage(messages.savingsEstimatedMonthly)}
-            </Content>
+            <Content component={ContentVariants.dt}>{intl.formatMessage(messages.savingsEstimatedMonthly)}</Content>
             <Content component={ContentVariants.dd}>{savings ?? '—'}</Content>
           </Content>
         </Content>

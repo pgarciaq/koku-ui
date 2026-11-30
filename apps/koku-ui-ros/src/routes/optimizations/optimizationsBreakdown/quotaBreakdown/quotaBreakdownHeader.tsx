@@ -9,9 +9,8 @@ import { formatMoneyCell, formatUtilizationPercent } from 'routes/optimizations/
 import { getTimeFromNow } from 'utils/dates';
 import { getQuotaRecommendationId } from 'utils/recommendationIds';
 
-import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
-
 import { styles } from '../optimizationsBreakdownHeader.styles';
+import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 
 interface QuotaBreakdownHeaderOwnProps {
   breadcrumbLabel?: string;
@@ -62,9 +61,7 @@ const QuotaBreakdownHeader: React.FC<QuotaBreakdownHeaderOwnProps> = ({
             </Content>
             <Content component={ContentVariants.dd}>{detail?.cluster_uuid ?? '—'}</Content>
 
-            <Content component={ContentVariants.dt}>
-              {intl.formatMessage(messages.quotaRiskLevel)}
-            </Content>
+            <Content component={ContentVariants.dt}>{intl.formatMessage(messages.quotaRiskLevel)}</Content>
             <Content component={ContentVariants.dd}>
               <QuotaRiskLevelBadge level={detail?.risk_level} />
             </Content>
@@ -72,9 +69,7 @@ const QuotaBreakdownHeader: React.FC<QuotaBreakdownHeaderOwnProps> = ({
             <Content component={ContentVariants.dt}>{intl.formatMessage(messages.quotaMaxUtilization)}</Content>
             <Content component={ContentVariants.dd}>{formatUtilizationPercent(detail?.utilization)}</Content>
 
-            <Content component={ContentVariants.dt}>
-              {intl.formatMessage(messages.savingsEstimatedMonthly)}
-            </Content>
+            <Content component={ContentVariants.dt}>{intl.formatMessage(messages.savingsEstimatedMonthly)}</Content>
             <Content component={ContentVariants.dd}>{savings ?? '—'}</Content>
 
             <Content component={ContentVariants.dt}>

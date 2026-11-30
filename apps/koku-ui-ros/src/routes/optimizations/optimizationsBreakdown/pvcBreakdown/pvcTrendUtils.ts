@@ -11,9 +11,7 @@ export const PVC_DEFAULT_MIN_TREND_DAYS = 2;
 
 export type PvcTrendDisplayState = 'projected' | 'flat' | 'unavailable' | 'not_applicable';
 
-export function resolvePvcTermSettings(
-  termSettings?: RecommendationTermSetting[] | null
-): RecommendationTermSetting[] {
+export function resolvePvcTermSettings(termSettings?: RecommendationTermSetting[] | null): RecommendationTermSetting[] {
   return termSettings?.length ? termSettings : defaultPvcTermSettings();
 }
 

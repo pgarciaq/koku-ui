@@ -1,27 +1,26 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
+import { ROS_LIST_TERM } from 'api/ros/rosListParams';
+import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { ROS_LIST_TERM } from 'api/ros/rosListParams';
-import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import { ColdStartState } from 'routes/components/page/coldStart';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
-import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
+import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
 import { INTERVAL_TO_TERM_NAME } from '../recommendationTermLabels';
-
-import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
+import { getStorageGroupBy, type StorageGroupBy } from '../storageTableUtils';
 import {
   gpuTimeslicingRecommendationsBaseQuery,
   useGpuTimeslicingRecommendationsReport,
 } from '../useGpuTimeslicingRecommendationsReport';
-import { getStorageGroupBy, type StorageGroupBy } from '../storageTableUtils';
+import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
 import { OptimizationsGpuTimeslicingDataTable } from './optimizationsGpuTimeslicingDataTable';
 import { OptimizationsGpuTimeslicingToolbar } from './optimizationsGpuTimeslicingToolbar';
 
@@ -193,12 +192,14 @@ const OptimizationsGpuTimeslicingTable: React.FC<OptimizationsGpuTimeslicingTabl
   }
   if (!query.filter_by && !hasOptimizations && reportFetchStatus === FetchStatus.complete) {
     const dataDaysAvailable = report?.meta?.data_days_available ?? 0;
-    const minDataDays = report?.meta?.min_data_days ?? (() => {
-      const activeTerm = query.term ?? ROS_LIST_TERM;
-      const termName = INTERVAL_TO_TERM_NAME[activeTerm];
-      const matchedTerm = termSettings.find(t => t.name === termName);
-      return matchedTerm?.min_data_days ?? 3;
-    })();
+    const minDataDays =
+      report?.meta?.min_data_days ??
+      (() => {
+        const activeTerm = query.term ?? ROS_LIST_TERM;
+        const termName = INTERVAL_TO_TERM_NAME[activeTerm];
+        const matchedTerm = termSettings.find(t => t.name === termName);
+        return matchedTerm?.min_data_days ?? 3;
+      })();
     if (dataDaysAvailable < minDataDays) {
       return <ColdStartState currentDays={dataDaysAvailable} minDays={minDataDays} />;
     }

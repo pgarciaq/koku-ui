@@ -3,8 +3,8 @@ import type { FleetHeatmapNode } from 'api/ros/fleetHeatmap';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { getCellStyle } from 'routes/optimizations/visualInsightsUtils';
 import type { UtilizationBand } from 'routes/optimizations/visualInsightsUtils';
+import { getCellStyle } from 'routes/optimizations/visualInsightsUtils';
 
 export interface FleetHeatmapCellProps {
   node: FleetHeatmapNode;

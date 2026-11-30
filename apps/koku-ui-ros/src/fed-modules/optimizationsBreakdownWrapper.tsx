@@ -17,22 +17,18 @@ const GpuTimeslicingBreakdown = React.lazy(
 const NamespaceBreakdown = React.lazy(
   () => import('routes/optimizations/optimizationsBreakdown/namespaceBreakdown/namespaceBreakdown')
 );
-const HcpBreakdown = React.lazy(
-  () => import('routes/optimizations/optimizationsBreakdown/hcpBreakdown/hcpBreakdown')
-);
+const HcpBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/hcpBreakdown/hcpBreakdown'));
 const NodeBreakdown = React.lazy(
   () => import('routes/optimizations/optimizationsBreakdown/nodeBreakdown/nodeBreakdown')
 );
-const OcpBreakdown = React.lazy(() => import('routes/optimizations/optimizationsOcpBreakdown/optimizationsOcpBreakdown'));
-const PvcBreakdown = React.lazy(
-  () => import('routes/optimizations/optimizationsBreakdown/pvcBreakdown/pvcBreakdown')
+const OcpBreakdown = React.lazy(
+  () => import('routes/optimizations/optimizationsOcpBreakdown/optimizationsOcpBreakdown')
 );
+const PvcBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/pvcBreakdown/pvcBreakdown'));
 const QuotaBreakdown = React.lazy(
   () => import('routes/optimizations/optimizationsBreakdown/quotaBreakdown/quotaBreakdown')
 );
-const VmBreakdown = React.lazy(
-  () => import('routes/optimizations/optimizationsBreakdown/vmBreakdown/vmBreakdown')
-);
+const VmBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/vmBreakdown/vmBreakdown'));
 
 const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
   container: ContainerBreakdown,
@@ -53,7 +49,10 @@ export interface OptimizationsBreakdownWrapperProps {
   [key: string]: any;
 }
 
-const OptimizationsBreakdownWrapper: React.FC<OptimizationsBreakdownWrapperProps> = ({ type = 'container', ...rest }) => {
+const OptimizationsBreakdownWrapper: React.FC<OptimizationsBreakdownWrapperProps> = ({
+  type = 'container',
+  ...rest
+}) => {
   const Component = componentMap[type];
 
   if (!Component) {

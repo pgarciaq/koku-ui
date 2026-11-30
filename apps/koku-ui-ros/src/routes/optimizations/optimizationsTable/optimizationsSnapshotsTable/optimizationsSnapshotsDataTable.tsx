@@ -84,7 +84,7 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
       const newRows = [];
       report?.data?.forEach(item => {
         const waste = formatMoneyCell(item.estimated_monthly_cost);
-        const groupValue = groupBy === 'cluster' ? item.cluster_uuid ?? '' : item.namespace ?? '';
+        const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -175,7 +175,7 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
                 {item.snapshot_name ?? ''}
               </a>
             ) : (
-              item.snapshot_name ?? ''
+              (item.snapshot_name ?? '')
             ),
           },
           {
@@ -189,7 +189,9 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
           },
           {
             value: item.source_pvc_name ? (
-              <CrossTabLink target={{ tab: 'storage', sub: 'pvc', filterKey: 'pvc_name', filterValue: item.source_pvc_name }}>
+              <CrossTabLink
+                target={{ tab: 'storage', sub: 'pvc', filterKey: 'pvc_name', filterValue: item.source_pvc_name }}
+              >
                 {item.source_pvc_name}
               </CrossTabLink>
             ) : (
@@ -207,7 +209,13 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
           },
           { value: item.age_days != null ? String(item.age_days) : '—' },
           { value: getClassificationBadge(item.recommendation_type, intl) },
-          { value: waste ? <span style={{ color: 'var(--pf-t--global--icon--color--status--danger--default)' }}>{waste}</span> : '—' },
+          {
+            value: waste ? (
+              <span style={{ color: 'var(--pf-t--global--icon--color--status--danger--default)' }}>{waste}</span>
+            ) : (
+              '—'
+            ),
+          },
           { value: item.last_reported ? getTimeFromNow(item.last_reported) : '—' },
         ],
       });

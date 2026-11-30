@@ -939,13 +939,13 @@ export interface GPUTimeslicingRecommendationData {
   sm_active_avg?: number;
   tensor_pipe_active_avg?: number;
   dram_active_avg?: number;
-  candidate_containers?: Array<{
+  candidate_containers?: {
     namespace?: string;
     workload?: string;
     container?: string;
     sm_active_avg?: number;
     classification?: string;
-  }>;
+  }[];
   notification_codes?: number[];
 }
 
@@ -1093,10 +1093,9 @@ export function fetchSnapshotAgeDistribution(bucketBoundaries?: string) {
   if (bucketBoundaries) {
     params.bucket_boundaries = bucketBoundaries;
   }
-  return axiosInstance.get<SnapshotAgeDistributionResponse>(
-    'recommendations/openshift/snapshots/age-distribution',
-    { params }
-  );
+  return axiosInstance.get<SnapshotAgeDistributionResponse>('recommendations/openshift/snapshots/age-distribution', {
+    params,
+  });
 }
 
 // --- Snapshot Cost by Type types ---
@@ -1112,9 +1111,7 @@ export interface SnapshotCostByTypeResponse {
 }
 
 export function fetchSnapshotCostByType() {
-  return axiosInstance.get<SnapshotCostByTypeResponse>(
-    'recommendations/openshift/snapshots/cost-by-type'
-  );
+  return axiosInstance.get<SnapshotCostByTypeResponse>('recommendations/openshift/snapshots/cost-by-type');
 }
 
 // --- Quota Trend types ---
@@ -1148,8 +1145,5 @@ export function fetchQuotaTrend(quotaId: string, startDate?: string, endDate?: s
   if (endDate) {
     params.end_date = endDate;
   }
-  return axiosInstance.get<QuotaTrendResponse>(
-    `recommendations/openshift/quota/${quotaId}/trend`,
-    { params }
-  );
+  return axiosInstance.get<QuotaTrendResponse>(`recommendations/openshift/quota/${quotaId}/trend`, { params });
 }

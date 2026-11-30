@@ -109,7 +109,9 @@ const DecayCurveChart: React.FC<DecayCurveChartProps> = ({ halfLifeHours, height
               labelComponent={
                 <ChartLegendTooltip
                   legendData={legendData}
-                  title={datum => `${parseFloat(datum.x.toFixed(1))} ${intl.formatMessage(messages.decayCurveChartDaysAgo)}`}
+                  title={datum =>
+                    `${parseFloat(datum.x.toFixed(1))} ${intl.formatMessage(messages.decayCurveChartDaysAgo)}`
+                  }
                 />
               }
             />

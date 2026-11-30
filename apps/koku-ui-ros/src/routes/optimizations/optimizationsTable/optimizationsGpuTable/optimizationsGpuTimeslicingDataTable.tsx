@@ -9,6 +9,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { DataTable } from 'routes/components/dataTable';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { formatSavingsCellValue } from 'routes/optimizations/optimizationsTable/savingsCellUtils';
+
 import { formatMoneyCell, type StorageGroupBy } from '../storageTableUtils';
 
 interface OptimizationsGpuTimeslicingDataTableOwnProps {
@@ -185,7 +186,7 @@ const OptimizationsGpuTimeslicingDataTable: React.FC<OptimizationsGpuTimeslicing
             {item.gpu_model}
           </Link>
         ) : (
-          item.gpu_model ?? '—'
+          (item.gpu_model ?? '—')
         );
 
       newRows.push({

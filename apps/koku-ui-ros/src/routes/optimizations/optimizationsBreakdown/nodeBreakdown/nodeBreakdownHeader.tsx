@@ -5,14 +5,13 @@ import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import { Link } from 'react-router-dom';
+import { formatUtilPercentRange } from 'routes/optimizations/optimizationsTable/nodeTableUtils';
 import type { OptimizationType } from 'utils/commonTypes';
 import { getTimeFromNow } from 'utils/dates';
 import { getNodeRecommendationId } from 'utils/recommendationIds';
 
-import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
-
-import { formatUtilPercentRange } from '../../optimizationsTable/nodeTableUtils';
 import { styles } from '../optimizationsBreakdownHeader.styles';
+import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 
 interface NodeBreakdownHeaderOwnProps {
   breadcrumbLabel?: string;
@@ -54,9 +53,13 @@ const NodeBreakdownHeader: React.FC<NodeBreakdownHeaderProps> = ({
 
   const getClassificationBadge = () => {
     const category = report?.classification?.category;
-    if (!category) return null;
+    if (!category) {
+      return null;
+    }
     const badge = nodeCategoryBadgeMap[category];
-    if (!badge) return null;
+    if (!badge) {
+      return null;
+    }
     return (
       <Label color={badge.color} isCompact style={{ marginLeft: 8 }}>
         {intl.formatMessage(messages[badge.messageKey])}
@@ -81,14 +84,11 @@ const NodeBreakdownHeader: React.FC<NodeBreakdownHeaderProps> = ({
         ? `$${Number(savings.value).toFixed(2)} ${savings.units ?? 'USD'}`
         : intl.formatMessage(messages.savingsNotAvailable);
     const lastReported = selectedEngine?.updated_at ? getTimeFromNow(selectedEngine.updated_at) : '—';
-    const fleetReduction =
-      selectedEngine?.node_count_reduction != null ? selectedEngine.node_count_reduction : '—';
+    const fleetReduction = selectedEngine?.node_count_reduction != null ? selectedEngine.node_count_reduction : '—';
 
     const recommendationId =
       report?.id ??
-      (report?.cluster_uuid && report?.node
-        ? getNodeRecommendationId(report.cluster_uuid, report.node)
-        : undefined);
+      (report?.cluster_uuid && report?.node ? getNodeRecommendationId(report.cluster_uuid, report.node) : undefined);
 
     return (
       <Content>

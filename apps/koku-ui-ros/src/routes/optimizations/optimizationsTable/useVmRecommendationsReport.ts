@@ -1,8 +1,8 @@
 import { getQuery } from 'api/queries/query';
 import type { RosQuery } from 'api/queries/rosQuery';
+import type { VmRecommendationReport } from 'api/ros/recommendations';
 import { RosPathsType, RosType } from 'api/ros/ros';
 import { withRosListProjection } from 'api/ros/rosListParams';
-import type { VmRecommendationReport } from 'api/ros/recommendations';
 import type { AxiosError } from 'axios';
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';

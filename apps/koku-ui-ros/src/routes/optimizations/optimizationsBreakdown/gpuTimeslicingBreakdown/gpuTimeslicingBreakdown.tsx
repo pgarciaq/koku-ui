@@ -1,10 +1,7 @@
 import '../optimizationsBreakdown.scss';
 
 import { Alert, Content, ContentVariants, Label, PageSection, Title, TitleSizes } from '@patternfly/react-core';
-import {
-  encodeGpuTimeslicingDetailFetchQuery,
-  type GPUTimeslicingRecommendationReport,
-} from 'api/ros/recommendations';
+import { encodeGpuTimeslicingDetailFetchQuery, type GPUTimeslicingRecommendationReport } from 'api/ros/recommendations';
 import { RosPathsType, RosType } from 'api/ros/ros';
 import type { AxiosError } from 'axios';
 import messages from 'locales/messages';
@@ -15,16 +12,23 @@ import { Link, useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import {
+  PeakHoursMetricTable,
+  PeakHoursSizingCard,
+} from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursSizing';
+import {
+  hasTimeslicingBhSizing,
+  nestWarningMessage,
+  pickGpuTimeslicingItem,
+} from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursUtils';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { GpuVisualInsightsSection } from '../gpuVisualInsights';
-import { styles as headerStyles } from '../optimizationsBreakdownHeader.styles';
 import { styles } from '../optimizationsBreakdown.styles';
-import { PeakHoursMetricTable, PeakHoursSizingCard } from '../shared/peakHoursSizing';
-import { hasTimeslicingBhSizing, nestWarningMessage, pickGpuTimeslicingItem } from '../shared/peakHoursUtils';
+import { styles as headerStyles } from '../optimizationsBreakdownHeader.styles';
 
 interface GpuTimeslicingBreakdownOwnProps {
   linkState?: any;
@@ -66,7 +70,7 @@ const GpuTimeslicingBreakdown: React.FC<GpuTimeslicingBreakdownProps> = ({ linkS
   const getHeader = () => {
     const nodeName = item?.node_name ?? '—';
     const clusterUuid = item?.cluster_uuid ?? '—';
-    const gpuModel = item?.gpu_model ?? '—';
+    const gpuModelLabel = item?.gpu_model ?? '—';
     const classification = item?.classification;
     const confidence = item?.confidence_level;
     const recommendedReplicas = item?.recommended_replicas;
@@ -92,11 +96,15 @@ const GpuTimeslicingBreakdown: React.FC<GpuTimeslicingBreakdownProps> = ({ linkS
         <div style={headerStyles.description}>
           <Content>
             <Content component={ContentVariants.dl} style={headerStyles.metadataList}>
-              <Content component={ContentVariants.dt}>{intl.formatMessage(messages.gpuTimeslicingColumnCluster)}</Content>
+              <Content component={ContentVariants.dt}>
+                {intl.formatMessage(messages.gpuTimeslicingColumnCluster)}
+              </Content>
               <Content component={ContentVariants.dd}>{clusterUuid}</Content>
 
-              <Content component={ContentVariants.dt}>{intl.formatMessage(messages.gpuTimeslicingColumnGpuModel)}</Content>
-              <Content component={ContentVariants.dd}>{gpuModel}</Content>
+              <Content component={ContentVariants.dt}>
+                {intl.formatMessage(messages.gpuTimeslicingColumnGpuModel)}
+              </Content>
+              <Content component={ContentVariants.dd}>{gpuModelLabel}</Content>
 
               <Content component={ContentVariants.dt}>
                 {intl.formatMessage(messages.gpuTimeslicingColumnRecommendedReplicas)}
@@ -105,19 +113,20 @@ const GpuTimeslicingBreakdown: React.FC<GpuTimeslicingBreakdownProps> = ({ linkS
 
               {confidence != null && (
                 <>
-                  <Content component={ContentVariants.dt}>{intl.formatMessage(messages.gpuMigColumnConfidence)}</Content>
+                  <Content component={ContentVariants.dt}>
+                    {intl.formatMessage(messages.gpuMigColumnConfidence)}
+                  </Content>
                   <Content component={ContentVariants.dd}>
-                    <Label
-                      color={confidence >= 0.7 ? 'green' : confidence >= 0.4 ? 'orange' : 'red'}
-                      isCompact
-                    >
+                    <Label color={confidence >= 0.7 ? 'green' : confidence >= 0.4 ? 'orange' : 'red'} isCompact>
                       {String(confidence)}
                     </Label>
                   </Content>
                 </>
               )}
 
-              <Content component={ContentVariants.dt}>{intl.formatMessage(messages.gpuTimeslicingColumnSavings)}</Content>
+              <Content component={ContentVariants.dt}>
+                {intl.formatMessage(messages.gpuTimeslicingColumnSavings)}
+              </Content>
               <Content component={ContentVariants.dd}>{savingsDisplay}</Content>
             </Content>
           </Content>
@@ -129,9 +138,7 @@ const GpuTimeslicingBreakdown: React.FC<GpuTimeslicingBreakdownProps> = ({ linkS
   const getCandidateContainersTable = () => {
     const candidates = item?.candidate_containers;
     if (!candidates || candidates.length === 0) {
-      return (
-        <Alert isInline variant="info" title={intl.formatMessage(messages.gpuTimeslicingNoCandidates)} />
-      );
+      return <Alert isInline variant="info" title={intl.formatMessage(messages.gpuTimeslicingNoCandidates)} />;
     }
 
     const cellStyle = {
@@ -198,9 +205,7 @@ const GpuTimeslicingBreakdown: React.FC<GpuTimeslicingBreakdownProps> = ({ linkS
 
   return (
     <>
-      <PageSection style={styles.headerContainer}>
-        {isLoading ? null : getHeader()}
-      </PageSection>
+      <PageSection style={styles.headerContainer}>{isLoading ? null : getHeader()}</PageSection>
       <PageSection>
         {isLoading ? (
           <LoadingState

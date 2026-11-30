@@ -51,21 +51,27 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
     if (stabilityRef.current) {
       observers.push(
         getResizeObserver(stabilityRef.current, () => {
-          if (stabilityRef.current) setStabilityWidth(stabilityRef.current.clientWidth);
+          if (stabilityRef.current) {
+            setStabilityWidth(stabilityRef.current.clientWidth);
+          }
         })
       );
     }
     if (adoptionRef.current) {
       observers.push(
         getResizeObserver(adoptionRef.current, () => {
-          if (adoptionRef.current) setAdoptionWidth(adoptionRef.current.clientWidth);
+          if (adoptionRef.current) {
+            setAdoptionWidth(adoptionRef.current.clientWidth);
+          }
         })
       );
     }
     if (oomRef.current) {
       observers.push(
         getResizeObserver(oomRef.current, () => {
-          if (oomRef.current) setOomWidth(oomRef.current.clientWidth);
+          if (oomRef.current) {
+            setOomWidth(oomRef.current.clientWidth);
+          }
         })
       );
     }
@@ -121,13 +127,25 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
   }));
 
   const stabilityLegend = [
-    { childName: 'stability', name: intl.formatMessage(messages.qualityChartStabilityLegend), symbol: { fill: STABILITY_COLOR, type: 'minus' } },
+    {
+      childName: 'stability',
+      name: intl.formatMessage(messages.qualityChartStabilityLegend),
+      symbol: { fill: STABILITY_COLOR, type: 'minus' },
+    },
   ];
   const adoptionLegend = [
-    { childName: 'adoption', name: intl.formatMessage(messages.qualityChartAdoptionLegend), symbol: { fill: ADOPTION_COLOR, type: 'square' } },
+    {
+      childName: 'adoption',
+      name: intl.formatMessage(messages.qualityChartAdoptionLegend),
+      symbol: { fill: ADOPTION_COLOR, type: 'square' },
+    },
   ];
   const oomLegend = [
-    { childName: 'oom', name: intl.formatMessage(messages.qualityChartOomLegend), symbol: { fill: OOM_COLOR, type: 'square' } },
+    {
+      childName: 'oom',
+      name: intl.formatMessage(messages.qualityChartOomLegend),
+      symbol: { fill: OOM_COLOR, type: 'square' },
+    },
   ];
 
   if (!buckets.length) {
@@ -236,11 +254,7 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
             >
               <ChartAxis fixLabelOverlap />
               <ChartAxis dependentAxis showGrid />
-              <ChartBar
-                data={oomData}
-                name="oom"
-                style={{ data: { fill: OOM_COLOR } }}
-              />
+              <ChartBar data={oomData} name="oom" style={{ data: { fill: OOM_COLOR } }} />
             </Chart>
           </div>
         </div>

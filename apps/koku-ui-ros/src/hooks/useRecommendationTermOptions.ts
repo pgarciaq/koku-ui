@@ -55,8 +55,7 @@ export function useRecommendationTermOptions(
   }, [recommendationType]);
 
   const termOptions = useMemo(() => {
-    const source =
-      terms ?? (recommendationType === 'pvc' ? defaultPvcTermSettings() : []);
+    const source = terms ?? (recommendationType === 'pvc' ? defaultPvcTermSettings() : []);
     return buildRecommendationTermSelectOptions(intl, source);
   }, [intl, recommendationType, terms]);
 

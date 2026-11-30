@@ -48,7 +48,7 @@ jest.mock('routes/components/dataTable', () => ({
   ),
 }));
 
-jest.mock('../../optimizationsTable/utils', () => ({
+jest.mock('routes/optimizations/optimizationsTable/utils', () => ({
   getRequestProps: jest.fn(() => ({
     cpuRequestCurrent: '100m',
     cpuVariation: '+50m',

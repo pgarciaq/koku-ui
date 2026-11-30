@@ -126,7 +126,14 @@ const ClusterQuotaUtilizationGauges: React.FC<ClusterQuotaUtilizationGaugesOwnPr
   };
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: gauges.length === 1 ? 'center' : 'flex-start' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 24,
+        justifyContent: gauges.length === 1 ? 'center' : 'flex-start',
+      }}
+    >
       {gauges.map(gauge => {
         const displayPercent = gauge.percent;
         const chartPercent = Math.min(displayPercent, 100);

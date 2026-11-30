@@ -14,6 +14,7 @@ import { useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { QuotaBreakdownHistoryCharts } from 'routes/optimizations/optimizationsBreakdown/quotaBreakdown/quotaBreakdownHistoryCharts';
 import { QuotaResourceBreakdown } from 'routes/optimizations/optimizationsTable/quotaResourceBreakdown';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
@@ -21,9 +22,8 @@ import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
-import { QuotaBreakdownHistoryCharts } from '../quotaBreakdown/quotaBreakdownHistoryCharts';
-import { ClusterQuotaBreakdownHeader } from './clusterQuotaBreakdownHeader';
 import { ClusterQuotaBreakdownExplanation } from './clusterQuotaBreakdownExplanation';
+import { ClusterQuotaBreakdownHeader } from './clusterQuotaBreakdownHeader';
 import { ClusterQuotaVisualInsightsSection } from './clusterQuotaVisualInsightsSection';
 
 interface ClusterQuotaBreakdownOwnProps {

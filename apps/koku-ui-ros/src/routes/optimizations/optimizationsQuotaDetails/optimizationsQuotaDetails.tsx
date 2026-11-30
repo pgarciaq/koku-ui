@@ -2,10 +2,7 @@ import { Flex, FlexItem, ToggleGroup, ToggleGroupItem } from '@patternfly/react-
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
-import {
-  OptimizationsClusterQuotasTable,
-  OptimizationsQuotasTable,
-} from 'routes/optimizations/optimizationsTable';
+import { OptimizationsClusterQuotasTable, OptimizationsQuotasTable } from 'routes/optimizations/optimizationsTable';
 import { useOptimizationsQuotaSubUrl } from 'routes/optimizations/useOptimizationsQuotaSubUrl';
 
 interface OptimizationsQuotaDetailsOwnProps {

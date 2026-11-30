@@ -75,9 +75,7 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
     );
   }
 
-  const sortedData = [...data].sort(
-    (a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime()
-  );
+  const sortedData = [...data].sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });

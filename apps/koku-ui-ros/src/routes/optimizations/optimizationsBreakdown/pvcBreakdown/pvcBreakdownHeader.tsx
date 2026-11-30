@@ -8,9 +8,8 @@ import { formatStorageBytes, formatUsageRatio } from 'routes/optimizations/optim
 import { getTimeFromNow } from 'utils/dates';
 import { getPvcRecommendationId } from 'utils/recommendationIds';
 
-import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
-
 import { styles } from '../optimizationsBreakdownHeader.styles';
+import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 
 interface PvcBreakdownHeaderOwnProps {
   activeTermKey: string;

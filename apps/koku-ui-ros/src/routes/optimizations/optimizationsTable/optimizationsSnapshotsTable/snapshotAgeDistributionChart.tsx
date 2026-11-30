@@ -1,5 +1,21 @@
-import { Chart, ChartAxis, ChartBar, ChartGroup, ChartTooltip, ChartVoronoiContainer } from '@patternfly/react-charts/victory';
-import { Card, CardBody, CardTitle, EmptyState, EmptyStateBody, EmptyStateVariant, Spinner, Title } from '@patternfly/react-core';
+import {
+  Chart,
+  ChartAxis,
+  ChartBar,
+  ChartGroup,
+  ChartTooltip,
+  ChartVoronoiContainer,
+} from '@patternfly/react-charts/victory';
+import {
+  Card,
+  CardBody,
+  CardTitle,
+  EmptyState,
+  EmptyStateBody,
+  EmptyStateVariant,
+  Spinner,
+  Title,
+} from '@patternfly/react-core';
 import type { SnapshotAgeBucket } from 'api/ros/recommendations';
 import { fetchSnapshotAgeDistribution } from 'api/ros/recommendations';
 import messages from 'locales/messages';

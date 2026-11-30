@@ -1,14 +1,4 @@
-import {
-  Card,
-  CardBody,
-  CardTitle,
-  Grid,
-  GridItem,
-  Icon,
-  Skeleton,
-  Title,
-  TitleSizes,
-} from '@patternfly/react-core';
+import { Card, CardBody, CardTitle, Grid, GridItem, Icon, Skeleton, Title, TitleSizes } from '@patternfly/react-core';
 import { CubesIcon } from '@patternfly/react-icons/dist/esm/icons/cubes-icon';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
 import { InfrastructureIcon } from '@patternfly/react-icons/dist/esm/icons/infrastructure-icon';

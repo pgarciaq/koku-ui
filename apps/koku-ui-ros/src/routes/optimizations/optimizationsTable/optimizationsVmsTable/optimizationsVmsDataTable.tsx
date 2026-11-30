@@ -122,7 +122,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
       const newRows = [];
       report?.data?.forEach(item => {
         const savings = formatMoneyCell(item.estimated_monthly_savings);
-        const groupValue = groupBy === 'cluster' ? item.cluster_uuid ?? '' : item.namespace ?? '';
+        const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'namespace';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -232,7 +232,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
                 {item.vm_name ?? ''}
               </Link>
             ) : (
-              item.vm_name ?? ''
+              (item.vm_name ?? '')
             ),
           },
           {

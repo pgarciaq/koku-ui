@@ -101,7 +101,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
       const newRows = [];
       report?.data?.forEach(item => {
         const savings = formatMoneyCell(item.estimated_monthly_savings);
-        const groupValue = groupBy === 'cluster' ? item.cluster_uuid ?? '' : item.namespace ?? '';
+        const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -201,7 +201,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
                 {item.persistentvolumeclaim ?? ''}
               </Link>
             ) : (
-              item.persistentvolumeclaim ?? ''
+              (item.persistentvolumeclaim ?? '')
             ),
           },
           {
@@ -216,7 +216,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
                 {item.namespace ?? ''}
               </a>
             ) : (
-              item.namespace ?? ''
+              (item.namespace ?? '')
             ),
           },
           {

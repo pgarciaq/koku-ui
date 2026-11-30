@@ -16,11 +16,10 @@ import type { SnapshotRecommendationData } from 'api/ros/recommendations';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
+import { RecommendationIdMetadata } from 'routes/optimizations/optimizationsBreakdown/RecommendationIdMetadata';
 import { formatMoneyCell, formatStorageBytes } from 'routes/optimizations/optimizationsTable/storageTableUtils';
 import { getTimeFromNow } from 'utils/dates';
 import { getSnapshotRecommendationId } from 'utils/recommendationIds';
-
-import { RecommendationIdMetadata } from '../../optimizationsBreakdown/RecommendationIdMetadata';
 
 interface SnapshotDetailModalOwnProps {
   isOpen: boolean;
@@ -68,11 +67,15 @@ const SnapshotDetailModal: React.FC<SnapshotDetailModalOwnProps> = ({
         >
           <RecommendationIdMetadata recommendationId={recommendationId} variant="descriptionList" />
           <DescriptionListGroup>
-            <DescriptionListTerm>{intl.formatMessage(messages.optimizationsValues, { value: 'project' })}</DescriptionListTerm>
+            <DescriptionListTerm>
+              {intl.formatMessage(messages.optimizationsValues, { value: 'project' })}
+            </DescriptionListTerm>
             <DescriptionListDescription>{snapshot.namespace ?? '—'}</DescriptionListDescription>
           </DescriptionListGroup>
           <DescriptionListGroup>
-            <DescriptionListTerm>{intl.formatMessage(messages.optimizationsValues, { value: 'cluster' })}</DescriptionListTerm>
+            <DescriptionListTerm>
+              {intl.formatMessage(messages.optimizationsValues, { value: 'cluster' })}
+            </DescriptionListTerm>
             <DescriptionListDescription>{snapshot.cluster_uuid ?? '—'}</DescriptionListDescription>
           </DescriptionListGroup>
           <DescriptionListGroup>
@@ -98,14 +101,21 @@ const SnapshotDetailModal: React.FC<SnapshotDetailModalOwnProps> = ({
             </DescriptionListGroup>
           )}
           <DescriptionListGroup>
-            <DescriptionListTerm>{intl.formatMessage(messages.optimizationsValues, { value: 'last_reported' })}</DescriptionListTerm>
+            <DescriptionListTerm>
+              {intl.formatMessage(messages.optimizationsValues, { value: 'last_reported' })}
+            </DescriptionListTerm>
             <DescriptionListDescription>
               {snapshot.last_reported ? getTimeFromNow(snapshot.last_reported) : '—'}
             </DescriptionListDescription>
           </DescriptionListGroup>
         </DescriptionList>
         {notifications.length > 0 && (
-          <Alert isInline style={{ marginTop: 16 }} title={intl.formatMessage(messages.notificationsAlertTitle)} variant="warning">
+          <Alert
+            isInline
+            style={{ marginTop: 16 }}
+            title={intl.formatMessage(messages.notificationsAlertTitle)}
+            variant="warning"
+          >
             <List>
               {notifications.map((notification: any, index) => (
                 <ListItem key={index}>{notification.message}</ListItem>

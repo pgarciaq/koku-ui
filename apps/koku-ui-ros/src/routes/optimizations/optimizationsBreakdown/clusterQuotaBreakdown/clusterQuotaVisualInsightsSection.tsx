@@ -1,5 +1,9 @@
 import { Card, CardBody, CardTitle, Title } from '@patternfly/react-core';
-import type { ClusterQuotaExplanationAPI, QuotaResourceValues, QuotaUtilizationPercents } from 'api/ros/recommendations';
+import type {
+  ClusterQuotaExplanationAPI,
+  QuotaResourceValues,
+  QuotaUtilizationPercents,
+} from 'api/ros/recommendations';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';

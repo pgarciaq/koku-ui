@@ -37,9 +37,7 @@ const PeakHoursSizingCard: React.FC<PeakHoursSizingCardProps> = ({ children, war
         </Title>
       </CardTitle>
       <CardBody>
-        {warning ? (
-          <Alert isInline variant="warning" title={warning} style={{ marginBottom: 12 }} />
-        ) : null}
+        {warning ? <Alert isInline variant="warning" title={warning} style={{ marginBottom: 12 }} /> : null}
         {children}
       </CardBody>
     </Card>

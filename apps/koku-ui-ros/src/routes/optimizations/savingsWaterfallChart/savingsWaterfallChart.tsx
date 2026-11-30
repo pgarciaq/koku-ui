@@ -192,9 +192,7 @@ const SavingsWaterfallChart: React.FC = () => {
           <Chart
             ariaTitle={title}
             ariaDesc={intl.formatMessage(messages.savingsWaterfallAriaDesc)}
-            containerComponent={
-              <ChartVoronoiContainer labels={({ datum }) => datum.label} constrainToVisibleArea />
-            }
+            containerComponent={<ChartVoronoiContainer labels={({ datum }) => datum.label} constrainToVisibleArea />}
             domainPadding={{ x: [20, 20], y: [0, 20] }}
             domain={{ y: [domainMin, maxAbsValue + domainPadding] }}
             height={chartHeight}

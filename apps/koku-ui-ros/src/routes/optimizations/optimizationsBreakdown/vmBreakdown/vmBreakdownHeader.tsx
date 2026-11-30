@@ -1,23 +1,19 @@
 import { Content, ContentVariants, Label, Title, TitleSizes } from '@patternfly/react-core';
 import type { VmRecommendationData } from 'api/ros/recommendations';
-import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import { Link } from 'react-router-dom';
-import type { OptimizationType } from 'utils/commonTypes';
 import { getTimeFromNow } from 'utils/dates';
 
-import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 import { styles } from '../optimizationsBreakdownHeader.styles';
+import { RecommendationIdMetadata } from '../RecommendationIdMetadata';
 
 interface VmBreakdownHeaderOwnProps {
   breadcrumbLabel?: string;
   breadcrumbPath?: string;
-  engine?: OptimizationType;
   linkState?: any;
   report?: VmRecommendationData;
-  term?: string;
 }
 
 type VmBreakdownHeaderProps = VmBreakdownHeaderOwnProps;
@@ -25,10 +21,8 @@ type VmBreakdownHeaderProps = VmBreakdownHeaderOwnProps;
 const VmBreakdownHeader: React.FC<VmBreakdownHeaderProps> = ({
   breadcrumbLabel,
   breadcrumbPath,
-  engine = ROS_LIST_ENGINE,
   linkState,
   report,
-  term = ROS_LIST_TERM,
 }) => {
   const intl = useIntl();
 
@@ -42,7 +36,9 @@ const VmBreakdownHeader: React.FC<VmBreakdownHeaderProps> = ({
 
   const getStatusBadge = () => {
     const category = report?.category;
-    if (!category || category === 'optimized') return null;
+    if (!category || category === 'optimized') {
+      return null;
+    }
 
     const badgeMap: Record<string, { messageKey: keyof typeof messages; color: string }> = {
       abandoned: { messageKey: 'vmStatusAbandoned', color: 'red' },
@@ -53,7 +49,9 @@ const VmBreakdownHeader: React.FC<VmBreakdownHeaderProps> = ({
     };
 
     const badge = badgeMap[category];
-    if (!badge) return null;
+    if (!badge) {
+      return null;
+    }
 
     return (
       <Label color={badge.color as any} isCompact style={{ marginLeft: 8 }}>

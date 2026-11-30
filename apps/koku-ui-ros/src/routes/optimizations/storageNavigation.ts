@@ -5,10 +5,7 @@ export interface StoragePvcListFilters {
 }
 
 /** Build search params for Storage tab PVC sub-view with optional filters. */
-export function buildStoragePvcListParams(
-  currentSearch: string,
-  filters: StoragePvcListFilters = {}
-): URLSearchParams {
+export function buildStoragePvcListParams(currentSearch: string, filters: StoragePvcListFilters = {}): URLSearchParams {
   const params = new URLSearchParams(currentSearch);
   params.set('tab', 'storage');
   params.set('sub', 'pvc');

@@ -1,11 +1,12 @@
 import { Drawer, DrawerContent } from '@patternfly/react-core';
-import { ExportsDrawer } from '../exports';
 import React from 'react';
 import type { WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
 import { createMapStateToProps } from 'store/common';
 import { uiSelectors } from 'store/ui';
+
+import { ExportsDrawer } from '../exports';
 
 interface CommonDrawerOwnProps {
   children?: React.ReactNode;

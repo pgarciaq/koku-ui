@@ -7,18 +7,18 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
 import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import { buildStoragePvcListPath } from 'routes/optimizations/storageNavigation';
-import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
 import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
+import { getStorageGroupBy, type StorageGroupBy } from '../storageTableUtils';
 import {
   snapshotRecommendationsBaseQuery,
   useSnapshotRecommendationsReport,
 } from '../useSnapshotRecommendationsReport';
-import { getStorageGroupBy, type StorageGroupBy } from '../storageTableUtils';
 import { OptimizationsSnapshotsDataTable } from './optimizationsSnapshotsDataTable';
 import { OptimizationsSnapshotsToolbar } from './optimizationsSnapshotsToolbar';
 import { SnapshotAgeDistributionChart } from './snapshotAgeDistributionChart';

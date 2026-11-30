@@ -20,7 +20,7 @@ jest.mock('./nodeVisualInsightsSection', () => ({
   NodeVisualInsightsSection: () => null,
 }));
 
-jest.mock('../shared/breakdownDecayInfoCard', () => ({
+jest.mock('routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard', () => ({
   BreakdownDecayInfoCard: () => null,
 }));
 

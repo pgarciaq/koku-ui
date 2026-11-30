@@ -40,21 +40,15 @@ const OcpOptimizationsBreakdown = lazy(
 const NamespaceBreakdown = lazy(
   () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/namespaceBreakdown')
 );
-const HcpBreakdown = lazy(
-  () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/hcpBreakdown')
-);
+const HcpBreakdown = lazy(() => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/hcpBreakdown'));
 const NodeBreakdown = lazy(
   () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/nodeBreakdown')
 );
-const PvcBreakdown = lazy(
-  () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/pvcBreakdown')
-);
+const PvcBreakdown = lazy(() => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/pvcBreakdown'));
 const QuotaBreakdown = lazy(
   () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/quotaBreakdown')
 );
-const VmBreakdown = lazy(
-  () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/vmBreakdown')
-);
+const VmBreakdown = lazy(() => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/vmBreakdown'));
 const ClusterQuotaBreakdown = lazy(
   () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/clusterQuotaBreakdown')
 );

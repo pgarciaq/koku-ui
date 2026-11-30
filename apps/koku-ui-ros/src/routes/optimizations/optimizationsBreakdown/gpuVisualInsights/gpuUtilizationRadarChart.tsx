@@ -3,13 +3,7 @@ import { chart_color_blue_400 } from '@patternfly/react-tokens/dist/js/chart_col
 import messages from 'locales/messages';
 import React, { useMemo } from 'react';
 import { useIntl } from 'react-intl';
-import {
-  VictoryArea,
-  VictoryChart,
-  VictoryLabel,
-  VictoryPolarAxis,
-  VictoryTheme,
-} from 'victory';
+import { VictoryArea, VictoryChart, VictoryLabel, VictoryPolarAxis, VictoryTheme } from 'victory';
 
 interface GpuUtilizationRadarChartOwnProps {
   desc?: string;
@@ -52,9 +46,8 @@ const GpuUtilizationRadarChart: React.FC<GpuUtilizationRadarChartOwnProps> = ({
 
   const fractions = useMemo(() => {
     const safe = (v?: number) => (v != null && isFinite(v) ? Math.max(0, Math.min(v, 1)) : 0);
-    const fbFraction = totalFbMib && totalFbMib > 0 && fbUsageMaxMib != null
-      ? Math.min(fbUsageMaxMib / totalFbMib, 1)
-      : 0;
+    const fbFraction =
+      totalFbMib && totalFbMib > 0 && fbUsageMaxMib != null ? Math.min(fbUsageMaxMib / totalFbMib, 1) : 0;
 
     return {
       sm: safe(smActiveAvg),
@@ -64,10 +57,7 @@ const GpuUtilizationRadarChart: React.FC<GpuUtilizationRadarChartOwnProps> = ({
     };
   }, [smActiveAvg, tensorPipeActiveAvg, dramActiveAvg, fbUsageMaxMib, totalFbMib]);
 
-  const chartData = useMemo(
-    () => axisKeys.map((key, i) => ({ x: i + 1, y: fractions[key] })),
-    [fractions]
-  );
+  const chartData = useMemo(() => axisKeys.map((key, i) => ({ x: i + 1, y: fractions[key] })), [fractions]);
 
   const title = titleProp ?? intl.formatMessage(messages.visualInsightsGpuRadarTitle);
   const desc = descProp ?? intl.formatMessage(messages.visualInsightsGpuRadarDesc);

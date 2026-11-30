@@ -3,11 +3,11 @@ import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/
 import { TrendDownIcon } from '@patternfly/react-icons/dist/esm/icons/trend-down-icon';
 import { TrendUpIcon } from '@patternfly/react-icons/dist/esm/icons/trend-up-icon';
 import type { Query } from 'api/queries/query';
+import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { intl } from 'components/i18n';
 import messages from 'locales/messages';
 import React from 'react';
 import type { Location } from 'react-router-dom';
-import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { formatOptimization, formatPercentage, unitsLookupKey } from 'utils/format';
 
 import { styles } from './optimizationsTable.styles';

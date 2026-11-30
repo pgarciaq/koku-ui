@@ -20,9 +20,9 @@ import {
   runVmRosReport as runVmRecommendation,
   runVmRosReports as runVmRecommendations,
 } from './recommendations';
-import { decodeRosDetailFetchQuery } from './rosListParams';
 import type { RosType } from './ros';
 import { RosPathsType } from './ros';
+import { decodeRosDetailFetchQuery } from './rosListParams';
 
 export function runRosReport(rosPathsType: RosPathsType, rosType: RosType, query: string) {
   let result;

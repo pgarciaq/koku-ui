@@ -78,12 +78,7 @@ const OptimizationsTabSummaryBanner: React.FC<OptimizationsTabSummaryBannerProps
   }
 
   return (
-    <Alert
-      isInline
-      variant={variant === 'waste' ? 'warning' : 'info'}
-      title={message}
-      style={{ marginBottom: 16 }}
-    />
+    <Alert isInline variant={variant === 'waste' ? 'warning' : 'info'} title={message} style={{ marginBottom: 16 }} />
   );
 };
 

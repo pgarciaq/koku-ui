@@ -15,15 +15,18 @@ import { useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
+import {
+  PeakHoursMetricTable,
+  PeakHoursSizingCard,
+} from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursSizing';
+import { hasNodeBhSizing, nestWarningMessage } from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursUtils';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
-import { BreakdownDecayInfoCard } from '../shared/breakdownDecayInfoCard';
-import { PeakHoursMetricTable, PeakHoursSizingCard } from '../shared/peakHoursSizing';
-import { hasNodeBhSizing, nestWarningMessage } from '../shared/peakHoursUtils';
 import { useBreakdownProjection } from '../useBreakdownProjection';
 import { NodeBreakdownExplanation } from './nodeBreakdownExplanation';
 import { NodeBreakdownHeader } from './nodeBreakdownHeader';
@@ -124,12 +127,16 @@ const NodeBreakdown: React.FC<NodeBreakdownProps> = ({ linkState, queryStateName
               dailyDigestsBusinessHours={report?.daily_digests_business_hours}
               lastReported={(report as any)?.last_reported}
               nodeName={report?.node}
-              peakHoursCpuCores={hasNodeBhSizing(recommendationEngine?.business_hours)
-                ? recommendationEngine.business_hours.recommended_cpu_cores
-                : undefined}
-              peakHoursMemoryGib={hasNodeBhSizing(recommendationEngine?.business_hours)
-                ? recommendationEngine.business_hours.recommended_memory_gib
-                : undefined}
+              peakHoursCpuCores={
+                hasNodeBhSizing(recommendationEngine?.business_hours)
+                  ? recommendationEngine.business_hours.recommended_cpu_cores
+                  : undefined
+              }
+              peakHoursMemoryGib={
+                hasNodeBhSizing(recommendationEngine?.business_hours)
+                  ? recommendationEngine.business_hours.recommended_memory_gib
+                  : undefined
+              }
               podCapacity={report.pod_capacity}
               podCount={report?.pod_count ?? 0}
               showPeakHoursCharts={hasNodeBhSizing(recommendationEngine?.business_hours)}
@@ -206,15 +213,16 @@ const NodePeakHoursCard: React.FC<{ engine: any }> = ({ engine }) => {
 
 const NodeEngineDetails: React.FC<{ engine: any; intl: any }> = ({ engine, intl }) => {
   const formatValue = (value: number | undefined, unit: string) => {
-    if (value == null) return '—';
+    if (value == null) {
+      return '—';
+    }
     return `${value.toFixed(2)} ${unit}`;
   };
 
   const explanation = engine.explanation;
   const currentCpuCores =
     explanation?.current_cpu_millicores != null ? explanation.current_cpu_millicores / 1000 : undefined;
-  const currentMemGiB =
-    explanation?.current_mem_kib != null ? explanation.current_mem_kib / (1024 * 1024) : undefined;
+  const currentMemGiB = explanation?.current_mem_kib != null ? explanation.current_mem_kib / (1024 * 1024) : undefined;
   const hasCurrentValues = currentCpuCores != null || currentMemGiB != null;
 
   const savings = engine.estimated_monthly_savings;
@@ -251,9 +259,7 @@ const NodeEngineDetails: React.FC<{ engine: any; intl: any }> = ({ engine, intl 
             {hasCurrentValues && (
               <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(currentCpuCores, 'cores')}</td>
             )}
-            <td style={{ ...cellStyle, textAlign: 'right' }}>
-              {formatValue(engine.recommended_cpu_cores, 'cores')}
-            </td>
+            <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(engine.recommended_cpu_cores, 'cores')}</td>
             {hasCurrentValues && (
               <td style={{ ...cellStyle, textAlign: 'right' }}>
                 {currentCpuCores != null && engine.recommended_cpu_cores != null
@@ -267,9 +273,7 @@ const NodeEngineDetails: React.FC<{ engine: any; intl: any }> = ({ engine, intl 
             {hasCurrentValues && (
               <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(currentMemGiB, 'GiB')}</td>
             )}
-            <td style={{ ...cellStyle, textAlign: 'right' }}>
-              {formatValue(engine.recommended_memory_gib, 'GiB')}
-            </td>
+            <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(engine.recommended_memory_gib, 'GiB')}</td>
             {hasCurrentValues && (
               <td style={{ ...cellStyle, textAlign: 'right' }}>
                 {currentMemGiB != null && engine.recommended_memory_gib != null

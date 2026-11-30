@@ -8,6 +8,7 @@ import { RosPathsType, RosType } from 'api/ros/ros';
 import { encodeRosDetailFetchQuery } from 'api/ros/rosListParams';
 import type { AxiosError } from 'axios';
 import { useIsBoxPlotToggleEnabled } from 'components/featureToggle';
+import { useRecommendationHistory } from 'hooks/useRecommendationHistory';
 import messages from 'locales/messages';
 import React, { useEffect } from 'react';
 import { useIntl } from 'react-intl';
@@ -23,7 +24,6 @@ import { getNotifications } from 'utils/notifications';
 import { breadcrumbLabelKey } from 'utils/props';
 import { getRecommendationTerm } from 'utils/recomendations';
 
-import { useRecommendationHistory } from 'hooks/useRecommendationHistory';
 import { styles } from './optimizationsBreakdown.styles';
 import { OptimizationsBreakdownConfiguration } from './optimizationsBreakdownConfiguration';
 import { OptimizationsBreakdownExplanation } from './optimizationsBreakdownExplanation';

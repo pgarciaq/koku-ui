@@ -52,10 +52,7 @@ type OptimizationsVmsToolbarProps = OptimizationsVmsToolbarOwnProps &
 const tagPathsType = TagPathsType.ocp;
 const tagType = TagType.tag;
 
-class OptimizationsVmsToolbarBase extends React.Component<
-  OptimizationsVmsToolbarProps,
-  OptimizationsVmsToolbarState
-> {
+class OptimizationsVmsToolbarBase extends React.Component<OptimizationsVmsToolbarProps, OptimizationsVmsToolbarState> {
   protected defaultState: OptimizationsVmsToolbarState = {};
   public state: OptimizationsVmsToolbarState = { ...this.defaultState };
 
@@ -181,8 +178,6 @@ const mapDispatchToProps: OptimizationsVmsToolbarDispatchProps = {
   fetchTag: tagActions.fetchTag,
 };
 
-const OptimizationsVmsToolbar = injectIntl(
-  connect(mapStateToProps, mapDispatchToProps)(OptimizationsVmsToolbarBase)
-);
+const OptimizationsVmsToolbar = injectIntl(connect(mapStateToProps, mapDispatchToProps)(OptimizationsVmsToolbarBase));
 
 export { OptimizationsVmsToolbar };

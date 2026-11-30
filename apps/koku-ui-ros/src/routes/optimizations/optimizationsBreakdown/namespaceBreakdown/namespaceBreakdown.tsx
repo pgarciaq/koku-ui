@@ -34,7 +34,6 @@ import { NamespaceContainerInventory } from './namespaceContainerInventory';
 interface NamespaceBreakdownOwnProps {
   containerBreakdownPath?: string;
   linkState?: any;
-  projectPath?: string;
   queryStateName: string;
 }
 
@@ -60,7 +59,6 @@ const reportPathsType = RosPathsType.namespaceRecommendation as any;
 const NamespaceBreakdown: React.FC<NamespaceBreakdownProps> = ({
   containerBreakdownPath,
   linkState,
-  projectPath,
   queryStateName,
 }) => {
   const { breadcrumbLabel, breadcrumbPath, isBoxPlotToggleEnabled, report, reportFetchStatus } = useMapToProps({
@@ -87,7 +85,9 @@ const NamespaceBreakdown: React.FC<NamespaceBreakdownProps> = ({
               <ListItem>{intl.formatMessage(messages.idleCalloutAction, { action: idleRec.action })}</ListItem>
             )}
             {idleRec?.confidence && (
-              <ListItem>{intl.formatMessage(messages.idleCalloutConfidence, { confidence: idleRec.confidence })}</ListItem>
+              <ListItem>
+                {intl.formatMessage(messages.idleCalloutConfidence, { confidence: idleRec.confidence })}
+              </ListItem>
             )}
             {idleRec?.reason && (
               <ListItem>{intl.formatMessage(messages.idleCalloutReason, { reason: idleRec.reason })}</ListItem>

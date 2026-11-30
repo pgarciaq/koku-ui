@@ -13,11 +13,7 @@ const QualityDetails: React.FC<QualityDetailsProps> = () => {
     <PageSection>
       <Card>
         <CardBody>
-          <AsyncComponent
-            scope="costManagementRos"
-            module="./QualityDashboard"
-            fallback={<div>Loading...</div>}
-          />
+          <AsyncComponent scope="costManagementRos" module="./QualityDashboard" fallback={<div>Loading...</div>} />
         </CardBody>
       </Card>
     </PageSection>

@@ -18,9 +18,7 @@ export function termToGpuKey(term?: string): string {
   return term.replace(/_term$/, '');
 }
 
-function notificationList(
-  notifications?: Record<string, Notification> | Notification[]
-): Notification[] {
+function notificationList(notifications?: Record<string, Notification> | Notification[]): Notification[] {
   if (!notifications) {
     return [];
   }
@@ -28,9 +26,7 @@ function notificationList(
 }
 
 /** Warning text from nest `message` for codes 79–82. Do not i18n a second copy. */
-export function nestWarningMessage(
-  notifications?: Record<string, Notification> | Notification[]
-): string | undefined {
+export function nestWarningMessage(notifications?: Record<string, Notification> | Notification[]): string | undefined {
   const hit = notificationList(notifications).find(
     n => n?.code != null && PEAK_HOURS_WARNING_CODES.has(Number(n.code)) && Boolean(n.message)
   );
@@ -72,10 +68,8 @@ export function hasAnyGpuBhSizing(gpu?: Record<string, ContainerGpuRecommendatio
 }
 
 /** Exactly one distinct container `id`; 0 or >1 means omit Peak hours (do not guess). */
-export function uniqueContainerId(report?: { data?: Array<{ id?: string }> }): string | undefined {
-  const ids = [
-    ...new Set((report?.data ?? []).map(row => row.id).filter((id): id is string => Boolean(id))),
-  ];
+export function uniqueContainerId(report?: { data?: { id?: string }[] }): string | undefined {
+  const ids = [...new Set((report?.data ?? []).map(row => row.id).filter((id): id is string => Boolean(id)))];
   return ids.length === 1 ? ids[0] : undefined;
 }
 

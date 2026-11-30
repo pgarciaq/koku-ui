@@ -14,7 +14,6 @@ import { formatUtilizationPercent, type QuotaGroupBy } from '../quotaTableUtils'
 
 interface OptimizationsQuotasDataTableOwnProps {
   breadcrumbLabel?: string;
-  filterBy?: any;
   groupBy?: QuotaGroupBy;
   isLoading?: boolean;
   linkPath?: string;
@@ -29,7 +28,6 @@ interface OptimizationsQuotasDataTableOwnProps {
 
 const OptimizationsQuotasDataTable: React.FC<OptimizationsQuotasDataTableOwnProps> = ({
   breadcrumbLabel,
-  filterBy,
   groupBy = '',
   isLoading,
   linkPath,
@@ -64,7 +62,7 @@ const OptimizationsQuotasDataTable: React.FC<OptimizationsQuotasDataTableOwnProp
 
       const groupRows = [];
       report?.data?.forEach(item => {
-        const groupValue = groupBy === 'cluster' ? item.cluster_uuid ?? '' : item.namespace ?? '';
+        const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -140,9 +138,7 @@ const OptimizationsQuotasDataTable: React.FC<OptimizationsQuotasDataTableOwnProp
         breakdownParams.set('breadcrumb_label', breadcrumbLabel);
       }
       const breakdownPath =
-        linkPath && item.cluster_uuid && item.namespace
-          ? `${linkPath}?${breakdownParams.toString()}`
-          : undefined;
+        linkPath && item.cluster_uuid && item.namespace ? `${linkPath}?${breakdownParams.toString()}` : undefined;
       const stateKey = queryStateName ?? 'quotaDetailsState';
 
       flatRows.push({
@@ -180,7 +176,7 @@ const OptimizationsQuotasDataTable: React.FC<OptimizationsQuotasDataTableOwnProp
                 {item.namespace ?? ''}
               </a>
             ) : (
-              item.namespace ?? ''
+              (item.namespace ?? '')
             ),
           },
           { value: item.cluster_uuid ?? '' },
@@ -194,15 +190,23 @@ const OptimizationsQuotasDataTable: React.FC<OptimizationsQuotasDataTableOwnProp
       });
     });
     return { columns: flatColumns, rows: flatRows };
-  }, [breadcrumbLabel, groupBy, intl, linkPath, linkState, onDrillDownFromGroup, onFilterAdded, queryStateName, report]);
+  }, [
+    breadcrumbLabel,
+    groupBy,
+    intl,
+    linkPath,
+    linkState,
+    onDrillDownFromGroup,
+    onFilterAdded,
+    queryStateName,
+    report,
+  ]);
 
   if (!isLoading && (!report?.data || report.data.length === 0)) {
     return <NoOptimizationsState />;
   }
 
-  return (
-    <DataTable columns={columns} isLoading={isLoading} onSort={onSort} orderBy={orderBy} rows={rows} />
-  );
+  return <DataTable columns={columns} isLoading={isLoading} onSort={onSort} orderBy={orderBy} rows={rows} />;
 };
 
 export { OptimizationsQuotasDataTable };

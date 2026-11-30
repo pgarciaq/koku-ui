@@ -1,6 +1,5 @@
+import type { RosQuery } from 'api/queries/rosQuery';
 import { Interval, OptimizationType } from 'utils/commonTypes';
-
-import type { RosQuery } from '../queries/rosQuery';
 
 /** Default list projection passed to ROS list APIs (matches backend slim default). */
 export const ROS_LIST_TERM = Interval.short_term;

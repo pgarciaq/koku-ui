@@ -9,7 +9,7 @@ import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
 import type { SelectWrapperOption } from 'routes/components/selectWrapper';
 import { SelectCheckboxWrapper } from 'routes/components/selectWrapper';
-import { FetchStatus, createMapStateToProps } from 'store/common';
+import { createMapStateToProps, FetchStatus } from 'store/common';
 import { tagActions, tagSelectors } from 'store/tags';
 
 interface TagValueOwnProps extends WrappedComponentProps {
@@ -54,7 +54,9 @@ class TagValueBase extends React.Component<TagValueProps, TagValueState> {
 
     if (
       tagKey &&
-      (prevProps.tagKey !== tagKey || prevProps.tagQueryString !== tagQueryString || prevProps.tagPathsType !== tagPathsType)
+      (prevProps.tagKey !== tagKey ||
+        prevProps.tagQueryString !== tagQueryString ||
+        prevProps.tagPathsType !== tagPathsType)
     ) {
       this.updateReport();
     }

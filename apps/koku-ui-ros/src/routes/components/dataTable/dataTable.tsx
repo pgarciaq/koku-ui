@@ -112,9 +112,9 @@ class DataTable extends React.Component<DataTableProps, any> {
                     key={`nested-col-${index}`}
                     modifier={col.modifier || 'nowrap'}
                     rowSpan={col.rowSpan}
-                  sort={col.isSortable ? this.getSortParamsForColumn(col, index) : undefined}
-                  style={col.style}
-                >
+                    sort={col.isSortable ? this.getSortParamsForColumn(col, index) : undefined}
+                    style={col.style}
+                  >
                     {col.name}
                   </Th>
                 ))}

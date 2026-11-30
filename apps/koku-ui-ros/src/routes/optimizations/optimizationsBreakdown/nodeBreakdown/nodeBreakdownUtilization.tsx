@@ -3,8 +3,7 @@ import type { NodeMetrics } from 'api/ros/recommendations';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
-
-import { formatUtilPercentRange } from '../../optimizationsTable/nodeTableUtils';
+import { formatUtilPercentRange } from 'routes/optimizations/optimizationsTable/nodeTableUtils';
 
 interface NodeBreakdownUtilizationOwnProps {
   metrics?: NodeMetrics;

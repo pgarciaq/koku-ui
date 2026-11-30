@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Detects when all visible rows have null/zero savings and triggers a one-time
@@ -22,7 +22,10 @@ export function useSavingsFallbackSort({
   fallbackOrderHow = 'desc',
   onSort,
 }: UseSavingsFallbackSortOptions) {
-  const appliedFallbackRef = useRef<string | null>(null);
+  // State, not a ref: `isFallbackActive` is derived during render, where reading
+  // a ref is neither reactive nor permitted by react-hooks/refs. The fingerprint
+  // doubles as the effect's loop guard.
+  const [appliedFingerprint, setAppliedFingerprint] = useState<string | null>(null);
 
   useEffect(() => {
     if (!data || data.length === 0) {
@@ -30,7 +33,7 @@ export function useSavingsFallbackSort({
     }
 
     const fingerprint = `${data.length}-${currentOrderBy}`;
-    if (appliedFallbackRef.current === fingerprint) {
+    if (appliedFingerprint === fingerprint) {
       return;
     }
 
@@ -48,12 +51,12 @@ export function useSavingsFallbackSort({
     });
 
     if (allZeroOrNull) {
-      appliedFallbackRef.current = fingerprint;
+      setAppliedFingerprint(fingerprint);
       onSort(fallbackOrderBy, fallbackOrderHow !== 'asc');
     }
-  }, [data, currentOrderBy, savingsField, fallbackOrderBy, fallbackOrderHow, onSort]);
+  }, [data, currentOrderBy, savingsField, fallbackOrderBy, fallbackOrderHow, onSort, appliedFingerprint]);
 
-  const isFallbackActive = appliedFallbackRef.current !== null && currentOrderBy === fallbackOrderBy;
+  const isFallbackActive = appliedFingerprint !== null && currentOrderBy === fallbackOrderBy;
 
   return { isFallbackActive };
 }

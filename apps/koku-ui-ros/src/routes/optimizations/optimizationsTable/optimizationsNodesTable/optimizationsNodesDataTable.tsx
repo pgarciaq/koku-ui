@@ -40,7 +40,10 @@ interface OptimizationsNodesDataTableOwnProps {
 
 type OptimizationsNodesDataTableProps = OptimizationsNodesDataTableOwnProps;
 
-const nodeCategoryBadgeMap: Record<string, { messageKey: string; color: 'red' | 'orange' | 'blue' | 'purple' | 'green' }> = {
+const nodeCategoryBadgeMap: Record<
+  string,
+  { messageKey: string; color: 'red' | 'orange' | 'blue' | 'purple' | 'green' }
+> = {
   idle: { messageKey: 'nodeClassificationIdle', color: 'orange' },
   overcommitted: { messageKey: 'nodeClassificationOvercommitted', color: 'orange' },
   stranded_cpu: { messageKey: 'nodeClassificationStrandedCpu', color: 'blue' },
@@ -54,7 +57,7 @@ const getCategoryBadge = (item: NodeRecommendationData, intl: any) => {
   if (!category) {
     return null;
   }
-  const badge = nodeCategoryBadgeMap[category] ?? nodeCategoryBadgeMap['optimized'];
+  const badge = nodeCategoryBadgeMap[category] ?? nodeCategoryBadgeMap.optimized;
   return (
     <Label color={badge.color} isCompact>
       {intl.formatMessage(messages[badge.messageKey])}
@@ -211,7 +214,7 @@ const OptimizationsNodesDataTable: React.FC<OptimizationsNodesDataTableProps> = 
                 {item.node ?? ''}
               </Link>
             ) : (
-              item.node ?? ''
+              (item.node ?? '')
             ),
           },
           {

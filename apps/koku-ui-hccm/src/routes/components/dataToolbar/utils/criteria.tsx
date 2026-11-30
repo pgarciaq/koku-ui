@@ -5,7 +5,7 @@ import React from 'react';
 import type { SelectWrapperOption } from 'routes/components/selectWrapper';
 import { SelectWrapper } from 'routes/components/selectWrapper';
 
-import { type Filters, hasFilters, CriteriaType } from './common';
+import { CriteriaType, type Filters, hasFilters } from './common';
 
 export { CriteriaType };
 

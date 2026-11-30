@@ -1,4 +1,5 @@
 import type { VmRecommendationData } from 'api/ros/recommendations';
+
 import { formatSavingsCellValue } from './savingsCellUtils';
 
 export function getVmSavingsDisplay(item: VmRecommendationData): string | undefined {

@@ -45,9 +45,7 @@ function getBand(value: number, maxValue: number): UtilizationBand {
   return 'hot';
 }
 
-function groupByDayAndHour(
-  data: HeatmapDataPoint[]
-): Map<string, number> {
+function groupByDayAndHour(data: HeatmapDataPoint[]): Map<string, number> {
   const map = new Map<string, number>();
   for (const point of data) {
     const date = new Date(point.report_date + 'T00:00:00Z');
@@ -117,7 +115,15 @@ const UtilizationHeatmap: React.FC<UtilizationHeatmapProps> = ({
       </div>
       {DAY_INDICES.map(dayIdx => (
         <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}>
-          <div style={{ width: 36, fontSize: 12, textAlign: 'right', marginRight: 4, color: 'var(--pf-t--global--text--color--subtle)' }}>
+          <div
+            style={{
+              width: 36,
+              fontSize: 12,
+              textAlign: 'right',
+              marginRight: 4,
+              color: 'var(--pf-t--global--text--color--subtle)',
+            }}
+          >
             {DAY_LABELS[dayIdx]}
           </div>
           {HOURS.map(hour => {
@@ -136,12 +142,7 @@ const UtilizationHeatmap: React.FC<UtilizationHeatmapProps> = ({
             });
             return (
               <Tooltip key={key} content={tooltipContent}>
-                <div
-                  style={style}
-                  tabIndex={0}
-                  role="gridcell"
-                  aria-label={tooltipContent}
-                />
+                <div style={style} tabIndex={0} role="gridcell" aria-label={tooltipContent} />
               </Tooltip>
             );
           })}

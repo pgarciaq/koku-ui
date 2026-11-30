@@ -19,6 +19,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   of a build months later.
   ([Issue #991](https://github.com/pgarciaq/ros-ocp-backend/issues/991))
 
+- **Lint:** 445 errors (ROS 427, HCCM 18) had accumulated on the phase branch
+  because the `Build` job dies in its first step, so `Lint` has never run since
+  the branch was created. Most were formatting, import order and dead bindings.
+  Two were real: `GpuVramUtilizationGauge` called `useMemo` after an early
+  `return null`, so a gauge that gained capacity after rendering without it
+  changed its hook count; `useSavingsFallbackSort` read a ref during render to
+  derive `isFallbackActive`, which never updated on its own. Three dead props
+  (`projectPath` on the namespace breakdown, `engine`/`term` on the VM header,
+  `filterBy` on the quota tables) are removed, a shadowed `gpuModel` label is
+  renamed, and the sixteen `../*/**` imports move to the workspace's own
+  absolute paths. `@typescript-eslint/no-unused-vars` gains
+  `ignoreRestSiblings`, since the `{ key: _removed, ...rest }` idiom is how the
+  list state drops a key.
+  ([Issue #993](https://github.com/pgarciaq/ros-ocp-backend/issues/993))
+
 - **HCCM display settings:** the data-retention section rendered even when the
   build-time flag `KOKU_UI_SETTINGS_DATA_RETENTION_PERIOD` was off. The guard was
   dropped in a broad UX commit and its import removed afterwards, so the

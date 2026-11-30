@@ -5,10 +5,10 @@ import {
   EmptyState,
   EmptyStateBody,
   Skeleton,
-  ToggleGroup,
-  ToggleGroupItem,
   Title,
   TitleSizes,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@patternfly/react-core';
 import type { FleetHeatmapNode } from 'api/ros/fleetHeatmap';
 import { useFleetHeatmap } from 'hooks/useFleetHeatmap';
@@ -16,13 +16,13 @@ import messages from 'locales/messages';
 import React, { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
-import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
-import { AccessibilityTable, bandColorTokens, bandOrder } from 'routes/optimizations/visualInsightsUtils';
 import type { UtilizationBand } from 'routes/optimizations/visualInsightsUtils';
+import { AccessibilityTable, bandColorTokens, bandOrder } from 'routes/optimizations/visualInsightsUtils';
+import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import { FetchStatus } from 'store/common';
 
-import { FleetHeatmapCell } from './fleetHeatmapCell';
 import { styles } from './fleetHeatmap.styles';
+import { FleetHeatmapCell } from './fleetHeatmapCell';
 
 const MAX_VISIBLE_NODES = 100;
 
@@ -125,7 +125,9 @@ export const FleetHeatmap: React.FC<FleetHeatmapProps> = ({ breadcrumbLabel, lin
     <div style={styles.container}>
       <Card isCompact>
         <CardTitle>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}
+          >
             <Title headingLevel="h3" size={TitleSizes.md}>
               {intl.formatMessage(messages.fleetHeatmapTitle)}
             </Title>

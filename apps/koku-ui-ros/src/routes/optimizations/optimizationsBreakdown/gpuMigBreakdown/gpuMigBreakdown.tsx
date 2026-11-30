@@ -14,15 +14,21 @@ import { Link, useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import {
+  gpuBhForTerm,
+  hasAnyGpuBhSizing,
+  hasGpuBhSizing,
+  nestWarningMessage,
+  uniqueContainerId,
+} from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursUtils';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { GpuVisualInsightsSection } from '../gpuVisualInsights';
-import { styles as headerStyles } from '../optimizationsBreakdownHeader.styles';
 import { styles } from '../optimizationsBreakdown.styles';
-import { gpuBhForTerm, hasAnyGpuBhSizing, hasGpuBhSizing, nestWarningMessage, uniqueContainerId } from '../shared/peakHoursUtils';
+import { styles as headerStyles } from '../optimizationsBreakdownHeader.styles';
 
 interface GpuMigBreakdownOwnProps {
   linkState?: any;
@@ -53,7 +59,9 @@ const classificationColorMap: Record<string, 'blue' | 'green' | 'orange' | 'red'
 };
 
 const formatTerm = (term: string) => {
-  if (!term) return '—';
+  if (!term) {
+    return '—';
+  }
   return term.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 };
 
@@ -112,17 +120,13 @@ const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryState
 
   const getTermsTable = () => {
     if (items.length === 0) {
-      return (
-        <Alert isInline variant="info" title={intl.formatMessage(messages.optimizationsNoRecommendations)} />
-      );
+      return <Alert isInline variant="info" title={intl.formatMessage(messages.optimizationsNoRecommendations)} />;
     }
 
     const gpu = containerDetail?.gpu;
     const showPeakHours = hasAnyGpuBhSizing(gpu);
     const peakHoursWarning = showPeakHours
-      ? items
-          .map(item => nestWarningMessage(gpuBhForTerm(gpu, item.term)?.notifications))
-          .find(Boolean)
+      ? items.map(item => nestWarningMessage(gpuBhForTerm(gpu, item.term)?.notifications)).find(Boolean)
       : undefined;
 
     const cellStyle = {
@@ -145,9 +149,7 @@ const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryState
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              <th style={{ ...headerCellStyle, textAlign: 'left' }}>
-                {intl.formatMessage(messages.gpuMigColumnTerm)}
-              </th>
+              <th style={{ ...headerCellStyle, textAlign: 'left' }}>{intl.formatMessage(messages.gpuMigColumnTerm)}</th>
               <th style={{ ...headerCellStyle, textAlign: 'left' }}>
                 {intl.formatMessage(messages.gpuMigColumnCurrentProfile)}
               </th>
@@ -209,9 +211,7 @@ const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryState
                   <td style={cellStyle}>
                     {item.confidence_level != null ? (
                       <Label
-                        color={
-                          item.confidence_level >= 0.7 ? 'green' : item.confidence_level >= 0.4 ? 'orange' : 'red'
-                        }
+                        color={item.confidence_level >= 0.7 ? 'green' : item.confidence_level >= 0.4 ? 'orange' : 'red'}
                         isCompact
                       >
                         {String(item.confidence_level)}
@@ -233,9 +233,7 @@ const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryState
 
   return (
     <>
-      <PageSection style={styles.headerContainer}>
-        {isLoading ? null : first ? getHeader() : null}
-      </PageSection>
+      <PageSection style={styles.headerContainer}>{isLoading ? null : first ? getHeader() : null}</PageSection>
       <PageSection>
         {isLoading ? (
           <LoadingState
@@ -284,10 +282,18 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
   const workload = queryFromRoute.get('workload') ?? listQueryState.workload ?? '';
 
   const params = new URLSearchParams();
-  if (clusterUuid) params.set('filter[cluster]', clusterUuid);
-  if (namespace) params.set('filter[project]', namespace);
-  if (container) params.set('filter[container]', container);
-  if (gpuModel) params.set('filter[gpu_model]', gpuModel);
+  if (clusterUuid) {
+    params.set('filter[cluster]', clusterUuid);
+  }
+  if (namespace) {
+    params.set('filter[project]', namespace);
+  }
+  if (container) {
+    params.set('filter[container]', container);
+  }
+  if (gpuModel) {
+    params.set('filter[gpu_model]', gpuModel);
+  }
   params.set('limit', '50');
   const queryString = params.toString();
 
@@ -295,20 +301,10 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
     rosSelectors.selectRos(state, RosPathsType.gpuMigRecommendations as any, RosType.ros as any, queryString)
   ) as GPUMIGRecommendationReport | undefined;
   const reportFetchStatus = useSelector((state: RootState) =>
-    rosSelectors.selectRosFetchStatus(
-      state,
-      RosPathsType.gpuMigRecommendations as any,
-      RosType.ros as any,
-      queryString
-    )
+    rosSelectors.selectRosFetchStatus(state, RosPathsType.gpuMigRecommendations as any, RosType.ros as any, queryString)
   );
   const reportError = useSelector((state: RootState) =>
-    rosSelectors.selectRosError(
-      state,
-      RosPathsType.gpuMigRecommendations as any,
-      RosType.ros as any,
-      queryString
-    )
+    rosSelectors.selectRosError(state, RosPathsType.gpuMigRecommendations as any, RosType.ros as any, queryString)
   );
 
   const migContainerId = report?.data?.[0]?.id;
@@ -323,12 +319,8 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
       : '';
   const lookupReport = useSelector((state: RootState) =>
     lookupQueryString && !migContainerId
-      ? (rosSelectors.selectRos(
-          state,
-          RosPathsType.recommendations as any,
-          RosType.ros as any,
-          lookupQueryString
-        ) as { data?: Array<{ id?: string }> } | undefined)
+      ? (rosSelectors.selectRos(state, RosPathsType.recommendations as any, RosType.ros as any, lookupQueryString) as
+          { data?: { id?: string }[] } | undefined)
       : undefined
   );
   const lookupFetchStatus = useSelector((state: RootState) =>
@@ -343,12 +335,7 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
   );
   const lookupError = useSelector((state: RootState) =>
     lookupQueryString && !migContainerId
-      ? rosSelectors.selectRosError(
-          state,
-          RosPathsType.recommendations as any,
-          RosType.ros as any,
-          lookupQueryString
-        )
+      ? rosSelectors.selectRosError(state, RosPathsType.recommendations as any, RosType.ros as any, lookupQueryString)
       : undefined
   );
 
@@ -356,12 +343,8 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
   const detailQueryString = containerId ? encodeRosDetailFetchQuery({ id: containerId }) : '';
   const containerDetail = useSelector((state: RootState) =>
     detailQueryString
-      ? (rosSelectors.selectRos(
-          state,
-          RosPathsType.recommendation as any,
-          RosType.ros as any,
-          detailQueryString
-        ) as RecommendationReportData | undefined)
+      ? (rosSelectors.selectRos(state, RosPathsType.recommendation as any, RosType.ros as any, detailQueryString) as
+          RecommendationReportData | undefined)
       : undefined
   );
   const detailFetchStatus = useSelector((state: RootState) =>
@@ -382,30 +365,19 @@ const useMapToProps = ({ queryStateName }: GpuMigBreakdownMapProps): GpuMigBreak
 
   useEffect(() => {
     if (clusterUuid && container && !reportError && reportFetchStatus !== FetchStatus.inProgress) {
-      dispatch(
-        rosActions.fetchRosReport(RosPathsType.gpuMigRecommendations as any, RosType.ros as any, queryString)
-      );
+      dispatch(rosActions.fetchRosReport(RosPathsType.gpuMigRecommendations as any, RosType.ros as any, queryString));
     }
   }, [queryString]);
 
   useEffect(() => {
-    if (
-      !migContainerId &&
-      lookupQueryString &&
-      !lookupError &&
-      lookupFetchStatus !== FetchStatus.inProgress
-    ) {
-      dispatch(
-        rosActions.fetchRosReport(RosPathsType.recommendations as any, RosType.ros as any, lookupQueryString)
-      );
+    if (!migContainerId && lookupQueryString && !lookupError && lookupFetchStatus !== FetchStatus.inProgress) {
+      dispatch(rosActions.fetchRosReport(RosPathsType.recommendations as any, RosType.ros as any, lookupQueryString));
     }
   }, [lookupQueryString, migContainerId]);
 
   useEffect(() => {
     if (detailQueryString && !detailError && detailFetchStatus !== FetchStatus.inProgress) {
-      dispatch(
-        rosActions.fetchRosReport(RosPathsType.recommendation as any, RosType.ros as any, detailQueryString)
-      );
+      dispatch(rosActions.fetchRosReport(RosPathsType.recommendation as any, RosType.ros as any, detailQueryString));
     }
   }, [detailQueryString]);
 

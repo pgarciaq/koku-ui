@@ -18,9 +18,7 @@ type OptimizationsVmsBadgeProps = OptimizationsVmsBadgeOwnProps & OptimizationsV
 const reportPathsType = RosPathsType.vmRecommendations;
 const reportType = RosType.ros;
 
-const OptimizationsVmsBadge: React.FC<OptimizationsVmsBadgeProps> = ({
-  cluster,
-}: OptimizationsVmsBadgeOwnProps) => {
+const OptimizationsVmsBadge: React.FC<OptimizationsVmsBadgeProps> = ({ cluster }: OptimizationsVmsBadgeOwnProps) => {
   const { count } = useMapToProps({ cluster });
   const intl = useIntl();
 

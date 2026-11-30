@@ -6,8 +6,8 @@ import { useLocation } from 'react-router-dom';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
-import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
+import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
@@ -183,12 +183,7 @@ const OptimizationsClusterQuotasTable: React.FC<OptimizationsClusterQuotasTableO
 
   return (
     <>
-      <OptimizationsTabSummaryBanner
-        engine={query.engine}
-        plugin="cluster-quota"
-        term={query.term}
-        variant="savings"
-      />
+      <OptimizationsTabSummaryBanner engine={query.engine} plugin="cluster-quota" term={query.term} variant="savings" />
       <OptimizationsClusterQuotasToolbar
         groupBy={quotaGroupBy}
         isDisabled={isDisabled}
@@ -211,7 +206,6 @@ const OptimizationsClusterQuotasTable: React.FC<OptimizationsClusterQuotasTableO
         <>
           <OptimizationsClusterQuotasDataTable
             breadcrumbLabel={breadcrumbLabel}
-            filterBy={query.filter_by}
             groupBy={quotaGroupBy}
             isLoading={false}
             linkPath={linkPath}

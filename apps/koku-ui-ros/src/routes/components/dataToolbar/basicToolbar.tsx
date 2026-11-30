@@ -14,8 +14,8 @@ import { connect } from 'react-redux';
 import type { SelectWrapperOption } from 'routes/components/selectWrapper';
 import { isEqual } from 'routes/utils/equal';
 import type { Filter } from 'routes/utils/filter';
-import { tagKey } from 'utils/props';
 import { createMapStateToProps } from 'store/common';
+import { tagKey } from 'utils/props';
 
 import {
   getCategoryInput,
@@ -27,13 +27,7 @@ import {
 import type { Filters, ToolbarChipGroupExt } from './utils/common';
 import { cleanInput, defaultFilters, getActiveFilters, getDefaultCategory, onDelete } from './utils/common';
 import { getCustomSelect, onCustomSelect } from './utils/custom';
-import {
-  getTagKeyOptions,
-  getTagKeySelect,
-  getTagValueSelect,
-  onTagValueInput,
-  onTagValueSelect,
-} from './utils/tags';
+import { getTagKeyOptions, getTagKeySelect, getTagValueSelect, onTagValueInput, onTagValueSelect } from './utils/tags';
 
 interface BasicToolbarOwnProps {
   actions?: React.ReactNode;

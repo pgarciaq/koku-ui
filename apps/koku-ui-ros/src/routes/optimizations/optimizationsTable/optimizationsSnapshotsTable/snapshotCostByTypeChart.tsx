@@ -1,5 +1,14 @@
 import { ChartDonut, ChartThemeColor } from '@patternfly/react-charts/victory';
-import { Card, CardBody, CardTitle, EmptyState, EmptyStateBody, EmptyStateVariant, Spinner, Title } from '@patternfly/react-core';
+import {
+  Card,
+  CardBody,
+  CardTitle,
+  EmptyState,
+  EmptyStateBody,
+  EmptyStateVariant,
+  Spinner,
+  Title,
+} from '@patternfly/react-core';
 import type { SnapshotCostByTypeItem } from 'api/ros/recommendations';
 import { fetchSnapshotCostByType } from 'api/ros/recommendations';
 import messages from 'locales/messages';

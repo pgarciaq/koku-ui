@@ -128,10 +128,7 @@ const getTagKeyOptionsFromReport = (
 
   let data = uniq(tagReport.data);
   if (hasTagKeys) {
-    const keepData = tagReport.data.map(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      ({ type, ...keepProps }: any) => keepProps
-    );
+    const keepData = tagReport.data.map(({ type, ...keepProps }: any) => keepProps);
     data = uniqBy(keepData, 'key');
   }
 

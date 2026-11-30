@@ -21,37 +21,42 @@ interface QuotaResourceBreakdownProps {
 const QuotaResourceBreakdown: React.FC<QuotaResourceBreakdownProps> = ({ hard, recommended, title, used }) => {
   const intl = useIntl();
 
-  const rows: { label: string; hard?: number; used?: number; recommended?: number; formatter: (v?: number) => string }[] =
-    [
-      {
-        label: intl.formatMessage(messages.quotaResourceCpuRequest),
-        hard: hard?.cpu_request_millicores,
-        used: used?.cpu_request_millicores,
-        recommended: recommended?.cpu_request_millicores,
-        formatter: formatCpuMillicores,
-      },
-      {
-        label: intl.formatMessage(messages.quotaResourceMemoryRequest),
-        hard: hard?.memory_request_bytes,
-        used: used?.memory_request_bytes,
-        recommended: recommended?.memory_request_bytes,
-        formatter: formatMemoryBytes,
-      },
-      {
-        label: intl.formatMessage(messages.quotaResourceStorageRequest),
-        hard: hard?.storage_request_bytes,
-        used: used?.storage_request_bytes,
-        recommended: recommended?.storage_request_bytes,
-        formatter: formatMemoryBytes,
-      },
-      {
-        label: intl.formatMessage(messages.quotaResourcePods),
-        hard: hard?.pods,
-        used: used?.pods,
-        recommended: recommended?.pods,
-        formatter: (v?: number) => (v == null ? '—' : String(v)),
-      },
-    ];
+  const rows: {
+    label: string;
+    hard?: number;
+    used?: number;
+    recommended?: number;
+    formatter: (v?: number) => string;
+  }[] = [
+    {
+      label: intl.formatMessage(messages.quotaResourceCpuRequest),
+      hard: hard?.cpu_request_millicores,
+      used: used?.cpu_request_millicores,
+      recommended: recommended?.cpu_request_millicores,
+      formatter: formatCpuMillicores,
+    },
+    {
+      label: intl.formatMessage(messages.quotaResourceMemoryRequest),
+      hard: hard?.memory_request_bytes,
+      used: used?.memory_request_bytes,
+      recommended: recommended?.memory_request_bytes,
+      formatter: formatMemoryBytes,
+    },
+    {
+      label: intl.formatMessage(messages.quotaResourceStorageRequest),
+      hard: hard?.storage_request_bytes,
+      used: used?.storage_request_bytes,
+      recommended: recommended?.storage_request_bytes,
+      formatter: formatMemoryBytes,
+    },
+    {
+      label: intl.formatMessage(messages.quotaResourcePods),
+      hard: hard?.pods,
+      used: used?.pods,
+      recommended: recommended?.pods,
+      formatter: (v?: number) => (v == null ? '—' : String(v)),
+    },
+  ];
 
   return (
     <>

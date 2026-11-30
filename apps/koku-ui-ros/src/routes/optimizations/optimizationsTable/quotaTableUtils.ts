@@ -1,5 +1,6 @@
 import type { RosQuery } from 'api/queries/rosQuery';
 import type { QuotaUtilizationPercents } from 'api/ros/recommendations';
+
 import { formatSignedMoney } from './savingsCellUtils';
 
 export type QuotaGroupBy = '' | 'cluster' | 'project';

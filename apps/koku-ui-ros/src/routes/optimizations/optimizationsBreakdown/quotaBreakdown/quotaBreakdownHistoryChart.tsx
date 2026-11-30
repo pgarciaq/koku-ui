@@ -1,4 +1,3 @@
-import { Card, CardBody, CardTitle } from '@patternfly/react-core';
 import {
   Chart,
   ChartAxis,
@@ -7,18 +6,14 @@ import {
   ChartThemeColor,
   ChartVoronoiContainer,
 } from '@patternfly/react-charts/victory';
+import { Card, CardBody, CardTitle } from '@patternfly/react-core';
 import type { QuotaRecommendationHistoryEntry } from 'api/ros/recommendations';
 import messages from 'locales/messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { getResizeObserver } from 'routes/components/charts/common/chartUtils';
 
-import {
-  formatRecordedAt,
-  getChartYAxisLabel,
-  type QuotaHistoryResource,
-  toChartValue,
-} from './quotaHistoryUtils';
+import { formatRecordedAt, getChartYAxisLabel, type QuotaHistoryResource, toChartValue } from './quotaHistoryUtils';
 
 interface QuotaBreakdownHistoryChartOwnProps {
   entries: QuotaRecommendationHistoryEntry[];

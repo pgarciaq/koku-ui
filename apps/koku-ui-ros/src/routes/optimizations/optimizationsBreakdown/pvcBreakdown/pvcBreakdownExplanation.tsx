@@ -13,10 +13,7 @@ import { useIntl } from 'react-intl';
 import type { RecommendationTermName } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
 import { formatStorageBytes, formatUsageRatio } from 'routes/optimizations/optimizationsTable/storageTableUtils';
 
-import {
-  getPvcGrowthRequiredDataDays,
-  getPvcTrendDisplayState,
-} from './pvcTrendUtils';
+import { getPvcGrowthRequiredDataDays, getPvcTrendDisplayState } from './pvcTrendUtils';
 
 interface PvcBreakdownExplanationOwnProps {
   termName: RecommendationTermName;

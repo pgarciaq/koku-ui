@@ -25,13 +25,12 @@ import type { ThunkDispatch } from 'redux-thunk';
 import { DataTable } from 'routes/components/dataTable';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { getRequestProps } from 'routes/optimizations/optimizationsTable/utils';
 import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { getTimeFromNow } from 'utils/dates';
-
-import { getRequestProps } from '../../optimizationsTable/utils';
 
 interface NamespaceContainerInventoryProps {
   breakdownPath?: string;
@@ -129,9 +128,7 @@ const NamespaceContainerInventory: React.FC<NamespaceContainerInventoryProps> = 
       const requestProps = getRequestProps(item, term, engine);
       const savings = item.recommendations?.estimated_monthly_savings;
       const savingsCell =
-        savings?.value != null
-          ? `$${Number(savings.value).toFixed(2)} ${savings.units ?? 'USD'}`
-          : '—';
+        savings?.value != null ? `$${Number(savings.value).toFixed(2)} ${savings.units ?? 'USD'}` : '—';
 
       const containerLink = breakdownPath
         ? getOptimizationsBreakdownPath({
@@ -185,10 +182,7 @@ const NamespaceContainerInventory: React.FC<NamespaceContainerInventoryProps> = 
       <CardTitle>
         <Title headingLevel="h2" size={TitleSizes.lg}>
           {intl.formatMessage(messages.namespaceContainerInventoryTitle)}{' '}
-          <Popover
-            bodyContent={intl.formatMessage(messages.namespaceContainerInventoryHelperText)}
-            maxWidth="420px"
-          >
+          <Popover bodyContent={intl.formatMessage(messages.namespaceContainerInventoryHelperText)} maxWidth="420px">
             <Icon isInline status="info" style={{ cursor: 'pointer' }}>
               <OutlinedQuestionCircleIcon />
             </Icon>
@@ -206,11 +200,7 @@ const NamespaceContainerInventory: React.FC<NamespaceContainerInventoryProps> = 
         ) : (
           <>
             {getPagination()}
-            <DataTable
-              columns={columns}
-              emptyState={<NoOptimizationsState />}
-              rows={rows}
-            />
+            <DataTable columns={columns} emptyState={<NoOptimizationsState />} rows={rows} />
             {getPagination(true)}
           </>
         )}

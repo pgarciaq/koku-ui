@@ -31,11 +31,7 @@ export function decayWeight(daysAgo: number, halfLifeHours: number): number {
  * X-axis: days ago (0 → windowDays), Y-axis: weight (0 → 1).
  * Produces `numPoints` evenly-spaced samples plus the exact 0 and windowDays endpoints.
  */
-export function generateDecayCurvePoints(
-  halfLifeHours: number,
-  windowDays: number,
-  numPoints = 60
-): DecayCurvePoint[] {
+export function generateDecayCurvePoints(halfLifeHours: number, windowDays: number, numPoints = 60): DecayCurvePoint[] {
   if (windowDays <= 0) {
     return [];
   }

@@ -4,8 +4,8 @@ import type { ActionType } from 'typesafe-actions';
 import { getType } from 'typesafe-actions';
 
 import { fetchProvidersFailure, fetchProvidersRequest, fetchProvidersSuccess } from './providersActions';
-import { defaultState } from './providersCommon';
 import type { ProvidersState } from './providersCommon';
+import { defaultState } from './providersCommon';
 
 export type { CachedProviders, ProvidersState } from './providersCommon';
 

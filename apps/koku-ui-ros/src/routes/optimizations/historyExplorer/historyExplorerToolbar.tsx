@@ -3,11 +3,11 @@ import {
   DatePicker,
   InputGroup,
   InputGroupItem,
+  MenuToggle,
+  SearchInput,
   Select,
   SelectList,
   SelectOption,
-  MenuToggle,
-  SearchInput,
   Toolbar,
   ToolbarContent,
   ToolbarFilter,
@@ -15,7 +15,7 @@ import {
   ToolbarItem,
   ToolbarToggleGroup,
 } from '@patternfly/react-core';
-import { FilterIcon, ExportIcon } from '@patternfly/react-icons';
+import { ExportIcon, FilterIcon } from '@patternfly/react-icons';
 import messages from 'locales/messages';
 import React, { useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -134,7 +134,11 @@ const HistoryExplorerToolbar: React.FC<HistoryExplorerToolbarProps> = ({
                 }}
                 selected={currentCategory}
                 toggle={toggleRef => (
-                  <MenuToggle ref={toggleRef} onClick={() => setIsCategoryOpen(!isCategoryOpen)} isExpanded={isCategoryOpen}>
+                  <MenuToggle
+                    ref={toggleRef}
+                    onClick={() => setIsCategoryOpen(!isCategoryOpen)}
+                    isExpanded={isCategoryOpen}
+                  >
                     {categoryOptions.find(o => o.key === currentCategory)?.name}
                   </MenuToggle>
                 )}
@@ -247,7 +251,12 @@ const HistoryExplorerToolbar: React.FC<HistoryExplorerToolbarProps> = ({
         <ToolbarItem variant="separator" />
 
         <ToolbarItem>
-          <Button variant="plain" aria-label={intl.formatMessage(messages.historyExport)} onClick={onExport} isDisabled={isDisabled}>
+          <Button
+            variant="plain"
+            aria-label={intl.formatMessage(messages.historyExport)}
+            onClick={onExport}
+            isDisabled={isDisabled}
+          >
             <ExportIcon />
           </Button>
         </ToolbarItem>

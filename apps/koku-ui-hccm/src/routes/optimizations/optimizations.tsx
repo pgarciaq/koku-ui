@@ -21,10 +21,10 @@ import { NamespaceDetails } from './namespaceDetails';
 import { NodeDetails } from './nodeDetails';
 import { styles } from './optimizations.styles';
 import { QualityDetails } from './qualityDetails';
-import { StorageDetails } from './storageDetails';
 import { QuotaDetails } from './quotaDetails';
-import { VmDetails } from './vmDetails';
+import { StorageDetails } from './storageDetails';
 import { useOptimizationsTabUrl } from './useOptimizationsTabUrl';
+import { VmDetails } from './vmDetails';
 
 interface OptimizationsOwnProps extends ChromeComponentProps {
   // TBD...
@@ -45,7 +45,14 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
     <>
       <PageSection style={styles.headerContainer}>
         <header>
-          <div style={{ ...styles.headerContent, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div
+            style={{
+              ...styles.headerContent,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+            }}
+          >
             <AsyncComponent scope="costManagementRos" module="./OptimizationsDetailsTitle" />
             <Tooltip content={intl.formatMessage(messages.optimizationsDecaySettings)}>
               <Link to={formatPath(routePaths.optimizationsDecaySettings.path)}>
@@ -124,14 +131,8 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
                   </TabTitleText>
                 }
               />
-              <Tab
-                eventKey={9}
-                title={<TabTitleText>{intl.formatMessage(messages.historyTab)}</TabTitleText>}
-              />
-              <Tab
-                eventKey={10}
-                title={<TabTitleText>{intl.formatMessage(messages.qualityTab)}</TabTitleText>}
-              />
+              <Tab eventKey={9} title={<TabTitleText>{intl.formatMessage(messages.historyTab)}</TabTitleText>} />
+              <Tab eventKey={10} title={<TabTitleText>{intl.formatMessage(messages.qualityTab)}</TabTitleText>} />
               <Tab
                 eventKey={11}
                 title={

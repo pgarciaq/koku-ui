@@ -16,10 +16,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { LoadingState } from 'routes/components/state/loadingState';
 
+import { styles } from './historyExplorer.styles';
+import { HistoryExplorerTable } from './historyExplorerTable';
 import type { HistoryExplorerFilters } from './historyExplorerToolbar';
 import { HistoryExplorerToolbar } from './historyExplorerToolbar';
-import { HistoryExplorerTable } from './historyExplorerTable';
-import { styles } from './historyExplorer.styles';
 
 const DEFAULT_LIMIT = 20;
 
@@ -220,7 +220,11 @@ const HistoryExplorer: React.FC = () => {
         />
       ) : error ? (
         <Bullseye>
-          <EmptyState headingLevel="h2" titleText={intl.formatMessage(messages.historyErrorTitle)} variant={EmptyStateVariant.lg}>
+          <EmptyState
+            headingLevel="h2"
+            titleText={intl.formatMessage(messages.historyErrorTitle)}
+            variant={EmptyStateVariant.lg}
+          >
             <EmptyStateBody>{error}</EmptyStateBody>
           </EmptyState>
         </Bullseye>

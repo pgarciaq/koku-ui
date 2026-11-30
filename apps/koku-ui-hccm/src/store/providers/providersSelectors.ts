@@ -1,7 +1,7 @@
 import type { ProviderType } from 'api/providers';
 
-import { addProviderKey, getFetchId, stateKey } from './providersCommon';
 import type { ProvidersState } from './providersCommon';
+import { addProviderKey, getFetchId, stateKey } from './providersCommon';
 
 // Narrow state slice to break circular dep: rootReducer → providers → selectors → rootReducer.
 // RootState extends this shape, so callers (useSelector, thunks) pass it transparently.
@@ -14,8 +14,7 @@ export const selectProvidersState = (state: ProvidersSlice) => state[stateKey];
 export const selectAddProviderFetchStatus = (state: ProvidersSlice) =>
   selectProvidersState(state).fetchStatus.get(addProviderKey);
 
-export const selectAddProviderError = (state: ProvidersSlice) =>
-  selectProvidersState(state).errors.get(addProviderKey);
+export const selectAddProviderError = (state: ProvidersSlice) => selectProvidersState(state).errors.get(addProviderKey);
 
 // Fetch providers
 

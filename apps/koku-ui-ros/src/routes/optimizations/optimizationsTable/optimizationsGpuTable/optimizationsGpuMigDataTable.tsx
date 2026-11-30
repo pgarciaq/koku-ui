@@ -8,6 +8,7 @@ import { useIntl } from 'react-intl';
 import { Link, useLocation } from 'react-router-dom';
 import { DataTable } from 'routes/components/dataTable';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
+
 import { type StorageGroupBy } from '../storageTableUtils';
 
 interface OptimizationsGpuMigDataTableOwnProps {
@@ -96,14 +97,11 @@ const OptimizationsGpuMigDataTable: React.FC<OptimizationsGpuMigDataTableProps> 
           ? intl.formatMessage(messages.gpuMigColumnCluster)
           : intl.formatMessage(messages.gpuMigColumnNamespace);
 
-      setColumns([
-        { name: groupLabel },
-        { name: intl.formatMessage(messages.storageRecommendationCount) },
-      ]);
+      setColumns([{ name: groupLabel }, { name: intl.formatMessage(messages.storageRecommendationCount) }]);
 
       const newRows = [];
       report?.data?.forEach(item => {
-        const groupValue = groupBy === 'cluster' ? item.cluster_uuid ?? '' : item.namespace ?? '';
+        const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 

@@ -6,11 +6,7 @@ import { useIntl } from 'react-intl';
 import type { RecommendationTermName } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
 import { formatStorageBytes } from 'routes/optimizations/optimizationsTable/storageTableUtils';
 
-import {
-  getPvcDataDays,
-  getPvcGrowthRequiredDataDays,
-  getPvcTrendDisplayState,
-} from './pvcTrendUtils';
+import { getPvcDataDays, getPvcGrowthRequiredDataDays, getPvcTrendDisplayState } from './pvcTrendUtils';
 
 interface PvcTrendSummaryOwnProps {
   rec: PvcRecommendationData;

@@ -9,9 +9,7 @@ export interface UseRecommendationHistoryResult {
   error?: string;
 }
 
-export function useRecommendationHistory(
-  params: RecommendationHistoryParams | null
-): UseRecommendationHistoryResult {
+export function useRecommendationHistory(params: RecommendationHistoryParams | null): UseRecommendationHistoryResult {
   const [data, setData] = useState<HistoryListResponse | undefined>();
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.inProgress);
   const [error, setError] = useState<string | undefined>();

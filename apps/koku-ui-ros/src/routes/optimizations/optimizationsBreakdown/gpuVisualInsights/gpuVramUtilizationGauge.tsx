@@ -11,11 +11,11 @@ interface GpuVramUtilizationGaugeOwnProps {
 const GpuVramUtilizationGauge: React.FC<GpuVramUtilizationGaugeOwnProps> = ({ fbUsageMaxMib, totalFbMib }) => {
   const intl = useIntl();
 
-  if (!totalFbMib || totalFbMib <= 0) {
-    return null;
-  }
-
+  // Hooks run unconditionally; the guard below decides whether anything renders.
   const percent = useMemo(() => {
+    if (!totalFbMib || totalFbMib <= 0) {
+      return 0;
+    }
     return Math.round((fbUsageMaxMib / totalFbMib) * 100);
   }, [fbUsageMaxMib, totalFbMib]);
 
@@ -26,6 +26,10 @@ const GpuVramUtilizationGauge: React.FC<GpuVramUtilizationGaugeOwnProps> = ({ fb
     ],
     []
   );
+
+  if (!totalFbMib || totalFbMib <= 0) {
+    return null;
+  }
 
   const formatMib = (mib: number) => intl.formatNumber(mib, { maximumFractionDigits: 0 });
 

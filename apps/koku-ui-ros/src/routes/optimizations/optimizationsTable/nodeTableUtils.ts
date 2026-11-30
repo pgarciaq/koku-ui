@@ -24,20 +24,12 @@ export function getNodeEngineRec(
   return item.recommendation_terms?.[term]?.recommendation_engines?.[engine];
 }
 
-export function getNodeFleetReduction(
-  item: NodeRecommendationData,
-  term: string,
-  engine: string
-): number | undefined {
+export function getNodeFleetReduction(item: NodeRecommendationData, term: string, engine: string): number | undefined {
   const reduction = getNodeEngineRec(item, term, engine)?.node_count_reduction;
   return reduction != null && reduction >= 0 ? reduction : undefined;
 }
 
-export function getNodeLastReported(
-  item: NodeRecommendationData,
-  term: string,
-  engine: string
-): string | undefined {
+export function getNodeLastReported(item: NodeRecommendationData, term: string, engine: string): string | undefined {
   return getNodeEngineRec(item, term, engine)?.updated_at;
 }
 

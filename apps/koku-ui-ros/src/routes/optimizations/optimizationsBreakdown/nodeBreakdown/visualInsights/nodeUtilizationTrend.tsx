@@ -116,9 +116,7 @@ const NodeUtilizationTrend: React.FC<NodeUtilizationTrendProps> = ({
   const legendData = [
     { childName: 'p95', name: p95Label, symbol: { fill: P95_COLOR, type: 'minus' } },
     { childName: 'p50', name: p50Label, symbol: { fill: P50_COLOR, type: 'minus' } },
-    ...(maxData.length
-      ? [{ childName: 'max', name: maxLabel, symbol: { fill: MAX_COLOR, type: 'minus' } }]
-      : []),
+    ...(maxData.length ? [{ childName: 'max', name: maxLabel, symbol: { fill: MAX_COLOR, type: 'minus' } }] : []),
     ...(thresholdData.length
       ? [{ childName: 'threshold', name: thresholdLabel, symbol: { fill: THRESHOLD_COLOR, type: 'minus' } }]
       : []),

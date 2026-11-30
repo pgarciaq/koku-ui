@@ -96,15 +96,33 @@ export function useOptimizationsTabUrl(): UseOptimizationsTabUrlResult {
       if (tab !== 'storage' && tab !== 'quota' && tab !== 'gpu') {
         params.delete('sub');
       } else if (tab === 'storage') {
-        if (!params.get('sub') || params.get('sub') === 'namespace' || params.get('sub') === 'cluster' || params.get('sub') === 'mig' || params.get('sub') === 'timeslicing') {
+        if (
+          !params.get('sub') ||
+          params.get('sub') === 'namespace' ||
+          params.get('sub') === 'cluster' ||
+          params.get('sub') === 'mig' ||
+          params.get('sub') === 'timeslicing'
+        ) {
           params.set('sub', 'pvc');
         }
       } else if (tab === 'quota') {
-        if (!params.get('sub') || params.get('sub') === 'pvc' || params.get('sub') === 'snapshot' || params.get('sub') === 'mig' || params.get('sub') === 'timeslicing') {
+        if (
+          !params.get('sub') ||
+          params.get('sub') === 'pvc' ||
+          params.get('sub') === 'snapshot' ||
+          params.get('sub') === 'mig' ||
+          params.get('sub') === 'timeslicing'
+        ) {
           params.set('sub', 'namespace');
         }
       } else if (tab === 'gpu') {
-        if (!params.get('sub') || params.get('sub') === 'pvc' || params.get('sub') === 'snapshot' || params.get('sub') === 'namespace' || params.get('sub') === 'cluster') {
+        if (
+          !params.get('sub') ||
+          params.get('sub') === 'pvc' ||
+          params.get('sub') === 'snapshot' ||
+          params.get('sub') === 'namespace' ||
+          params.get('sub') === 'cluster'
+        ) {
           params.set('sub', 'mig');
         }
       }

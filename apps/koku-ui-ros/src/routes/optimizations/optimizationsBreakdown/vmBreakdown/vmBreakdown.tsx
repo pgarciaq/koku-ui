@@ -15,15 +15,18 @@ import { useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
+import {
+  PeakHoursMetricTable,
+  PeakHoursSizingCard,
+} from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursSizing';
+import { hasVmBhSizing, nestWarningMessage } from 'routes/optimizations/optimizationsBreakdown/shared/peakHoursUtils';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
-import { BreakdownDecayInfoCard } from '../shared/breakdownDecayInfoCard';
-import { PeakHoursMetricTable, PeakHoursSizingCard } from '../shared/peakHoursSizing';
-import { hasVmBhSizing, nestWarningMessage } from '../shared/peakHoursUtils';
 import { useBreakdownProjection } from '../useBreakdownProjection';
 import { VmVisualInsightsSection } from './visualInsights';
 import { VmBreakdownHeader } from './vmBreakdownHeader';
@@ -59,7 +62,7 @@ const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) 
   const { breadcrumbLabel, breadcrumbPath, clusterUuid, namespace, report, reportFetchStatus, vmName } = useMapToProps({
     queryStateName,
   });
-  const { term, engine } = useBreakdownProjection(queryStateName);
+  const { term } = useBreakdownProjection(queryStateName);
   const intl = useIntl();
 
   const getNotificationAlert = () => {
@@ -106,9 +109,9 @@ const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) 
             dailyDigestsBusinessHours={report?.daily_digests_business_hours}
             estimatedMonthlySavings={report?.estimated_monthly_savings}
             namespace={namespace}
-            peakHoursMemoryGib={hasVmBhSizing(report?.business_hours)
-              ? report.business_hours.recommended_memory_gib
-              : undefined}
+            peakHoursMemoryGib={
+              hasVmBhSizing(report?.business_hours) ? report.business_hours.recommended_memory_gib : undefined
+            }
             peakHoursVcpu={hasVmBhSizing(report?.business_hours) ? report.business_hours.recommended_vcpu : undefined}
             recommended={recommended}
             showPeakHoursCharts={hasVmBhSizing(report?.business_hours)}
@@ -128,10 +131,8 @@ const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) 
         <VmBreakdownHeader
           breadcrumbLabel={breadcrumbLabel}
           breadcrumbPath={breadcrumbPath}
-          engine={engine}
           linkState={linkState}
           report={report}
-          term={term}
         />
       </PageSection>
       <PageSection>
@@ -184,7 +185,9 @@ const VmSizingTable: React.FC<{
   intl: any;
 }> = ({ current, recommended, intl }) => {
   const formatValue = (value: number | undefined, unit: string) => {
-    if (value == null) return '—';
+    if (value == null) {
+      return '—';
+    }
     return `${value.toFixed(2)} ${unit}`;
   };
 
@@ -204,21 +207,15 @@ const VmSizingTable: React.FC<{
       <thead>
         <tr>
           <th style={{ ...headerStyle, textAlign: 'left' }}>{intl.formatMessage(messages.metric)}</th>
-          {hasCurrent && (
-            <th style={{ ...headerStyle, textAlign: 'right' }}>{intl.formatMessage(messages.current)}</th>
-          )}
+          {hasCurrent && <th style={{ ...headerStyle, textAlign: 'right' }}>{intl.formatMessage(messages.current)}</th>}
           <th style={{ ...headerStyle, textAlign: 'right' }}>{intl.formatMessage(messages.recommended)}</th>
-          {hasCurrent && (
-            <th style={{ ...headerStyle, textAlign: 'right' }}>{intl.formatMessage(messages.change)}</th>
-          )}
+          {hasCurrent && <th style={{ ...headerStyle, textAlign: 'right' }}>{intl.formatMessage(messages.change)}</th>}
         </tr>
       </thead>
       <tbody>
         <tr>
           <td style={cellStyle}>vCPU</td>
-          {hasCurrent && (
-            <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(current?.vcpu, '')}</td>
-          )}
+          {hasCurrent && <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(current?.vcpu, '')}</td>}
           <td style={{ ...cellStyle, textAlign: 'right' }}>{formatValue(recommended?.vcpu, '')}</td>
           {hasCurrent && (
             <td style={{ ...cellStyle, textAlign: 'right' }}>
@@ -278,14 +275,30 @@ const VmMetadataFlags: React.FC<{ report?: VmRecommendationData; intl: any }> = 
   }
 
   const flags: string[] = [];
-  if (metadata.is_idle) flags.push('Idle');
-  if (metadata.is_abandoned) flags.push('Abandoned');
-  if (metadata.is_power_off_candidate) flags.push('Power-off candidate');
-  if (metadata.is_oversized) flags.push('Oversized');
-  if (metadata.is_network_bound) flags.push('Network bound');
-  if (metadata.is_redundant_placement) flags.push('Redundant placement');
-  if (metadata.has_shared_storage) flags.push('Shared storage');
-  if (metadata.numa_oversized) flags.push('NUMA oversized');
+  if (metadata.is_idle) {
+    flags.push('Idle');
+  }
+  if (metadata.is_abandoned) {
+    flags.push('Abandoned');
+  }
+  if (metadata.is_power_off_candidate) {
+    flags.push('Power-off candidate');
+  }
+  if (metadata.is_oversized) {
+    flags.push('Oversized');
+  }
+  if (metadata.is_network_bound) {
+    flags.push('Network bound');
+  }
+  if (metadata.is_redundant_placement) {
+    flags.push('Redundant placement');
+  }
+  if (metadata.has_shared_storage) {
+    flags.push('Shared storage');
+  }
+  if (metadata.numa_oversized) {
+    flags.push('NUMA oversized');
+  }
 
   if (flags.length === 0) {
     return null;

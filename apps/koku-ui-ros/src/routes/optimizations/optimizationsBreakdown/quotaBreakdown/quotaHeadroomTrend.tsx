@@ -1,4 +1,3 @@
-import { Card, CardBody, CardTitle, Title } from '@patternfly/react-core';
 import {
   Chart,
   ChartAxis,
@@ -8,6 +7,7 @@ import {
   ChartThemeColor,
   ChartVoronoiContainer,
 } from '@patternfly/react-charts/victory';
+import { Card, CardBody, CardTitle, Title } from '@patternfly/react-core';
 import { EmptyState, EmptyStateBody, EmptyStateVariant, Spinner } from '@patternfly/react-core';
 import type { QuotaTrendEntry } from 'api/ros/recommendations';
 import { fetchQuotaTrend } from 'api/ros/recommendations';
@@ -138,9 +138,7 @@ const QuotaHeadroomTrend: React.FC<QuotaHeadroomTrendProps> = ({ quotaId }) => {
                 ariaDesc={intl.formatMessage(messages.visualInsightsQuotaTrendCpuDesc)}
                 ariaTitle={intl.formatMessage(messages.visualInsightsQuotaTrendCpuTitle)}
                 containerComponent={
-                  <ChartVoronoiContainer
-                    labels={({ datum }) => `${datum.x}: ${formatMillicores(datum.y)}`}
-                  />
+                  <ChartVoronoiContainer labels={({ datum }) => `${datum.x}: ${formatMillicores(datum.y)}`} />
                 }
                 domainPadding={{ x: [20, 20] }}
                 height={chartHeight}
@@ -184,9 +182,7 @@ const QuotaHeadroomTrend: React.FC<QuotaHeadroomTrendProps> = ({ quotaId }) => {
                 ariaDesc={intl.formatMessage(messages.visualInsightsQuotaTrendMemoryDesc)}
                 ariaTitle={intl.formatMessage(messages.visualInsightsQuotaTrendMemoryTitle)}
                 containerComponent={
-                  <ChartVoronoiContainer
-                    labels={({ datum }) => `${datum.x}: ${formatBytes(datum.y)}`}
-                  />
+                  <ChartVoronoiContainer labels={({ datum }) => `${datum.x}: ${formatBytes(datum.y)}`} />
                 }
                 domainPadding={{ x: [20, 20] }}
                 height={chartHeight}

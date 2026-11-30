@@ -50,7 +50,9 @@ const PvcBreakdownTermCards: React.FC<PvcBreakdownTermCardsOwnProps> = ({ active
                 )}
               </CardTitle>
               <CardBody>
-                <div>{intl.formatMessage(messages.pvcUsagePercent)}: {formatUsageRatio(rec.usage_ratio)}</div>
+                <div>
+                  {intl.formatMessage(messages.pvcUsagePercent)}: {formatUsageRatio(rec.usage_ratio)}
+                </div>
                 {rec.recommended_bytes != null && (
                   <div>
                     {intl.formatMessage(messages.recommended)}: {formatStorageBytes(rec.recommended_bytes)}

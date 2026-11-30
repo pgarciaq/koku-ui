@@ -63,9 +63,7 @@ const getExplanationMessage = (
       ? formatBasisPoints(explanation.max_utilization_basis_points)
       : '—';
   const headroom =
-    explanation?.headroom_basis_points != null
-      ? formatBasisPoints(explanation.headroom_basis_points - 10000)
-      : '—';
+    explanation?.headroom_basis_points != null ? formatBasisPoints(explanation.headroom_basis_points - 10000) : '—';
 
   switch (reason) {
     case 'raise':

@@ -1,7 +1,7 @@
 import { axiosInstance } from 'api';
 
-import { RosType } from './ros';
 import { RosTypePaths } from './recommendations';
+import { RosType } from './ros';
 
 export interface WorkloadTypesResponse {
   data: string[];

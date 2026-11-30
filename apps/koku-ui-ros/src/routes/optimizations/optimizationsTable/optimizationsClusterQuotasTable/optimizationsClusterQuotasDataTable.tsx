@@ -13,7 +13,6 @@ import { formatUtilizationPercent, type QuotaGroupBy } from '../quotaTableUtils'
 
 interface OptimizationsClusterQuotasDataTableOwnProps {
   breadcrumbLabel?: string;
-  filterBy?: any;
   groupBy?: QuotaGroupBy;
   isLoading?: boolean;
   linkPath?: string;
@@ -28,7 +27,6 @@ interface OptimizationsClusterQuotasDataTableOwnProps {
 
 const OptimizationsClusterQuotasDataTable: React.FC<OptimizationsClusterQuotasDataTableOwnProps> = ({
   breadcrumbLabel,
-  filterBy,
   groupBy = '',
   isLoading,
   linkPath,
@@ -170,7 +168,7 @@ const OptimizationsClusterQuotasDataTable: React.FC<OptimizationsClusterQuotasDa
                 {item.cluster_uuid ?? ''}
               </a>
             ) : (
-              item.cluster_uuid ?? ''
+              (item.cluster_uuid ?? '')
             ),
           },
           { value: namespaceSummary },
@@ -181,15 +179,23 @@ const OptimizationsClusterQuotasDataTable: React.FC<OptimizationsClusterQuotasDa
       });
     });
     setRows(newRows);
-  }, [breadcrumbLabel, groupBy, intl, linkPath, linkState, onDrillDownFromGroup, onFilterAdded, queryStateName, report]);
+  }, [
+    breadcrumbLabel,
+    groupBy,
+    intl,
+    linkPath,
+    linkState,
+    onDrillDownFromGroup,
+    onFilterAdded,
+    queryStateName,
+    report,
+  ]);
 
   if (!isLoading && (!report?.data || report.data.length === 0)) {
     return <NoOptimizationsState />;
   }
 
-  return (
-    <DataTable columns={columns} isLoading={isLoading} onSort={onSort} orderBy={orderBy} rows={rows} />
-  );
+  return <DataTable columns={columns} isLoading={isLoading} onSort={onSort} orderBy={orderBy} rows={rows} />;
 };
 
 export { OptimizationsClusterQuotasDataTable };

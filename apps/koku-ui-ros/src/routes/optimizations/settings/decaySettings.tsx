@@ -94,32 +94,29 @@ const DecaySettings: React.FC = () => {
   const [validation, setValidation] = useState<Record<string, TermValidation>>({});
   const [alert, setAlert] = useState<{ variant: 'success' | 'danger'; message: string } | null>(null);
 
-  const loadSettings = useCallback(
-    async (type: RecommendationTermSettingsType) => {
-      setIsLoading(true);
-      setAlert(null);
-      try {
-        const response = await fetchRecommendationTermSettings(type);
-        const data = response.data;
-        setSettingsLocked(data.settings_locked ?? false);
-        setTerms(data.terms);
-        const newFormState: Record<string, TermFormState> = {};
-        for (const term of data.terms) {
-          newFormState[term.name] = {
-            window_days: term.window_days,
-            decay_halflife_hours: term.decay_halflife_hours ?? 0,
-          };
-        }
-        setFormState(newFormState);
-        setValidation({});
-      } catch {
-        setTerms([]);
-        setFormState({});
+  const loadSettings = useCallback(async (type: RecommendationTermSettingsType) => {
+    setIsLoading(true);
+    setAlert(null);
+    try {
+      const response = await fetchRecommendationTermSettings(type);
+      const data = response.data;
+      setSettingsLocked(data.settings_locked ?? false);
+      setTerms(data.terms);
+      const newFormState: Record<string, TermFormState> = {};
+      for (const term of data.terms) {
+        newFormState[term.name] = {
+          window_days: term.window_days,
+          decay_halflife_hours: term.decay_halflife_hours ?? 0,
+        };
       }
-      setIsLoading(false);
-    },
-    []
-  );
+      setFormState(newFormState);
+      setValidation({});
+    } catch {
+      setTerms([]);
+      setFormState({});
+    }
+    setIsLoading(false);
+  }, []);
 
   useEffect(() => {
     loadSettings(activeTab);
@@ -179,7 +176,7 @@ const DecaySettings: React.FC = () => {
         return {
           name: term.name,
           window_days: fs?.window_days ?? term.window_days,
-          decay_halflife_hours: fs?.decay_halflife_hours ?? (term.decay_halflife_hours ?? 0),
+          decay_halflife_hours: fs?.decay_halflife_hours ?? term.decay_halflife_hours ?? 0,
         };
       });
       await updateRecommendationTermSettings(activeTab, updates);
@@ -262,9 +259,7 @@ const DecaySettings: React.FC = () => {
                         <Title headingLevel="h3" size="md">
                           {termNameLabel(term.name, intl)}
                         </Title>
-                        {term.is_default && (
-                          <Badge isRead>{intl.formatMessage(messages.decaySettingsDefault)}</Badge>
-                        )}
+                        {term.is_default && <Badge isRead>{intl.formatMessage(messages.decaySettingsDefault)}</Badge>}
                         {isLocked && (
                           <Tooltip content={intl.formatMessage(messages.decaySettingsLockedTooltip)}>
                             <LockIcon color="var(--pf-t--global--text--color--subtle)" />
@@ -286,7 +281,11 @@ const DecaySettings: React.FC = () => {
                           onMinus={() => handleFieldChange(term.name, 'window_days', fs.window_days - 1)}
                           onPlus={() => handleFieldChange(term.name, 'window_days', fs.window_days + 1)}
                           onChange={event =>
-                            handleFieldChange(term.name, 'window_days', parseInt((event.target as HTMLInputElement).value, 10) || 0)
+                            handleFieldChange(
+                              term.name,
+                              'window_days',
+                              parseInt((event.target as HTMLInputElement).value, 10) || 0
+                            )
                           }
                           validated={tv?.window_days ? 'error' : 'default'}
                           widthChars={5}

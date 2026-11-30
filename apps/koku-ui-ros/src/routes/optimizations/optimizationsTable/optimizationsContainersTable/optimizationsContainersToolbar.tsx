@@ -188,16 +188,17 @@ class OptimizationsContainersToolbarBase extends React.Component<
   }
 }
 
-const mapStateToProps = createMapStateToProps<OptimizationsContainersToolbarOwnProps, OptimizationsContainersToolbarStateProps>(
-  (state: RootState) => {
-    const tagQueryString = getQuery({ filter: { time_scope_value: -1 }, key_only: true, limit: 1000 });
-    const tagReport = tagSelectors.selectTag(state, tagPathsType, tagType, tagQueryString);
+const mapStateToProps = createMapStateToProps<
+  OptimizationsContainersToolbarOwnProps,
+  OptimizationsContainersToolbarStateProps
+>((state: RootState) => {
+  const tagQueryString = getQuery({ filter: { time_scope_value: -1 }, key_only: true, limit: 1000 });
+  const tagReport = tagSelectors.selectTag(state, tagPathsType, tagType, tagQueryString);
 
-    return {
-      tagReport,
-    };
-  }
-);
+  return {
+    tagReport,
+  };
+});
 
 const mapDispatchToProps: OptimizationsContainersToolbarDispatchProps = {
   fetchTag: tagActions.fetchTag,

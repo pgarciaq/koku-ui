@@ -14,15 +14,15 @@ import { useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
-import { termToApiKey } from 'routes/optimizations/optimizationsTable/storageTableUtils';
+import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
 import type { RecommendationTermName } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
+import { termToApiKey } from 'routes/optimizations/optimizationsTable/storageTableUtils';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
 import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
-import { BreakdownDecayInfoCard } from '../shared/breakdownDecayInfoCard';
 import { useBreakdownProjection } from '../useBreakdownProjection';
 import { PvcBreakdownExplanation } from './pvcBreakdownExplanation';
 import { PvcBreakdownHeader } from './pvcBreakdownHeader';
@@ -109,31 +109,32 @@ const PvcBreakdown: React.FC<PvcBreakdownOwnProps> = ({ linkState, queryStateNam
         <div style={{ marginBottom: 24 }}>
           <PvcBreakdownTermCards activeTermKey={activeTermKey} terms={detail.terms} />
         </div>
-        {detail.historical_usage?.length > 0 && (() => {
-          const lastPoint = detail.historical_usage[detail.historical_usage.length - 1];
-          const hasValidData = lastPoint.usage_bytes_max != null && lastPoint.capacity_bytes != null && lastPoint.capacity_bytes > 0;
-          if (!hasValidData) {
-            return null;
-          }
-          return (
-            <div style={{ marginBottom: 24 }}>
-              <PvcVisualInsightsSection
-                capacityBytes={lastPoint.capacity_bytes}
-                lastDate={lastPoint.date}
-                nearFullThresholdBp={termRec?.explanation?.near_full_threshold_basis_points}
-                usageBytesMax={lastPoint.usage_bytes_max}
-              />
-            </div>
-          );
-        })()}
+        {detail.historical_usage?.length > 0 &&
+          (() => {
+            const lastPoint = detail.historical_usage[detail.historical_usage.length - 1];
+            const hasValidData =
+              lastPoint.usage_bytes_max != null && lastPoint.capacity_bytes != null && lastPoint.capacity_bytes > 0;
+            if (!hasValidData) {
+              return null;
+            }
+            return (
+              <div style={{ marginBottom: 24 }}>
+                <PvcVisualInsightsSection
+                  capacityBytes={lastPoint.capacity_bytes}
+                  lastDate={lastPoint.date}
+                  nearFullThresholdBp={termRec?.explanation?.near_full_threshold_basis_points}
+                  usageBytesMax={lastPoint.usage_bytes_max}
+                />
+              </div>
+            );
+          })()}
         <div style={{ marginBottom: 24 }}>
           <PvcBreakdownUsageChart
             daysToFull={termRec?.days_to_full}
             growthBytesPerDay={termRec?.growth_bytes_per_day}
             historicalUsage={detail.historical_usage}
             showProjection={
-              !!termRec &&
-              getPvcTrendDisplayState(termRec, activeTermKey as RecommendationTermName) === 'projected'
+              !!termRec && getPvcTrendDisplayState(termRec, activeTermKey as RecommendationTermName) === 'projected'
             }
           />
         </div>

@@ -168,6 +168,9 @@ export default [
         },
       ],
 
+      // `<obj>[...rest]` omission: the discarded binding is named `_removed` by
+      // convention, and the rule should not report rest siblings.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-shadow': 'error',
       'no-throw-literal': 'error',
       'no-trailing-spaces': 'off',

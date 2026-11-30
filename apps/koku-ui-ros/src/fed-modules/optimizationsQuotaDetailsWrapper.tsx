@@ -1,6 +1,6 @@
 import { OptimizationsWrapper } from 'fed-modules/optimizationsWrapper';
-import { OptimizationsQuotaDetails } from 'routes/optimizations/optimizationsQuotaDetails';
 import React from 'react';
+import { OptimizationsQuotaDetails } from 'routes/optimizations/optimizationsQuotaDetails';
 
 export interface OptimizationsQuotaDetailsOwnProps {
   breadcrumbLabel?: string;

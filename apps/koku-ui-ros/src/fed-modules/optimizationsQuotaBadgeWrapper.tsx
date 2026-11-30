@@ -1,6 +1,6 @@
 import { OptimizationsWrapper } from 'fed-modules/optimizationsWrapper';
-import { OptimizationsQuotaBadge } from 'routes/optimizations/optimizationsQuotaBadge';
 import React from 'react';
+import { OptimizationsQuotaBadge } from 'routes/optimizations/optimizationsQuotaBadge';
 
 const OptimizationsQuotaBadgeWrapper: React.FC = () => {
   return (

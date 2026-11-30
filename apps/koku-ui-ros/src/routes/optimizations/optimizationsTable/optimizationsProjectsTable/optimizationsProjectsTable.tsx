@@ -18,8 +18,8 @@ import {
   optimizationsNamespacesBaseQuery,
   useOptimizationsNamespacesReport,
 } from '../useOptimizationsNamespacesReport';
-import { getLinkState } from '../utils';
 import { useWorkloadTypes, workloadTypesToSelectOptions } from '../useWorkloadTypes';
+import { getLinkState } from '../utils';
 import { OptimizationsProjectsDataTable } from './optimizationsProjectsDataTable';
 import { OptimizationsProjectsToolbar } from './optimizationsProjectsToolbar';
 

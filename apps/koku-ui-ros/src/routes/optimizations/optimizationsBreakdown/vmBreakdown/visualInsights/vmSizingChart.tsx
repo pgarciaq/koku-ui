@@ -1,4 +1,12 @@
-import { Chart, ChartAxis, ChartBar, ChartGroup, ChartLegend, ChartTooltip, ChartVoronoiContainer } from '@patternfly/react-charts/victory';
+import {
+  Chart,
+  ChartAxis,
+  ChartBar,
+  ChartGroup,
+  ChartLegend,
+  ChartTooltip,
+  ChartVoronoiContainer,
+} from '@patternfly/react-charts/victory';
 import { Icon, Split, SplitItem } from '@patternfly/react-core';
 import { TrendDownIcon } from '@patternfly/react-icons/dist/esm/icons/trend-down-icon';
 import type { MoneyAmount, VmRecommendedSizing, VmSizingBlock } from 'api/ros/recommendations';
@@ -89,13 +97,7 @@ const VmSizingChart: React.FC<VmSizingChartProps> = ({ current, recommended, est
     { childName: 'recommended', name: recommendedLabel, symbol: { fill: RECOMMENDED_COLOR, type: 'square' } },
   ];
 
-  const maxValue = Math.max(
-    current!.vcpu!,
-    current!.memory_gib!,
-    recommended!.vcpu!,
-    recommended!.memory_gib!,
-    1
-  );
+  const maxValue = Math.max(current!.vcpu!, current!.memory_gib!, recommended!.vcpu!, recommended!.memory_gib!, 1);
 
   return (
     <div data-testid="vm-sizing-chart">

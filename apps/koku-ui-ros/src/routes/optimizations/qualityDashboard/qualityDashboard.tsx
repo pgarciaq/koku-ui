@@ -8,18 +8,22 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@patternfly/react-core';
+import { InnerScrollContainer, SortByDirection, Table, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
+import type {
+  GPUMIGQualityRow,
+  PVCQualityRow,
+  QualityEntityType,
+  QualityRow,
+  SnapshotQualityRow,
+  VMQualityRow,
+} from 'api/ros/quality';
 import {
-  InnerScrollContainer,
-  SortByDirection,
-  Table,
-  Tbody,
-  Td,
-  Th,
-  Thead,
-  Tr,
-} from '@patternfly/react-table';
-import type { GPUMIGQualityRow, PVCQualityRow, QualityEntityType, QualityRow, SnapshotQualityRow, VMQualityRow } from 'api/ros/quality';
-import { fetchGPUMIGQualityMetrics, fetchPVCQualityMetrics, fetchQualityMetrics, fetchSnapshotQualityMetrics, fetchVMQualityMetrics } from 'api/ros/quality';
+  fetchGPUMIGQualityMetrics,
+  fetchPVCQualityMetrics,
+  fetchQualityMetrics,
+  fetchSnapshotQualityMetrics,
+  fetchVMQualityMetrics,
+} from 'api/ros/quality';
 import messages from 'locales/messages';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -34,29 +38,52 @@ const DEFAULT_LIMIT = 50;
 type AnyQualityRow = QualityRow | PVCQualityRow | VMQualityRow | GPUMIGQualityRow | SnapshotQualityRow;
 
 const containerSortColumns = [
-  'measured_at', 'cluster', 'project', 'workload', 'container',
-  'stability', 'adoption', 'oom_events', 'recommendation_age',
+  'measured_at',
+  'cluster',
+  'project',
+  'workload',
+  'container',
+  'stability',
+  'adoption',
+  'oom_events',
+  'recommendation_age',
 ];
 
 const pvcSortColumns = [
-  'measured_at', 'cluster', 'project', 'pvc_name',
-  'stability', 'adoption', 'days_above_threshold', 'recommendation_age',
+  'measured_at',
+  'cluster',
+  'project',
+  'pvc_name',
+  'stability',
+  'adoption',
+  'days_above_threshold',
+  'recommendation_age',
 ];
 
 const vmSortColumns = [
-  'measured_at', 'cluster', 'project', 'vm_name',
-  'stability', 'adoption', 'saturation_days', 'recommendation_age',
+  'measured_at',
+  'cluster',
+  'project',
+  'vm_name',
+  'stability',
+  'adoption',
+  'saturation_days',
+  'recommendation_age',
 ];
 
 const gpuSortColumns = [
-  'measured_at', 'cluster', 'project', 'workload', 'container_name',
-  'stability', 'adoption', 'contention_days', 'recommendation_age',
+  'measured_at',
+  'cluster',
+  'project',
+  'workload',
+  'container_name',
+  'stability',
+  'adoption',
+  'contention_days',
+  'recommendation_age',
 ];
 
-const snapshotSortColumns = [
-  'measured_at', 'cluster', 'snapshot_name',
-  'adoption', 'recommendation_age',
-];
+const snapshotSortColumns = ['measured_at', 'cluster', 'snapshot_name', 'adoption', 'recommendation_age'];
 
 const QualityDashboard: React.FC = () => {
   const intl = useIntl();
@@ -72,7 +99,16 @@ const QualityDashboard: React.FC = () => {
     direction: SortByDirection.desc,
   });
 
-  const sortColumns = entityType === 'pvc' ? pvcSortColumns : entityType === 'vm' ? vmSortColumns : entityType === 'gpu' ? gpuSortColumns : entityType === 'snapshot' ? snapshotSortColumns : containerSortColumns;
+  const sortColumns =
+    entityType === 'pvc'
+      ? pvcSortColumns
+      : entityType === 'vm'
+        ? vmSortColumns
+        : entityType === 'gpu'
+          ? gpuSortColumns
+          : entityType === 'snapshot'
+            ? snapshotSortColumns
+            : containerSortColumns;
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -377,9 +413,7 @@ const QualityDashboard: React.FC = () => {
               ))}
             </Tr>
           </Thead>
-          <Tbody>
-            {data.map((row, rowIdx) => renderRow(row, rowIdx))}
-          </Tbody>
+          <Tbody>{data.map((row, rowIdx) => renderRow(row, rowIdx))}</Tbody>
         </Table>
       </InnerScrollContainer>
       {pageCount > 1 && (

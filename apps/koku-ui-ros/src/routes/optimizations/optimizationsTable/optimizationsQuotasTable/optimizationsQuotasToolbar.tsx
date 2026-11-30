@@ -1,9 +1,9 @@
-import type { ToolbarChipGroupExt } from 'routes/components/dataToolbar/utils/common';
 import type { RosQuery } from 'api/queries/rosQuery';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import { BasicToolbar } from 'routes/components/dataToolbar';
+import type { ToolbarChipGroupExt } from 'routes/components/dataToolbar/utils/common';
 import type { Filter } from 'routes/utils/filter';
 
 import { OptimizationsProjectionToolbar } from '../optimizationsProjectionToolbar';

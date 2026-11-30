@@ -22,9 +22,9 @@ import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
+import { QuotaBreakdownExplanation } from './quotaBreakdownExplanation';
 import { QuotaBreakdownHeader } from './quotaBreakdownHeader';
 import { QuotaBreakdownHistoryCharts } from './quotaBreakdownHistoryCharts';
-import { QuotaBreakdownExplanation } from './quotaBreakdownExplanation';
 import { QuotaHeadroomTrend } from './quotaHeadroomTrend';
 
 interface QuotaBreakdownOwnProps {
