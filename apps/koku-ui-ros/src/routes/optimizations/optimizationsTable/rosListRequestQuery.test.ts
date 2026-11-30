@@ -2,7 +2,7 @@ import { getQuery } from 'api/queries/query';
 import type { RosQuery } from 'api/queries/rosQuery';
 
 import { buildOptimizationsTableQuery } from './optimizationsTable';
-import { buildGenericRecommendationsQuery } from './useOptimizationsNamespacesReport';
+import { buildGenericRecommendationsQuery } from './useGenericRecommendationsReport';
 import { buildHcpRecommendationsQuery } from './useHcpRecommendationsReport';
 import { buildNamespaceRecommendationsQuery } from './useNamespaceRecommendationsReport';
 

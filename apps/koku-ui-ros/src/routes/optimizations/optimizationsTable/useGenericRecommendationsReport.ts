@@ -16,7 +16,7 @@ import { Interval, OptimizationType } from 'utils/commonTypes';
 
 import { genericRecommendationsFilterKeys, splitRosListFilter } from './rosListFilter';
 
-export const optimizationsNamespacesBaseQuery: RosQuery = {
+export const genericRecommendationsBaseQuery: RosQuery = {
   limit: 10,
   offset: 0,
   term: Interval.short_term,
@@ -55,8 +55,8 @@ export const buildGenericRecommendationsQuery = ({
   project,
   query,
 }: BuildGenericRecommendationsQueryArgs): RosQuery => {
-  const order_by = getOrderById(query) || getOrderById(optimizationsNamespacesBaseQuery);
-  const order_how = getOrderByValue(query) || getOrderByValue(optimizationsNamespacesBaseQuery);
+  const order_by = getOrderById(query) || getOrderById(genericRecommendationsBaseQuery);
+  const order_how = getOrderByValue(query) || getOrderByValue(genericRecommendationsBaseQuery);
 
   const { filter, tagFilters } = splitRosListFilter(query.filter_by, genericRecommendationsFilterKeys);
 
@@ -80,7 +80,7 @@ export const buildGenericRecommendationsQuery = ({
   });
 };
 
-export const useOptimizationsNamespacesReport = ({
+export const useGenericRecommendationsReport = ({
   cluster,
   project,
   query,

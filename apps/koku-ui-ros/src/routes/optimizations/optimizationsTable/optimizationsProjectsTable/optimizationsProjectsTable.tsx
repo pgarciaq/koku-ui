@@ -14,10 +14,7 @@ import * as queryUtils from 'routes/utils/query';
 import { getQueryState } from 'routes/utils/queryState';
 import { FetchStatus } from 'store/common';
 
-import {
-  optimizationsNamespacesBaseQuery,
-  useOptimizationsNamespacesReport,
-} from '../useOptimizationsNamespacesReport';
+import { genericRecommendationsBaseQuery, useGenericRecommendationsReport } from '../useGenericRecommendationsReport';
 import { useWorkloadTypes, workloadTypesToSelectOptions } from '../useWorkloadTypes';
 import { getLinkState } from '../utils';
 import { OptimizationsProjectsDataTable } from './optimizationsProjectsDataTable';
@@ -69,11 +66,11 @@ const OptimizationsProjectsTable: React.FC<OptimizationsProjectsTableProps> = ({
 
   const [newLinkState, setNewLinkState] = useState();
   const queryState = getQueryState(location, queryStateName);
-  const [localQuery, setLocalQuery] = useState({ ...optimizationsNamespacesBaseQuery, ...(queryState && queryState) });
+  const [localQuery, setLocalQuery] = useState({ ...genericRecommendationsBaseQuery, ...(queryState && queryState) });
   const usesSharedReport = onQueryChange !== undefined;
   const query = sharedQuery ?? localQuery;
   const setQuery = onQueryChange ?? setLocalQuery;
-  const fetchedReport = useOptimizationsNamespacesReport({
+  const fetchedReport = useGenericRecommendationsReport({
     cluster,
     project,
     query,
@@ -106,8 +103,8 @@ const OptimizationsProjectsTable: React.FC<OptimizationsProjectsTableProps> = ({
 
   const getPagination = (isDisabled = false, isBottom = false) => {
     const count = report?.meta?.count ?? 0;
-    const limit = report?.meta?.limit ?? query.limit ?? optimizationsNamespacesBaseQuery.limit;
-    const offset = report?.meta?.offset ?? query.offset ?? optimizationsNamespacesBaseQuery.offset;
+    const limit = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
+    const offset = report?.meta?.offset ?? query.offset ?? genericRecommendationsBaseQuery.offset;
     const page = Math.trunc(offset / limit + 1);
 
     return (
@@ -149,7 +146,7 @@ const OptimizationsProjectsTable: React.FC<OptimizationsProjectsTableProps> = ({
   };
 
   const getToolbar = () => {
-    const itemsPerPage = report?.meta?.limit ?? query.limit ?? optimizationsNamespacesBaseQuery.limit;
+    const itemsPerPage = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
     const itemsTotal = report?.meta?.count ?? 0;
     const isDisabled = itemsTotal === 0;
 

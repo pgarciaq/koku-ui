@@ -5,9 +5,9 @@ import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router-dom';
 import { OptimizationsContainersTable, OptimizationsProjectsTable } from 'routes/optimizations/optimizationsTable';
 import {
-  optimizationsNamespacesBaseQuery,
-  useOptimizationsNamespacesReport,
-} from 'routes/optimizations/optimizationsTable/useOptimizationsNamespacesReport';
+  genericRecommendationsBaseQuery,
+  useGenericRecommendationsReport,
+} from 'routes/optimizations/optimizationsTable/useGenericRecommendationsReport';
 import { getQueryState } from 'routes/utils/queryState';
 import { Interval, OptimizationType } from 'utils/commonTypes';
 
@@ -42,8 +42,8 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
   const [, setCurrentInterval] = useState(Interval.short_term);
   const [, setOptimizationType] = useState(OptimizationType.performance);
   const queryState = getQueryState(location, queryStateName);
-  const [query, setQuery] = useState({ ...optimizationsNamespacesBaseQuery, ...(queryState && queryState) });
-  const { report, reportError, reportFetchStatus, reportQueryString } = useOptimizationsNamespacesReport({
+  const [query, setQuery] = useState({ ...genericRecommendationsBaseQuery, ...(queryState && queryState) });
+  const { report, reportError, reportFetchStatus, reportQueryString } = useGenericRecommendationsReport({
     cluster,
     project,
     query,

@@ -19,10 +19,7 @@ import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
 import { INTERVAL_TO_TERM_NAME } from '../recommendationTermLabels';
-import {
-  optimizationsNamespacesBaseQuery,
-  useOptimizationsNamespacesReport,
-} from '../useOptimizationsNamespacesReport';
+import { genericRecommendationsBaseQuery, useGenericRecommendationsReport } from '../useGenericRecommendationsReport';
 import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
 import { useWorkloadTypes, workloadTypesToSelectOptions } from '../useWorkloadTypes';
 import { getLinkState } from '../utils';
@@ -75,13 +72,13 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   const [cursorPage, setCursorPage] = useState(1);
   const [newLinkState, setNewLinkState] = useState();
   const { query: urlQuery, setQuery: setUrlQuery } = useUrlState({
-    baseQuery: optimizationsNamespacesBaseQuery,
+    baseQuery: genericRecommendationsBaseQuery,
     prefix: 'ctr_',
   });
   const usesSharedReport = onQueryChange !== undefined;
   const query = sharedQuery ?? urlQuery;
   const setQuery = onQueryChange ?? setUrlQuery;
-  const fetchedReport = useOptimizationsNamespacesReport({
+  const fetchedReport = useGenericRecommendationsReport({
     cluster,
     project,
     query,
@@ -122,8 +119,8 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
 
   const getPagination = (isDisabled = false, isBottom = false) => {
     const count = report?.meta?.count ?? 0;
-    const limit = report?.meta?.limit ?? query.limit ?? optimizationsNamespacesBaseQuery.limit;
-    const offset = report?.meta?.offset ?? query.offset ?? optimizationsNamespacesBaseQuery.offset;
+    const limit = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
+    const offset = report?.meta?.offset ?? query.offset ?? genericRecommendationsBaseQuery.offset;
     const page = query.after ? cursorPage : Math.trunc(offset / limit + 1);
 
     return (
@@ -169,7 +166,7 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   };
 
   const getToolbar = () => {
-    const itemsPerPage = report?.meta?.limit ?? query.limit ?? optimizationsNamespacesBaseQuery.limit;
+    const itemsPerPage = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
     const itemsTotal = report?.meta?.count ?? 0;
     const isDisabled = itemsTotal === 0;
 
@@ -216,7 +213,7 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
       setQuery(queryUtils.handleOnSetPage(query, report, pageNumber, true));
     } else {
       setCursorPage(pageNumber);
-      const limit = report?.meta?.limit ?? query.limit ?? optimizationsNamespacesBaseQuery.limit;
+      const limit = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
       const offset = (pageNumber - 1) * limit;
       setQuery({
         ...query,
