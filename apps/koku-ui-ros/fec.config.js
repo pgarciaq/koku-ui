@@ -6,6 +6,7 @@ const { GitRevisionPlugin } = require('git-revision-webpack-plugin');
 const path = require('path');
 const webpack = require('webpack');
 const { dependencies, insights, name } = require('./package.json');
+const exposedModules = require('./fec.modules');
 
 const moduleName = insights.appname.replace(/-(\w)/g, (_, match) => match.toUpperCase());
 const srcDir = path.resolve(__dirname, './src');
@@ -78,36 +79,7 @@ module.exports = {
      */
     // exclude: ['react-router-dom'],
     exposes: {
-      './RootApp': path.resolve(__dirname, './src/appEntry.tsx'),
-      // Shared component module path. Must include default export!
-      './OptimizationsBadge': path.resolve(__dirname, './src/fed-modules/optimizationsBadgeWrapper.tsx'),
-      './OptimizationsBreakdown': path.resolve(__dirname, './src/fed-modules/optimizationsBreakdownWrapper.tsx'),
-      './OptimizationsHcpBadge': path.resolve(__dirname, './src/fed-modules/optimizationsHcpBadgeWrapper.tsx'),
-      './OptimizationsDetailsTitle': path.resolve(__dirname, './src/fed-modules/optimizationsDetailsTitleWrapper.tsx'),
-      './OptimizationsLink': path.resolve(__dirname, './src/fed-modules/optimizationsLinkWrapper.tsx'),
-      './OptimizationsNamespacesBadge': path.resolve(
-        __dirname,
-        './src/fed-modules/optimizationsNamespacesBadgeWrapper.tsx'
-      ),
-      './OptimizationsNodesBadge': path.resolve(__dirname, './src/fed-modules/optimizationsNodesBadgeWrapper.tsx'),
-      './NodeBreakdown': path.resolve(__dirname, './src/fed-modules/nodeBreakdownWrapper.tsx'),
-      './OptimizationsStorageBadge': path.resolve(__dirname, './src/fed-modules/optimizationsStorageBadgeWrapper.tsx'),
-      './OptimizationsStorageDetails': path.resolve(
-        __dirname,
-        './src/fed-modules/optimizationsStorageDetailsWrapper.tsx'
-      ),
-      './OptimizationsQuotaBadge': path.resolve(__dirname, './src/fed-modules/optimizationsQuotaBadgeWrapper.tsx'),
-      './OptimizationsQuotaDetails': path.resolve(__dirname, './src/fed-modules/optimizationsQuotaDetailsWrapper.tsx'),
-      './QuotaBreakdown': path.resolve(__dirname, './src/fed-modules/quotaBreakdownWrapper.tsx'),
-      './ClusterQuotaBreakdown': path.resolve(__dirname, './src/fed-modules/clusterQuotaBreakdownWrapper.tsx'),
-      './OptimizationsTabSummaryBanner': path.resolve(
-        __dirname,
-        './src/fed-modules/optimizationsTabSummaryBannerWrapper.tsx'
-      ),
-      './PvcBreakdown': path.resolve(__dirname, './src/fed-modules/pvcBreakdownWrapper.tsx'),
-      './OptimizationsOcpBreakdown': path.resolve(__dirname, './src/fed-modules/optimizationsOcpBreakdownWrapper.tsx'),
-      './OptimizationsTable': path.resolve(__dirname, './src/fed-modules/optimizationsTableWrapper.tsx'),
-      './OptimizationsSummary': path.resolve(__dirname, './src/fed-modules/optimizationsSummaryWrapper.tsx'),
+      ...exposedModules,
     },
     shared: [
       { 'react-redux': { version: dependencies['react-redux'] } },

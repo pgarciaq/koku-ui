@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **ROS federated modules:** `fec.config.js` still exposed `./NodeBreakdown`,
+  `./PvcBreakdown`, `./QuotaBreakdown` and `./ClusterQuotaBreakdown` after
+  `8b8d38e69` consolidated those wrappers into `./OptimizationsBreakdown` and
+  deleted the files, so `fec build` failed on the branch's first CI run. The
+  four dead names are gone, and the list moved to `fec.modules.js` — plain
+  CommonJS that loads without a webpack runtime — which `fec.config.js` spreads.
+  That lets a jest guard assert that every exposed entry resolves to a file and
+  that the list is not empty, so the next wrapper deletion fails a test instead
+  of a build months later.
+  ([Issue #991](https://github.com/pgarciaq/ros-ocp-backend/issues/991))
+
 - **HCCM display settings:** the data-retention section rendered even when the
   build-time flag `KOKU_UI_SETTINGS_DATA_RETENTION_PERIOD` was off. The guard was
   dropped in a broad UX commit and its import removed afterwards, so the
