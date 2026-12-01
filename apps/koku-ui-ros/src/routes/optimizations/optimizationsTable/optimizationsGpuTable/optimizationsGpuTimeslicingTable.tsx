@@ -20,7 +20,6 @@ import {
   gpuTimeslicingRecommendationsBaseQuery,
   useGpuTimeslicingRecommendationsReport,
 } from '../useGpuTimeslicingRecommendationsReport';
-import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
 import { OptimizationsGpuTimeslicingDataTable } from './optimizationsGpuTimeslicingDataTable';
 import { OptimizationsGpuTimeslicingToolbar } from './optimizationsGpuTimeslicingToolbar';
 
@@ -47,13 +46,10 @@ const OptimizationsGpuTimeslicingTable: React.FC<OptimizationsGpuTimeslicingTabl
     query,
   });
 
-  const currentOrderBy = query.order_by ? Object.keys(query.order_by)[0] : undefined;
-  useSavingsFallbackSort({
-    data: report?.data,
-    currentOrderBy,
-    fallbackOrderBy: 'gpu_variation_short_cost',
-    onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
-  });
+  // No savings fallback here: node GPU rows carry no variation column, so the
+  // old `gpu_variation_short_cost` key could never resolve and the click
+  // returned 400 (#1003). The base query already sorts node_name ascending,
+  // which keeps the list stable when every row has no savings.
 
   const getPagination = (isDisabled = false, isBottom = false) => {
     const count = report?.meta?.count ?? 0;

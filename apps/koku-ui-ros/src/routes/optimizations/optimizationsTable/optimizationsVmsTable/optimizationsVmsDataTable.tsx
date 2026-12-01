@@ -165,7 +165,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
       },
       {
         name: intl.formatMessage(messages.optimizationsNames, { value: 'cluster' }),
-        orderBy: 'cluster_uuid',
+        orderBy: 'cluster_alias',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -205,7 +205,11 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
 
     const newRows = [];
     report?.data?.map(item => {
-      const clusterLabel = item.cluster_uuid ?? '';
+      const clusterUuid = item.cluster_uuid ?? '';
+      // The backend resolves the farm alias and falls back to the UUID, so the
+      // label is always populated; the cluster filter keeps the UUID because it
+      // is unambiguous (#1003).
+      const clusterLabel = item.cluster_alias || clusterUuid;
       const lastReported = item.last_recommended_at ? getTimeFromNow(item.last_recommended_at) : '—';
       const breakdownPath =
         linkPath && item.cluster_uuid && item.namespace && item.vm_name
@@ -250,7 +254,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
                 href="#"
                 onClick={e => {
                   e.preventDefault();
-                  onFilterAdded({ type: 'cluster', value: clusterLabel });
+                  onFilterAdded({ type: 'cluster', value: clusterUuid });
                 }}
               >
                 {clusterLabel}

@@ -144,4 +144,23 @@ describe('VmBreakdown peak hours', () => {
 
     expect(screen.queryByTestId('peak-hours-sizing-card')).not.toBeInTheDocument();
   });
+
+  test('shows the farm alias for the cluster when the row carries one', () => {
+    const { rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(vmReport({ cluster_alias: 'prod-east' }));
+
+    renderVm(vmReport({ cluster_alias: 'prod-east' }));
+
+    expect(screen.getByText('prod-east')).toBeInTheDocument();
+    expect(screen.queryByText('cluster-1')).not.toBeInTheDocument();
+  });
+
+  test('falls back to the cluster UUID when no alias is served', () => {
+    const { rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(vmReport());
+
+    renderVm(vmReport());
+
+    expect(screen.getByText('cluster-1')).toBeInTheDocument();
+  });
 });

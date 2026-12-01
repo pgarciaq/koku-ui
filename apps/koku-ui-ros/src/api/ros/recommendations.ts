@@ -449,20 +449,18 @@ export interface PvcDetailFetchParams {
   cluster_uuid: string;
   namespace: string;
   persistentvolumeclaim: string;
-  term?: string;
 }
 
 export function encodePvcDetailFetchQuery(params: PvcDetailFetchParams): string {
-  const search = new URLSearchParams({
+  // No filter[term]: /pvcs/detail accepts cluster, cluster_uuid and project
+  // only, so sending one 400s the whole request (#1004). The active term comes
+  // from the projection selector, not from the report query.
+  return new URLSearchParams({
     cluster_uuid: params.cluster_uuid,
     namespace: params.namespace,
     persistentvolumeclaim: params.persistentvolumeclaim,
     include: 'explanation',
-  });
-  if (params.term) {
-    search.set('filter[term]', params.term.replace(/_term$/, ''));
-  }
-  return search.toString();
+  }).toString();
 }
 
 export function decodePvcDetailFetchQuery(fetchQuery: string): PvcDetailFetchParams {
@@ -471,7 +469,6 @@ export function decodePvcDetailFetchQuery(fetchQuery: string): PvcDetailFetchPar
     cluster_uuid: params.get('cluster_uuid') ?? '',
     namespace: params.get('namespace') ?? '',
     persistentvolumeclaim: params.get('persistentvolumeclaim') ?? '',
-    term: params.get('filter[term]') ?? undefined,
   };
 }
 
@@ -549,6 +546,7 @@ export interface VmRecommendationData {
   vm_name?: string;
   namespace?: string;
   cluster_uuid?: string;
+  cluster_alias?: string;
   guest_os?: string;
   category?: string;
   current?: VmSizingBlock;

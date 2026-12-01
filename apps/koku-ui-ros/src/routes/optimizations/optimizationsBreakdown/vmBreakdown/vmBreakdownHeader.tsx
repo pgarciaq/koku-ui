@@ -61,7 +61,12 @@ const VmBreakdownHeader: React.FC<VmBreakdownHeaderProps> = ({
   };
 
   const getDescription = () => {
+    // Prefer the farm label the backend resolves, like every other breakdown
+    // header; fall back to the UUID when the cluster has no ingested alias
+    // (#1003).
+    const clusterAlias = report?.cluster_alias ? report.cluster_alias : undefined;
     const clusterUuid = report?.cluster_uuid ?? '';
+    const cluster = clusterAlias ? clusterAlias : clusterUuid;
     const namespace = report?.namespace ?? '—';
     const guestOs = report?.guest_os;
     const currentInstanceType = report?.current?.instance_type;
@@ -87,7 +92,7 @@ const VmBreakdownHeader: React.FC<VmBreakdownHeaderProps> = ({
           <Content component={ContentVariants.dt}>
             {intl.formatMessage(messages.optimizationsValues, { value: 'cluster' })}
           </Content>
-          <Content component={ContentVariants.dd}>{clusterUuid}</Content>
+          <Content component={ContentVariants.dd}>{cluster}</Content>
 
           <Content component={ContentVariants.dt}>
             {intl.formatMessage(messages.optimizationsNames, { value: 'namespace' })}

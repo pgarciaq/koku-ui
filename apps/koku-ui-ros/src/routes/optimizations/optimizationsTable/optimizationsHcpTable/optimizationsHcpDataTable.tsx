@@ -195,7 +195,7 @@ const OptimizationsHcpDataTable: React.FC<OptimizationsHcpDataTableProps> = ({
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'memory_current_request',
+        orderBy: 'memory_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -208,7 +208,7 @@ const OptimizationsHcpDataTable: React.FC<OptimizationsHcpDataTableProps> = ({
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'cpu_current_request',
+        orderBy: 'cpu_request_current',
         ...(hasData && { isSortable: true }),
       },
       {

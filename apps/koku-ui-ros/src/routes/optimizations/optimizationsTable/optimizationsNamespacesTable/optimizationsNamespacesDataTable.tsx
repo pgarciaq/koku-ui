@@ -122,7 +122,7 @@ const OptimizationsNamespacesDataTable: React.FC<OptimizationsNamespacesDataTabl
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'memory_current_request',
+        orderBy: 'memory_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -135,7 +135,7 @@ const OptimizationsNamespacesDataTable: React.FC<OptimizationsNamespacesDataTabl
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'cpu_current_request',
+        orderBy: 'cpu_request_current',
         ...(hasData && { isSortable: true }),
       },
       {

@@ -164,7 +164,6 @@ const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
     cluster_uuid: clusterUuid,
     namespace,
     persistentvolumeclaim: pvcName,
-    term: listQueryState.term,
   });
 
   const report: any = useSelector((state: RootState) =>
