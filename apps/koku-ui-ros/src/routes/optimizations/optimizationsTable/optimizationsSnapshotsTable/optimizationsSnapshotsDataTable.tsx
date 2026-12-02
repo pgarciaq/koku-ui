@@ -10,7 +10,7 @@ import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noO
 import { getTimeFromNow } from 'utils/dates';
 
 import { CrossTabLink, SameTabFilterLink } from '../crossTabLink';
-import { formatMoneyCell, formatStorageBytes, type StorageGroupBy } from '../storageTableUtils';
+import { formatMoneyCell, formatStorageBytes, getClusterDisplayLabel, type StorageGroupBy } from '../storageTableUtils';
 
 interface OptimizationsSnapshotsDataTableOwnProps {
   filterBy?: any;
@@ -85,6 +85,10 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
       report?.data?.forEach(item => {
         const waste = formatMoneyCell(item.estimated_monthly_cost);
         const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
+        // #1090: label with the farm alias, but drill down with the UUID the
+        // filter expects.
+        const groupDisplayLabel =
+          groupBy === 'cluster' ? getClusterDisplayLabel(item.cluster_alias, item.cluster_uuid) : groupValue;
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -99,10 +103,10 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
                     onDrillDownFromGroup({ key: filterKey, value: groupValue });
                   }}
                 >
-                  {groupValue}
+                  {groupDisplayLabel}
                 </a>
               ) : (
-                groupValue
+                groupDisplayLabel
               ),
             },
             { value: item.count != null ? String(item.count) : '—' },
@@ -159,7 +163,8 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
     const newRows = [];
     report?.data?.forEach(item => {
       const waste = formatMoneyCell(item.estimated_monthly_cost);
-      const clusterLabel = item.cluster_uuid ?? '';
+      const clusterLabel = getClusterDisplayLabel(item.cluster_alias, item.cluster_uuid);
+      const clusterValue = item.cluster_uuid ?? '';
 
       newRows.push({
         cells: [
@@ -200,7 +205,7 @@ const OptimizationsSnapshotsDataTable: React.FC<OptimizationsSnapshotsDataTableO
           },
           {
             value: clusterLabel ? (
-              <SameTabFilterLink filterKey="cluster" filterValue={clusterLabel} prefix="snap_">
+              <SameTabFilterLink filterKey="cluster" filterValue={clusterValue} prefix="snap_">
                 {clusterLabel}
               </SameTabFilterLink>
             ) : (

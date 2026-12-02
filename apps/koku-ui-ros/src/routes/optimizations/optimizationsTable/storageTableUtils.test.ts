@@ -1,6 +1,7 @@
 import {
   formatStorageBytes,
   formatUsageRatio,
+  getClusterDisplayLabel,
   getStorageGroupBy,
   isGroupedStorageQuery,
   termToApiKey,
@@ -9,6 +10,13 @@ import {
 describe('storageTableUtils', () => {
   it('formats bytes as GiB when large enough', () => {
     expect(formatStorageBytes(5 * 1024 ** 3)).toBe('5.0 GiB');
+  });
+
+  it('labels a cluster with its alias and falls back to the UUID', () => {
+    expect(getClusterDisplayLabel('farm-a', 'uuid-a')).toBe('farm-a');
+    expect(getClusterDisplayLabel(undefined, 'uuid-a')).toBe('uuid-a');
+    expect(getClusterDisplayLabel('', 'uuid-a')).toBe('uuid-a');
+    expect(getClusterDisplayLabel(undefined, undefined)).toBe('');
   });
 
   it('formats usage ratio as percent', () => {

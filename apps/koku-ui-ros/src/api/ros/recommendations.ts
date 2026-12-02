@@ -369,6 +369,7 @@ export function runNodeRosReport(reportType: RosType, id: string, term?: string,
 
 export interface PvcRecommendationData {
   capacity_bytes?: number;
+  cluster_alias?: string;
   cluster_uuid?: string;
   confidence_level?: number;
   data_days?: number;
@@ -418,6 +419,7 @@ export interface PvcHistoricalUsagePoint {
 export interface PvcRecommendationDetailResponse {
   id?: string;
   capacity_bytes?: number;
+  cluster_alias?: string;
   cluster_uuid: string;
   historical_usage?: PvcHistoricalUsagePoint[];
   mounted_by?: string;
@@ -616,6 +618,7 @@ export function runVmRosReport(reportType: RosType, fetchQuery: string) {
 export interface SnapshotRecommendationData {
   id?: string;
   age_days?: number;
+  cluster_alias?: string;
   cluster_uuid?: string;
   creation_timestamp?: string;
   estimated_monthly_cost?: MoneyAmount;

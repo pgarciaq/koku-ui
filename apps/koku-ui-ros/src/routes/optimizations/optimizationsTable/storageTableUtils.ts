@@ -23,6 +23,13 @@ export function isGroupedStorageRow(item: { count?: number }): boolean {
   return item.count != null && item.count > 0;
 }
 
+// #1090: PVC and snapshot rows carry both the farm alias and the UUID. Show
+// the alias and fall back to the UUID so a cluster without an ingested alias
+// still renders; send the UUID back for filters and drill-downs.
+export function getClusterDisplayLabel(clusterAlias?: string, clusterUuid?: string): string {
+  return clusterAlias || clusterUuid || '';
+}
+
 export function formatStorageBytes(bytes?: number): string {
   if (bytes == null) {
     return '—';

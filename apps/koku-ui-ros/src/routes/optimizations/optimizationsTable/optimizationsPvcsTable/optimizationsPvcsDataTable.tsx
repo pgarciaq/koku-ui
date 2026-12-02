@@ -10,7 +10,13 @@ import { DataTable } from 'routes/components/dataTable';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { getTimeFromNow } from 'utils/dates';
 
-import { formatMoneyCell, formatStorageBytes, formatUsageRatio, type StorageGroupBy } from '../storageTableUtils';
+import {
+  formatMoneyCell,
+  formatStorageBytes,
+  formatUsageRatio,
+  getClusterDisplayLabel,
+  type StorageGroupBy,
+} from '../storageTableUtils';
 
 interface OptimizationsPvcsDataTableOwnProps {
   breadcrumbLabel?: string;
@@ -102,6 +108,10 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
       report?.data?.forEach(item => {
         const savings = formatMoneyCell(item.estimated_monthly_savings);
         const groupValue = groupBy === 'cluster' ? (item.cluster_uuid ?? '') : (item.namespace ?? '');
+        // #1090: label with the farm alias, but drill down with the UUID the
+        // filter expects.
+        const groupDisplayLabel =
+          groupBy === 'cluster' ? getClusterDisplayLabel(item.cluster_alias, item.cluster_uuid) : groupValue;
         const filterKey = groupBy === 'cluster' ? 'cluster' : 'project';
         const drillDown = onDrillDownFromGroup && groupValue;
 
@@ -116,10 +126,10 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
                     onDrillDownFromGroup({ key: filterKey, value: groupValue });
                   }}
                 >
-                  {groupValue}
+                  {groupDisplayLabel}
                 </a>
               ) : (
-                groupValue
+                groupDisplayLabel
               ),
             },
             { value: item.count != null ? String(item.count) : '—' },
@@ -174,7 +184,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
     const newRows = [];
     report?.data?.forEach(item => {
       const savings = formatMoneyCell(item.estimated_monthly_savings);
-      const clusterLabel = item.cluster_uuid ?? '';
+      const clusterLabel = getClusterDisplayLabel(item.cluster_alias, item.cluster_uuid);
       const breakdownPath =
         linkPath && item.cluster_uuid && item.namespace && item.persistentvolumeclaim
           ? `${linkPath}?id=${encodeURIComponent(item.persistentvolumeclaim)}&cluster_uuid=${encodeURIComponent(item.cluster_uuid)}&namespace=${encodeURIComponent(item.namespace)}`
@@ -225,7 +235,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
                 href="#"
                 onClick={e => {
                   e.preventDefault();
-                  onFilterAdded({ type: 'cluster', value: clusterLabel });
+                  onFilterAdded({ type: 'cluster', value: item.cluster_uuid ?? '' });
                 }}
               >
                 {clusterLabel}

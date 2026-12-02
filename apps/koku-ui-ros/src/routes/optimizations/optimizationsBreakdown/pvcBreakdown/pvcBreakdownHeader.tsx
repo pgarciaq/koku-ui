@@ -90,7 +90,7 @@ const PvcBreakdownHeader: React.FC<PvcBreakdownHeaderOwnProps> = ({
             <Content component={ContentVariants.dt}>
               {intl.formatMessage(messages.optimizationsValues, { value: 'cluster' })}
             </Content>
-            <Content component={ContentVariants.dd}>{detail?.cluster_uuid ?? '—'}</Content>
+            <Content component={ContentVariants.dd}>{detail?.cluster_alias || detail?.cluster_uuid || '—'}</Content>
 
             {detail?.storageclass && (
               <>
