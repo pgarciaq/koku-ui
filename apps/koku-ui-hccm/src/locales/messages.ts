@@ -465,6 +465,11 @@ export default defineMessages({
     description: 'Clusters',
     id: 'clusters',
   },
+  container: {
+    defaultMessage: 'Container',
+    description: 'Container',
+    id: 'container',
+  },
   continue: {
     defaultMessage: 'Continue',
     description: 'Continue',
@@ -1183,6 +1188,12 @@ export default defineMessages({
     defaultMessage: 'Usage cost on the day you are charged',
     description: 'Usage cost on the day you are charged',
     id: 'costTypeUnblendedDesc',
+  },
+  costTypeValues: {
+    defaultMessage:
+      '{value, select, ' + 'infrastructure {Infrastructure} ' + 'supplementary {Supplementary} ' + 'other {}}',
+    description: 'Cost type values',
+    id: 'costTypeValues',
   },
   cpuEfficiency: {
     defaultMessage: 'CPU workload efficiency',
@@ -2208,11 +2219,12 @@ export default defineMessages({
       '{value, select, ' +
       'custom {Custom}' +
       'current_month_to_date {Month to date} ' +
-      'last_ninety_days {Last 90 days} ' +
-      'last_sixty_days {Last 60 days} ' +
-      'last_thirty_days {Last 30 days} ' +
+      'last_two_months {Last 2 months} ' +
+      'last_three_months {Last 3 months} ' +
+      'last_six_months {Last 6 months} ' +
+      'last_twelve_months {Last 12 months} ' +
       'previous_month {Previous month} ' +
-      'previous_month_to_date {Previous month and month to date} ' +
+      'maximum {Maximum ({months} months)} ' +
       'other {}}',
     description: 'Date range based on {value}',
     id: 'explorerDateRange',
@@ -2537,6 +2549,7 @@ export default defineMessages({
       'account {Account} ' +
       'aws_category {Cost category} ' +
       'cluster {Cluster} ' +
+      'cost_type {Cost type} ' +
       'container {Container} ' +
       'currency {Currency} ' +
       'default {Default} ' +
@@ -2546,6 +2559,7 @@ export default defineMessages({
       'gpu_vendor {GPU vendor} ' +
       'group {Group} ' +
       'instance {Instance} ' +
+      'measurement {Measurement} ' +
       'metric {Metric} ' +
       'name {Name} ' +
       'node {Node} ' +
@@ -2593,6 +2607,11 @@ export default defineMessages({
     defaultMessage: 'Finalization',
     description: 'Finalization',
     id: 'finalization',
+  },
+  fleetSummaryTab: {
+    defaultMessage: 'Fleet Summary',
+    description: 'Optimizations top-level Fleet Summary tab label',
+    id: 'fleetSummaryTab',
   },
   forDate: {
     defaultMessage: '{value} for {dateRange}',
@@ -2977,7 +2996,7 @@ export default defineMessages({
     defaultMessage:
       '{value, select, ' +
       'count {{count, plural, one {Count} other {Count ({units})}}} ' +
-      'effective_usage {{count, plural, one {Request} other {Effective-usage ({units})}}} ' +
+      'effective_usage {{count, plural, one {Effective-usage} other {Effective-usage ({units})}}} ' +
       'request {{count, plural, one {Request} other {Request ({units})}}} ' +
       'usage {{count, plural, one {Usage} other {Usage ({units})}}} ' +
       'other {}}',
@@ -3079,6 +3098,16 @@ export default defineMessages({
     description: 'Name plural or singular',
     id: 'names',
   },
+  namespace: {
+    defaultMessage: 'Namespace',
+    description: 'Namespace',
+    id: 'namespace',
+  },
+  namespaceRecommendations: {
+    defaultMessage: 'Namespace recommendations',
+    description: 'Namespace recommendations',
+    id: 'namespaceRecommendations',
+  },
   networkUnattributedDistributed: {
     defaultMessage: 'Network unattributed',
     description: 'Network unattributed',
@@ -3127,6 +3156,11 @@ export default defineMessages({
     defaultMessage: 'No',
     description: 'No',
     id: 'no',
+  },
+  node: {
+    defaultMessage: 'Node',
+    description: 'Node',
+    id: 'node',
   },
   noCurrentData: {
     defaultMessage: 'No data available for {dateRange}. You are viewing data for the previous month.',
@@ -3324,9 +3358,14 @@ export default defineMessages({
     id: 'notAuthorizedStateAzure',
   },
   notAuthorizedStateCostModels: {
-    defaultMessage: 'Cost models in cost management',
-    description: 'Cost models in cost management',
+    defaultMessage: 'cost models in cost management',
+    description: 'cost models in cost management',
     id: 'notAuthorizedStateCostModels',
+  },
+  notAuthorizedStatePriceLists: {
+    defaultMessage: 'price lists in cost management',
+    description: 'price lists in cost management',
+    id: 'notAuthorizedStatePriceLists',
   },
   notAuthorizedStateGcp: {
     defaultMessage: 'Google Cloud in cost management',
@@ -3344,8 +3383,8 @@ export default defineMessages({
     id: 'notAuthorizedStateOptimizations',
   },
   notAuthorizedStateSettings: {
-    defaultMessage: 'Settings in cost management',
-    description: 'Settings in cost management',
+    defaultMessage: 'settings in cost management',
+    description: 'settings in cost management',
     id: 'notAuthorizedStateSettings',
   },
   notAvailable: {
@@ -3483,6 +3522,21 @@ export default defineMessages({
     defaultMessage: 'Optimizations',
     description: 'Optimizations',
     id: 'optimizations',
+  },
+  optimizationsDecaySettings: {
+    defaultMessage: 'Decay weighting settings',
+    description: 'Decay weighting settings page title',
+    id: 'optimizationsDecaySettings',
+  },
+  optimizationsSettings: {
+    defaultMessage: 'Optimization settings',
+    description: 'Menu label for the optimization settings pages',
+    id: 'optimizationsSettings',
+  },
+  optimizationsSnapshotSettings: {
+    defaultMessage: 'Snapshot settings',
+    description: 'Snapshot staleness settings page title',
+    id: 'optimizationsSnapshotSettings',
   },
   orderPriceLists: {
     defaultMessage: 'Order price lists',
@@ -4019,6 +4073,13 @@ export default defineMessages({
     description: 'Read only',
     id: 'readOnly',
   },
+  readOnlyDataRetention: {
+    defaultMessage:
+      'Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API',
+    description:
+      'Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API',
+    id: 'readOnlyDataRetention',
+  },
   readOnlyPermissions: {
     defaultMessage: 'You have read only permissions',
     description: 'You have read only permissions',
@@ -4334,6 +4395,26 @@ export default defineMessages({
     defaultMessage: 'Storage',
     description: 'Storage',
     id: 'storage',
+  },
+  quota: {
+    defaultMessage: 'Quota',
+    description: 'Optimizations top-level Quota tab label',
+    id: 'quota',
+  },
+  qualityTab: {
+    defaultMessage: 'Quality',
+    description: 'Optimizations top-level Quality metrics tab label',
+    id: 'qualityTab',
+  },
+  hostedControlPlane: {
+    defaultMessage: 'Hosted control plane',
+    description: 'Optimizations top-level Hosted control plane tab label',
+    id: 'hostedControlPlane',
+  },
+  historyTab: {
+    defaultMessage: 'History',
+    description: 'Optimizations top-level History tab label',
+    id: 'historyTab',
   },
   storageClass: {
     defaultMessage: 'StorageClass',

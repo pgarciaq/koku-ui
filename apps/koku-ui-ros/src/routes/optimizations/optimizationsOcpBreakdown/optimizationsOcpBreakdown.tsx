@@ -2,7 +2,13 @@ import { Card, CardBody, Divider } from '@patternfly/react-core';
 import messages from 'locales/messages';
 import React, { useState } from 'react';
 import { useIntl } from 'react-intl';
+import { useLocation } from 'react-router-dom';
 import { OptimizationsContainersTable, OptimizationsProjectsTable } from 'routes/optimizations/optimizationsTable';
+import {
+  genericRecommendationsBaseQuery,
+  useGenericRecommendationsReport,
+} from 'routes/optimizations/optimizationsTable/useGenericRecommendationsReport';
+import { getQueryState } from 'routes/utils/queryState';
 import { Interval, OptimizationType } from 'utils/commonTypes';
 
 import { styles } from './optimizationsOcpBreakdown.styles';
@@ -32,8 +38,25 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
   queryStateName,
 }) => {
   const intl = useIntl();
-  const [currentInterval, setCurrentInterval] = useState(Interval.short_term);
-  const [optimizationType, setOptimizationType] = useState(OptimizationType.performance);
+  const location = useLocation();
+  const [, setCurrentInterval] = useState(Interval.short_term);
+  const [, setOptimizationType] = useState(OptimizationType.performance);
+  const queryState = getQueryState(location, queryStateName);
+  const [query, setQuery] = useState({ ...genericRecommendationsBaseQuery, ...(queryState && queryState) });
+  const { report, reportError, reportFetchStatus, reportQueryString } = useGenericRecommendationsReport({
+    cluster,
+    project,
+    query,
+  });
+
+  const sharedTableProps = {
+    onQueryChange: setQuery,
+    query,
+    report,
+    reportError,
+    reportFetchStatus,
+    reportQueryString,
+  };
 
   const handleOnIntervalSelect = (value: Interval) => {
     setCurrentInterval(value);
@@ -45,12 +68,14 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
 
   return (
     <>
-      <OptimizationsOcpBreakdownToolbar
-        currentInterval={currentInterval}
-        onIntervalSelect={handleOnIntervalSelect}
-        onOptimizationTypeSelect={handleOnOptimizationTypeSelect}
-        optimizationType={optimizationType}
-      />
+      <div style={styles.toolbarContainer}>
+        <OptimizationsOcpBreakdownToolbar
+          currentInterval={query?.interval}
+          onIntervalSelect={handleOnIntervalSelect}
+          onOptimizationTypeSelect={handleOnOptimizationTypeSelect}
+          optimizationType={query?.optimizationType}
+        />
+      </div>
       <Divider style={styles.divider} />
       <div style={styles.title}>{intl.formatMessage(messages.optimizationsProject)}</div>
       <Card style={styles.card}>
@@ -66,6 +91,7 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
             linkState={linkState}
             project={project}
             queryStateName={queryStateName}
+            {...sharedTableProps}
           />
         </CardBody>
       </Card>
@@ -83,6 +109,7 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
             linkState={linkState}
             project={project}
             queryStateName={queryStateName}
+            {...sharedTableProps}
           />
         </CardBody>
       </Card>

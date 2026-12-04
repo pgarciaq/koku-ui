@@ -2250,6 +2250,33 @@
         "value": "Usage cost on the day you are charged"
       }
     ],
+    "costTypeValues": [
+      {
+        "type": 5,
+        "value": "value",
+        "options": {
+          "infrastructure": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Infrastructure"
+              }
+            ]
+          },
+          "supplementary": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Supplementary"
+              }
+            ]
+          },
+          "other": {
+            "value": []
+          }
+        }
+      }
+    ],
     "cpuEfficiency": [
       {
         "type": 0,
@@ -5170,27 +5197,35 @@
               }
             ]
           },
-          "last_ninety_days": {
+          "last_two_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 90 days"
+                "value": "Last 2 months"
               }
             ]
           },
-          "last_sixty_days": {
+          "last_three_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 60 days"
+                "value": "Last 3 months"
               }
             ]
           },
-          "last_thirty_days": {
+          "last_six_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 30 days"
+                "value": "Last 6 months"
+              }
+            ]
+          },
+          "last_twelve_months": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Last 12 months"
               }
             ]
           },
@@ -5202,11 +5237,19 @@
               }
             ]
           },
-          "previous_month_to_date": {
+          "maximum": {
             "value": [
               {
                 "type": 0,
-                "value": "Previous month and month to date"
+                "value": "Maximum ("
+              },
+              {
+                "type": 1,
+                "value": "months"
+              },
+              {
+                "type": 0,
+                "value": " months)"
               }
             ]
           },
@@ -8526,6 +8569,14 @@
               }
             ]
           },
+          "cost_type": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Cost type"
+              }
+            ]
+          },
           "container": {
             "value": [
               {
@@ -8595,6 +8646,14 @@
               {
                 "type": 0,
                 "value": "Instance"
+              }
+            ]
+          },
+          "measurement": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Measurement"
               }
             ]
           },
@@ -11203,7 +11262,7 @@
                     "value": [
                       {
                         "type": 0,
-                        "value": "Request"
+                        "value": "Effective-usage"
                       }
                     ]
                   },
@@ -11942,7 +12001,7 @@
     "notAuthorizedStateCostModels": [
       {
         "type": 0,
-        "value": "Cost models in cost management"
+        "value": "cost models in cost management"
       }
     ],
     "notAuthorizedStateGcp": [
@@ -11963,10 +12022,16 @@
         "value": "Optimizations in cost management"
       }
     ],
+    "notAuthorizedStatePriceLists": [
+      {
+        "type": 0,
+        "value": "price lists in cost management"
+      }
+    ],
     "notAuthorizedStateSettings": [
       {
         "type": 0,
-        "value": "Settings in cost management"
+        "value": "settings in cost management"
       }
     ],
     "notAvailable": [
@@ -13105,6 +13170,12 @@
       {
         "type": 0,
         "value": "Read only"
+      }
+    ],
+    "readOnlyDataRetention": [
+      {
+        "type": 0,
+        "value": "Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API"
       }
     ],
     "readOnlyPermissions": [
@@ -14993,6 +15064,12 @@
       {
         "type": 0,
         "value": "Yes"
+      }
+    ],
+    "hostedControlPlane": [
+      {
+        "type": 0,
+        "value": "Hosted control plane"
       }
     ]
   }

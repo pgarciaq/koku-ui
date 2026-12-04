@@ -1,27 +1,27 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
-import { getQuery } from 'api/queries/query';
 import type { RosQuery } from 'api/queries/rosQuery';
 import type { RosReport } from 'api/ros/ros';
-import { RosPathsType, RosType } from 'api/ros/ros';
+import { ROS_LIST_TERM } from 'api/ros/rosListParams';
 import type { AxiosError } from 'axios';
+import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import type { AnyAction } from 'redux';
-import type { ThunkDispatch } from 'redux-thunk';
+import { ColdStartState } from 'routes/components/page/coldStart';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { NotConfigured } from 'routes/components/page/notConfigured';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { styles } from 'routes/optimizations/optimizationsBreakdown/optimizationsBreakdown.styles';
-import { getOrderById, getOrderByValue } from 'routes/utils/orderBy';
+import { OptimizationsTabSummaryBanner } from 'routes/optimizations/optimizationsTabSummary';
 import * as queryUtils from 'routes/utils/query';
-import { getQueryState } from 'routes/utils/queryState';
-import type { RootState } from 'store';
+import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
-import { rosActions, rosSelectors } from 'store/ros';
 
+import { INTERVAL_TO_TERM_NAME } from '../recommendationTermLabels';
+import { genericRecommendationsBaseQuery, useGenericRecommendationsReport } from '../useGenericRecommendationsReport';
+import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
+import { useWorkloadTypes, workloadTypesToSelectOptions } from '../useWorkloadTypes';
 import { getLinkState } from '../utils';
 import { OptimizationsContainersDataTable } from './optimizationsContainersDataTable';
 import { OptimizationsContainersToolbar } from './optimizationsContainersToolbar';
@@ -34,35 +34,17 @@ interface OptimizationsContainersTableOwnProps {
   isProjectHidden?: boolean; // Hides project filter and column
   linkPath?: string; // Path used by the link displayed in each table row
   linkState?: any; // Link state used by the link displayed in each table row
+  onQueryChange?: (query: RosQuery) => void;
   project?: string | string[]; // Project name to filter by
-  queryStateName: string; // Name used to store query state
-}
-
-export interface OptimizationsContainersTableStateProps {
-  report: RosReport;
-  reportError: AxiosError;
-  reportFetchStatus: FetchStatus;
-  reportQueryString: string;
-}
-
-export interface OptimizationsContainersTableMapProps {
-  cluster?: string | string[];
-  project?: string | string[];
   query?: RosQuery;
+  queryStateName: string; // Name used to store query state
+  report?: RosReport;
+  reportError?: AxiosError;
+  reportFetchStatus?: FetchStatus;
+  reportQueryString?: string;
 }
 
 type OptimizationsContainersTableProps = OptimizationsContainersTableOwnProps;
-
-const baseQuery: RosQuery = {
-  limit: 10,
-  offset: 0,
-  order_by: {
-    last_reported: 'desc',
-  },
-};
-
-const reportPathsType = RosPathsType.namespaces;
-const reportType = RosType.ros as any;
 
 const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> = ({
   breadcrumbLabel,
@@ -72,19 +54,47 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   isProjectHidden,
   linkPath,
   linkState,
+  onQueryChange,
   project,
+  query: sharedQuery,
   queryStateName,
+  report: sharedReport,
+  reportError: sharedReportError,
+  reportFetchStatus: sharedReportFetchStatus,
+  reportQueryString: sharedReportQueryString,
 }) => {
   const intl = useIntl();
   const location = useLocation();
+  const { data: workloadTypes } = useWorkloadTypes();
+  const workloadTypeOptions = workloadTypesToSelectOptions(workloadTypes);
+  const { termSettings } = useRecommendationTermOptions('container');
 
+  const [cursorPage, setCursorPage] = useState(1);
   const [newLinkState, setNewLinkState] = useState();
-  const queryState = getQueryState(location, queryStateName);
-  const [query, setQuery] = useState({ ...baseQuery, ...(queryState && queryState) });
-  const { report, reportError, reportFetchStatus, reportQueryString } = useMapToProps({
+  const { query: urlQuery, setQuery: setUrlQuery } = useUrlState({
+    baseQuery: genericRecommendationsBaseQuery,
+    prefix: 'ctr_',
+  });
+  const usesSharedReport = onQueryChange !== undefined;
+  const query = sharedQuery ?? urlQuery;
+  const setQuery = onQueryChange ?? setUrlQuery;
+  const fetchedReport = useGenericRecommendationsReport({
     cluster,
     project,
     query,
+    skipFetch: usesSharedReport,
+  });
+  const report = usesSharedReport ? sharedReport : fetchedReport.report;
+  const reportError = usesSharedReport ? sharedReportError : fetchedReport.reportError;
+  const reportFetchStatus = usesSharedReport ? sharedReportFetchStatus : fetchedReport.reportFetchStatus;
+  const reportQueryString = usesSharedReport ? sharedReportQueryString : fetchedReport.reportQueryString;
+
+  const currentOrderBy = query.order_by ? Object.keys(query.order_by)[0] : undefined;
+  useSavingsFallbackSort({
+    data: report?.data,
+    currentOrderBy,
+    fallbackOrderBy: 'cpu_variation_short_cost',
+    onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });
 
   // This table component is used in multiple pages; Optimizations and OCP breakdown. Each table instance has
@@ -108,10 +118,10 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   }, [query]);
 
   const getPagination = (isDisabled = false, isBottom = false) => {
-    const count = report?.meta ? report.meta.count : 0;
-    const limit = report?.meta ? report.meta.limit : baseQuery.limit;
-    const offset = report?.meta ? report.meta.offset : baseQuery.offset;
-    const page = Math.trunc(offset / limit + 1);
+    const count = report?.meta?.count ?? 0;
+    const limit = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
+    const offset = report?.meta?.offset ?? query.offset ?? genericRecommendationsBaseQuery.offset;
+    const page = query.after ? cursorPage : Math.trunc(offset / limit + 1);
 
     return (
       <Pagination
@@ -138,23 +148,26 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
     return (
       <OptimizationsContainersDataTable
         breadcrumbLabel={breadcrumbLabel}
+        engine={query.engine}
         filterBy={query.filter_by}
         isClusterHidden={isClusterHidden}
         isLoading={reportFetchStatus === FetchStatus.inProgress}
         isProjectHidden={isProjectHidden}
         linkPath={linkPath}
         linkState={newLinkState}
+        onFilterAdded={filter => handleOnFilterAdded(filter)}
         onSort={(sortType, isSortAscending) => handleOnSort(sortType, isSortAscending)}
         orderBy={query.order_by}
         report={report}
         reportQueryString={reportQueryString}
+        term={query.term}
       />
     );
   };
 
   const getToolbar = () => {
-    const itemsPerPage = report?.meta ? report.meta.limit : 0;
-    const itemsTotal = report?.meta ? report.meta.count : 0;
+    const itemsPerPage = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
+    const itemsTotal = report?.meta?.count ?? 0;
     const isDisabled = itemsTotal === 0;
 
     return (
@@ -164,32 +177,51 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
         isProjectHidden={isProjectHidden}
         itemsPerPage={itemsPerPage}
         itemsTotal={itemsTotal}
+        onEngineSelect={handleOnEngineSelect}
         onFilterAdded={filter => handleOnFilterAdded(filter)}
         onFilterRemoved={filter => handleOnFilterRemoved(filter)}
+        onTermSelect={handleOnTermSelect}
         pagination={getPagination(isDisabled)}
         query={query}
+        workloadTypeOptions={workloadTypeOptions}
       />
     );
   };
 
   const handleOnFilterAdded = filter => {
+    setCursorPage(1);
     const newQuery = queryUtils.handleOnFilterAdded(query, filter);
     setQuery(newQuery);
   };
 
   const handleOnFilterRemoved = filter => {
+    setCursorPage(1);
     const newQuery = queryUtils.handleOnFilterRemoved(query, filter);
     setQuery(newQuery);
   };
 
   const handleOnPerPageSelect = perPage => {
+    setCursorPage(1);
     const newQuery = queryUtils.handleOnPerPageSelect(query, perPage, true);
     setQuery(newQuery);
   };
 
   const handleOnSetPage = pageNumber => {
-    const newQuery = queryUtils.handleOnSetPage(query, report, pageNumber, true);
-    setQuery(newQuery);
+    const isNextPage = pageNumber === cursorPage + 1;
+    if (isNextPage && report?.meta?.has_next && report?.meta?.next_cursor) {
+      setCursorPage(pageNumber);
+      setQuery(queryUtils.handleOnSetPage(query, report, pageNumber, true));
+    } else {
+      setCursorPage(pageNumber);
+      const limit = report?.meta?.limit ?? query.limit ?? genericRecommendationsBaseQuery.limit;
+      const offset = (pageNumber - 1) * limit;
+      setQuery({
+        ...query,
+        after: undefined,
+        offset: pageNumber === 1 ? 0 : offset,
+        limit,
+      });
+    }
   };
 
   const handleOnSort = (sortType, isSortAscending) => {
@@ -197,18 +229,47 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
     setQuery(newQuery);
   };
 
+  const handleOnTermSelect = (term: string) => {
+    setCursorPage(1);
+    setQuery({ ...query, term, offset: 0, after: undefined });
+  };
+
+  const handleOnEngineSelect = (engine: string) => {
+    setCursorPage(1);
+    setQuery({ ...query, engine, offset: 0, after: undefined });
+  };
+
   const itemsTotal = report?.meta ? report.meta.count : 0;
   const isDisabled = itemsTotal === 0;
   const hasOptimizations = report?.meta && report.meta.count > 0;
 
-  if (reportError) {
+  const isNoDataResponse =
+    reportError && (reportError.response?.status === 404 || reportError.response?.status === 501);
+
+  if (reportError && !isNoDataResponse) {
     return <NotAvailable title={intl.formatMessage(messages.optimizations)} />;
   }
+  if (isNoDataResponse) {
+    return <NotConfigured />;
+  }
   if (!query.filter_by && !hasOptimizations && reportFetchStatus === FetchStatus.complete) {
+    const dataDaysAvailable = report?.meta?.data_days_available ?? 0;
+    const minDataDays =
+      report?.meta?.min_data_days ??
+      (() => {
+        const activeTerm = query.term ?? ROS_LIST_TERM;
+        const termName = INTERVAL_TO_TERM_NAME[activeTerm];
+        const matchedTerm = termSettings.find(t => t.name === termName);
+        return matchedTerm?.min_data_days ?? 3;
+      })();
+    if (dataDaysAvailable < minDataDays) {
+      return <ColdStartState currentDays={dataDaysAvailable} minDays={minDataDays} />;
+    }
     return <NotConfigured />;
   }
   return (
     <>
+      <OptimizationsTabSummaryBanner engine={query.engine} plugin="container" term={query.term} />
       {getToolbar()}
       {reportFetchStatus === FetchStatus.inProgress ? (
         <LoadingState
@@ -223,49 +284,6 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
       )}
     </>
   );
-};
-
-const useMapToProps = ({
-  cluster,
-  project,
-  query,
-}: OptimizationsContainersTableMapProps): OptimizationsContainersTableStateProps => {
-  const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
-  const order_by = getOrderById(query) || getOrderById(baseQuery);
-  const order_how = getOrderByValue(query) || getOrderByValue(baseQuery);
-
-  const reportQuery = {
-    ...(cluster && { cluster }), // Flattened cluster filter
-    ...(project && { project }), // Flattened project filter
-    ...query.filter_by, // Flattened filter by
-    limit: query.limit,
-    offset: query.offset,
-    order_by, // Flattened order by
-    order_how, // Flattened order how
-  };
-  const reportQueryString = getQuery(reportQuery);
-  const report = useSelector((state: RootState) =>
-    rosSelectors.selectRos(state, reportPathsType, reportType, reportQueryString)
-  );
-  const reportFetchStatus = useSelector((state: RootState) =>
-    rosSelectors.selectRosFetchStatus(state, reportPathsType, reportType, reportQueryString)
-  );
-  const reportError = useSelector((state: RootState) =>
-    rosSelectors.selectRosError(state, reportPathsType, reportType, reportQueryString)
-  );
-
-  useEffect(() => {
-    if (!reportError && reportFetchStatus !== FetchStatus.inProgress) {
-      dispatch(rosActions.fetchRosReport(reportPathsType, reportType, reportQueryString));
-    }
-  }, [query]);
-
-  return {
-    report,
-    reportError,
-    reportFetchStatus,
-    reportQueryString,
-  };
 };
 
 export default OptimizationsContainersTable;

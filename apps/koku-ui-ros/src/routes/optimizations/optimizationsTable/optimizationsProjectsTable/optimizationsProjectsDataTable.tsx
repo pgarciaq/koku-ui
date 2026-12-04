@@ -1,8 +1,7 @@
 import 'routes/components/dataTable/dataTable.scss';
 
-import { Icon } from '@patternfly/react-core';
-import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
 import type { RecommendationReport } from 'api/ros/recommendations';
+import { NotificationWarningIcon } from 'components/notificationWarningIcon';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -12,7 +11,6 @@ import { styles } from 'routes/components/dataTable/dataTable.styles';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import { getTimeFromNow } from 'utils/dates';
-import { hasNotificationsWarning } from 'utils/notifications';
 
 import { getRequestProps } from '../utils';
 
@@ -99,7 +97,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'memory_current_request',
+        orderBy: 'memory_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -112,7 +110,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'cpu_current_request',
+        orderBy: 'cpu_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -123,18 +121,16 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
         ...(hasData && { isSortable: true }),
       },
     ];
-    report?.data.map(item => {
+    report?.data?.map(item => {
       const cluster = item.cluster_alias ?? item.cluster_uuid ?? '';
       const container = item.container ?? '';
       const lastReported = getTimeFromNow(item.last_reported);
       const project = item.project ?? '';
-      const showWarningIcon = hasNotificationsWarning(item?.recommendations, true);
 
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
-        // id: item.id, Todo: for testing
-        id: '91b2a9dc-9143-4f67-9d2a-8fc3bd998183',
+        id: item.id,
         title: container,
       });
 
@@ -154,13 +150,11 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
             value: (
               <>
                 {cluster}
-                {showWarningIcon && (
-                  <span style={styles.warningIcon}>
-                    <Icon status="warning">
-                      <ExclamationTriangleIcon />
-                    </Icon>
-                  </span>
-                )}
+                <NotificationWarningIcon
+                  recommendations={item?.recommendations}
+                  isFilterNotifications
+                  style={styles.warningIcon}
+                />
               </>
             ),
           },

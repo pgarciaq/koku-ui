@@ -117,6 +117,19 @@ function regExp(msg) {
   return new RegExp(msg.defaultMessage);
 }
 
+// #939: options now render real ICU labels (the metricValues / measurementValues
+// selects) instead of the old mock's `defaultMessage + params JSON`, so the
+// suite matches the visible label — `/"value":"cpu"/` was pinned to the mock's
+// suffix, not to anything a user ever sees. Asserting the find keeps a missing
+// option a readable failure instead of `click(undefined)`.
+function pickOption(options, label) {
+  const option = options.find(o => (o.textContent || '').trim().startsWith(label));
+  if (!option) {
+    throw new Error(`option "${label}" not found among: ${options.map(o => (o.textContent || '').trim()).join(' | ')}`);
+  }
+  return option;
+}
+
 // Update testId accessor since data-testid is not passed to the parent component of Select
 configure({ testIdAttribute: 'data-ouia-component-id' });
 
@@ -133,12 +146,12 @@ describe('add-a-new-rate', () => {
     // select CPU metric explicitly by name
     await user.click(screen.getByLabelText('Select metric'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"cpu"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'CPU'));
 
     // select measurement by name (avoid brittle index)
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     // make sure the default cost type is selected
     expect(screen.getByLabelText(qr.infraradio)).toHaveProperty('checked', true);
@@ -148,7 +161,7 @@ describe('add-a-new-rate', () => {
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"request"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Request'));
 
     expect(screen.getByLabelText(qr.supplradio)).toHaveProperty('checked', true);
 
@@ -157,13 +170,13 @@ describe('add-a-new-rate', () => {
 
     await user.click(screen.getByLabelText('Select metric'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"memory"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Memory'));
 
     expect(screen.getByText(regExp(messages.requiredField))).not.toBeNull();
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     expect(screen.getByLabelText(qr.supplradio)).toHaveProperty('checked', true);
     await user.click(screen.getByLabelText(qr.infraradio));
@@ -204,11 +217,11 @@ describe('add-a-new-rate', () => {
 
     await user.click(screen.getByLabelText('Select metric'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"cpu"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'CPU'));
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     await user.click(screen.getByLabelText(regExp(messages.costModelsEnterTagRate)));
 
@@ -275,11 +288,11 @@ describe('add-a-new-rate', () => {
 
     await user.click(screen.getByLabelText('Select metric'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"memory"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Memory'));
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     await user.click(screen.getByLabelText(regExp(messages.costModelsEnterTagRate)));
 
@@ -297,13 +310,13 @@ describe('add-a-new-rate', () => {
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"request"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Request'));
 
     expect(screen.queryByText(regExp(messages.priceListDuplicateTag))).toBeNull();
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     expect(screen.getByText(regExp(messages.priceListDuplicateTag))).not.toBeNull();
   });

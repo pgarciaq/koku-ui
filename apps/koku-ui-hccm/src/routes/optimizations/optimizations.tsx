@@ -1,18 +1,40 @@
-import { PageSection, Tab, Tabs, TabTitleText } from '@patternfly/react-core';
+import type { MenuToggleElement } from '@patternfly/react-core';
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownList,
+  MenuToggle,
+  PageSection,
+  Tab,
+  Tabs,
+  TabTitleText,
+} from '@patternfly/react-core';
+import { CogIcon } from '@patternfly/react-icons';
 import AsyncComponent from '@redhat-cloud-services/frontend-components/AsyncComponent';
 import { useIsEfficiencyToggleEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useIntl } from 'react-intl';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { routes } from 'routes';
+import { useNavigate } from 'react-router-dom';
+import { routePaths } from 'routePaths';
 import type { ChromeComponentProps } from 'utils/chrome';
 import { withChrome } from 'utils/chrome';
 import { formatPath } from 'utils/paths';
 
+import { ContainerDetails } from './containerDetails';
 import { Efficiency } from './efficiency';
+import { FleetSummaryDetails } from './fleetSummaryDetails';
+import { GpuDetails } from './gpuDetails';
+import { HcpDetails } from './hcpDetails';
+import { HistoryDetails } from './historyDetails';
+import { NamespaceDetails } from './namespaceDetails';
+import { NodeDetails } from './nodeDetails';
 import { styles } from './optimizations.styles';
-import { OptimizationsDetails } from './optimizationsDetails';
+import { QualityDetails } from './qualityDetails';
+import { QuotaDetails } from './quotaDetails';
+import { StorageDetails } from './storageDetails';
+import { useOptimizationsTabUrl } from './useOptimizationsTabUrl';
+import { VmDetails } from './vmDetails';
 
 interface OptimizationsOwnProps extends ChromeComponentProps {
   // TBD...
@@ -22,61 +44,159 @@ type OptimizationsProps = OptimizationsOwnProps;
 
 const Optimizations: React.FC<OptimizationsProps> = () => {
   const intl = useIntl();
-  const location = useLocation();
   const navigate = useNavigate();
   const isEfficiencyToggleEnabled = useIsEfficiencyToggleEnabled();
+  const { activeTabKey, setActiveTab } = useOptimizationsTabUrl();
+  const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
 
-  // Initialize from location state if available (e.g. page reload or direct link)
-  const [activeTabKey, setActiveTabKey] = useState<number>(location?.state?.efficiencyState?.activeTabKey ?? 0);
-
-  // Sync activeTabKey whenever the location.key changes (i.e. any navigation —
-  // push or replace — including clicks on the CPU-table link). We only update
-  // when efficiencyState.activeTabKey is explicitly present so that internal
-  // navigations from the remote MFE component don't inadvertently reset the tab.
-  useEffect(() => {
-    const nextTabKey = location?.state?.efficiencyState?.activeTabKey;
-    if (nextTabKey !== undefined) {
-      setActiveTabKey(nextTabKey);
+  const handleSettingsSelect = (_event: React.MouseEvent | undefined, value: string | number | undefined) => {
+    setIsSettingsOpen(false);
+    if (typeof value === 'string') {
+      navigate(formatPath(value));
     }
-  }, [location.key]);
-
-  const handleTabClick = (_event, tabIndex) => {
-    // Immediately update local state so the tab header responds without waiting
-    // for the navigation round-trip.
-    setActiveTabKey(tabIndex);
-    navigate(formatPath(routes.optimizations.path), {
-      replace: true,
-      state: {
-        ...(location?.state || {}),
-        efficiencyState: {
-          ...(location?.state?.efficiencyState || {}),
-          activeTabKey: tabIndex,
-        },
-      },
-    });
   };
 
-  if (!isEfficiencyToggleEnabled) {
-    return <OptimizationsDetails />;
-  }
+  const handleTabClick = (_event, tabIndex: number) => {
+    setActiveTab(tabIndex);
+  };
+
   return (
     <>
       <PageSection style={styles.headerContainer}>
         <header>
-          <div style={styles.headerContent}>
+          <div
+            style={{
+              ...styles.headerContent,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+            }}
+          >
             <AsyncComponent scope="costManagementRos" module="./OptimizationsDetailsTitle" />
+            <Dropdown
+              isOpen={isSettingsOpen}
+              onOpenChange={(isOpen: boolean) => setIsSettingsOpen(isOpen)}
+              onSelect={handleSettingsSelect}
+              popperProps={{ position: 'right' }}
+              toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="plain"
+                  onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                  isExpanded={isSettingsOpen}
+                  aria-label={intl.formatMessage(messages.optimizationsSettings)}
+                >
+                  <CogIcon />
+                </MenuToggle>
+              )}
+            >
+              <DropdownList>
+                <DropdownItem value={routePaths.optimizationsDecaySettings.path}>
+                  {intl.formatMessage(messages.optimizationsDecaySettings)}
+                </DropdownItem>
+                <DropdownItem value={routePaths.optimizationsSnapshotSettings.path}>
+                  {intl.formatMessage(messages.optimizationsSnapshotSettings)}
+                </DropdownItem>
+              </DropdownList>
+            </Dropdown>
           </div>
           <div style={styles.tabs}>
             <Tabs activeKey={activeTabKey} onSelect={handleTabClick}>
-              <Tab eventKey={0} title={<TabTitleText>{intl.formatMessage(messages.efficiency)}</TabTitleText>} />
-              <Tab eventKey={1} title={<TabTitleText>{intl.formatMessage(messages.optimizations)}</TabTitleText>} />
+              <Tab eventKey={0} title={<TabTitleText>{intl.formatMessage(messages.fleetSummaryTab)}</TabTitleText>} />
+              {isEfficiencyToggleEnabled && (
+                <Tab eventKey={1} title={<TabTitleText>{intl.formatMessage(messages.efficiency)}</TabTitleText>} />
+              )}
+              <Tab
+                eventKey={2}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.container)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={3}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.namespace)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsNamespacesBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={4}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.node)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsNodesBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={5}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.storage)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsStorageBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={6}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.virtualMachine)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsVmsBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={7}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.quota)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsQuotaBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab
+                eventKey={8}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.gpuTitle)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsGpuBadge" />
+                  </TabTitleText>
+                }
+              />
+              <Tab eventKey={9} title={<TabTitleText>{intl.formatMessage(messages.historyTab)}</TabTitleText>} />
+              <Tab eventKey={10} title={<TabTitleText>{intl.formatMessage(messages.qualityTab)}</TabTitleText>} />
+              <Tab
+                eventKey={11}
+                title={
+                  <TabTitleText>
+                    {intl.formatMessage(messages.hostedControlPlane)}{' '}
+                    <AsyncComponent scope="costManagementRos" module="./OptimizationsHcpBadge" />
+                  </TabTitleText>
+                }
+              />
             </Tabs>
           </div>
         </header>
       </PageSection>
       <PageSection>
-        {activeTabKey === 0 && <Efficiency />}
-        {activeTabKey === 1 && <OptimizationsDetails activeTabKey={1} isHeaderHidden={true} />}
+        {activeTabKey === 0 && <FleetSummaryDetails />}
+        {activeTabKey === 1 && isEfficiencyToggleEnabled && <Efficiency />}
+        {activeTabKey === 2 && <ContainerDetails activeTabKey={2} />}
+        {activeTabKey === 3 && <NamespaceDetails activeTabKey={3} />}
+        {activeTabKey === 4 && <NodeDetails activeTabKey={4} />}
+        {activeTabKey === 5 && <StorageDetails activeTabKey={5} />}
+        {activeTabKey === 6 && <VmDetails activeTabKey={6} />}
+        {activeTabKey === 7 && <QuotaDetails activeTabKey={7} />}
+        {activeTabKey === 8 && <GpuDetails activeTabKey={8} />}
+        {activeTabKey === 9 && <HistoryDetails activeTabKey={9} />}
+        {activeTabKey === 10 && <QualityDetails activeTabKey={10} />}
+        {activeTabKey === 11 && <HcpDetails activeTabKey={11} />}
       </PageSection>
     </>
   );

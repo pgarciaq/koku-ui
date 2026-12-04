@@ -48,6 +48,30 @@
         "value": ")"
       }
     ],
+    "categoryOptimized": [
+      {
+        "type": 0,
+        "value": "Optimized"
+      }
+    ],
+    "categoryOversized": [
+      {
+        "type": 0,
+        "value": "Oversized"
+      }
+    ],
+    "categoryUndersized": [
+      {
+        "type": 0,
+        "value": "Undersized"
+      }
+    ],
+    "change": [
+      {
+        "type": 0,
+        "value": "Change"
+      }
+    ],
     "chartCostForecastConeTooltip": [
       {
         "type": 1,
@@ -70,7 +94,8 @@
     ],
     "chartOthers": [
       {
-        "offset": 0,
+        "type": 6,
+        "value": "count",
         "options": {
           "one": {
             "value": [
@@ -97,19 +122,42 @@
             ]
           }
         },
-        "pluralType": "cardinal",
-        "type": 6,
-        "value": "count"
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "chartUsageMaxLegend": [
+      {
+        "type": 0,
+        "value": "Daily max"
+      }
+    ],
+    "chartUsageMedianLegend": [
+      {
+        "type": 0,
+        "value": "Median (P50)"
+      }
+    ],
+    "chartUsageP50P95Legend": [
+      {
+        "type": 0,
+        "value": "P50-P95 (normal range)"
+      }
+    ],
+    "chartUsageP95P99Legend": [
+      {
+        "type": 0,
+        "value": "P95-P99 (peak range)"
       }
     ],
     "chartUsageTooltip": [
       {
         "type": 0,
-        "value": "Min: "
+        "value": "P50: "
       },
       {
         "type": 1,
-        "value": "min"
+        "value": "p50"
       },
       {
         "type": 0,
@@ -120,8 +168,52 @@
         "value": "units"
       },
       {
+        "type": 1,
+        "value": "br"
+      },
+      {
         "type": 0,
-        "value": ", Max: "
+        "value": "P95: "
+      },
+      {
+        "type": 1,
+        "value": "p95"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 1,
+        "value": "units"
+      },
+      {
+        "type": 1,
+        "value": "br"
+      },
+      {
+        "type": 0,
+        "value": "P99: "
+      },
+      {
+        "type": 1,
+        "value": "p99"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 1,
+        "value": "units"
+      },
+      {
+        "type": 1,
+        "value": "br"
+      },
+      {
+        "type": 0,
+        "value": "Max: "
       },
       {
         "type": 1,
@@ -134,68 +226,82 @@
       {
         "type": 1,
         "value": "units"
-      },
-      {
-        "type": 1,
-        "value": "br"
-      },
+      }
+    ],
+    "chooseKeyPlaceholder": [
       {
         "type": 0,
-        "value": "Median: "
-      },
-      {
-        "type": 1,
-        "value": "median"
-      },
-      {
-        "type": 0,
-        "value": " "
-      },
-      {
-        "type": 1,
-        "value": "units"
-      },
-      {
-        "type": 1,
-        "value": "br"
-      },
-      {
-        "type": 0,
-        "value": "Q1: "
-      },
-      {
-        "type": 1,
-        "value": "q1"
-      },
-      {
-        "type": 0,
-        "value": " "
-      },
-      {
-        "type": 1,
-        "value": "units"
-      },
-      {
-        "type": 0,
-        "value": ", Q3: "
-      },
-      {
-        "type": 1,
-        "value": "q3"
-      },
-      {
-        "type": 0,
-        "value": " "
-      },
-      {
-        "type": 1,
-        "value": "units"
+        "value": "Choose key"
       }
     ],
     "chooseValuePlaceholder": [
       {
         "type": 0,
         "value": "Choose value"
+      }
+    ],
+    "clusterQuotaDetailTitle": [
+      {
+        "type": 0,
+        "value": "ClusterResourceQuota recommendation"
+      }
+    ],
+    "clusterQuotaGaugeAriaDesc": [
+      {
+        "type": 1,
+        "value": "resource"
+      },
+      {
+        "type": 0,
+        "value": " utilization as a percentage of the cluster quota hard limit"
+      }
+    ],
+    "clusterQuotaGaugeAriaTitle": [
+      {
+        "type": 1,
+        "value": "resource"
+      },
+      {
+        "type": 0,
+        "value": " Utilization"
+      }
+    ],
+    "clusterQuotaGaugeCpuTitle": [
+      {
+        "type": 0,
+        "value": "CPU"
+      }
+    ],
+    "clusterQuotaGaugeMemoryTitle": [
+      {
+        "type": 0,
+        "value": "Memory"
+      }
+    ],
+    "clusterQuotaGaugePodsTitle": [
+      {
+        "type": 0,
+        "value": "Pods"
+      }
+    ],
+    "clusterQuotaGaugeSubtitle": [
+      {
+        "type": 1,
+        "value": "used"
+      },
+      {
+        "type": 0,
+        "value": " / "
+      },
+      {
+        "type": 1,
+        "value": "hard"
+      }
+    ],
+    "clusterQuotaName": [
+      {
+        "type": 0,
+        "value": "ClusterResourceQuota"
       }
     ],
     "copyToClipboard": [
@@ -234,8 +340,45 @@
         "value": "CPU utilization"
       }
     ],
+    "criteriaValues": [
+      {
+        "type": 5,
+        "value": "value",
+        "options": {
+          "exact": {
+            "value": [
+              {
+                "type": 0,
+                "value": "exact"
+              }
+            ]
+          },
+          "exclude": {
+            "value": [
+              {
+                "type": 0,
+                "value": "excludes"
+              }
+            ]
+          },
+          "include": {
+            "value": [
+              {
+                "type": 0,
+                "value": "includes"
+              }
+            ]
+          },
+          "other": {
+            "value": []
+          }
+        }
+      }
+    ],
     "currencyAbbreviations": [
       {
+        "type": 5,
+        "value": "symbol",
         "options": {
           "billion": {
             "value": [
@@ -260,9 +403,6 @@
                 "value": " M"
               }
             ]
-          },
-          "other": {
-            "value": []
           },
           "quadrillion": {
             "value": [
@@ -299,10 +439,17 @@
                 "value": " t"
               }
             ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "symbol"
+        }
+      }
+    ],
+    "current": [
+      {
+        "type": 0,
+        "value": "Current"
       }
     ],
     "currentConfiguration": [
@@ -311,10 +458,250 @@
         "value": "Current configuration"
       }
     ],
+    "currentConfigurationTooltip": [
+      {
+        "type": 0,
+        "value": "Resource values currently deployed in the cluster"
+      }
+    ],
+    "dataQualityIncomplete": [
+      {
+        "type": 0,
+        "value": "Analytics incomplete"
+      }
+    ],
+    "dataQualityIngestFailed": [
+      {
+        "type": 0,
+        "value": "Ingest hooks failed"
+      }
+    ],
     "dataTableAriaLabel": [
       {
         "type": 0,
         "value": "Details table"
+      }
+    ],
+    "dataThrough": [
+      {
+        "type": 0,
+        "value": "Data through"
+      }
+    ],
+    "decayCurveChartDaysAgo": [
+      {
+        "type": 0,
+        "value": "Days ago"
+      }
+    ],
+    "decayCurveChartDesc": [
+      {
+        "type": 0,
+        "value": "Shows how data weight decreases as data ages within the observation window"
+      }
+    ],
+    "decayCurveChartHalfLife": [
+      {
+        "type": 0,
+        "value": "50% line"
+      }
+    ],
+    "decayCurveChartTitle": [
+      {
+        "type": 0,
+        "value": "Decay curve"
+      }
+    ],
+    "decayCurveChartWeight": [
+      {
+        "type": 0,
+        "value": "Weight"
+      }
+    ],
+    "decayCurveNoDecay": [
+      {
+        "type": 0,
+        "value": "No decay (uniform weighting)"
+      }
+    ],
+    "decayInfoCardHalfLifeDesc": [
+      {
+        "type": 0,
+        "value": "Data from "
+      },
+      {
+        "type": 1,
+        "value": "halfLifeDays"
+      },
+      {
+        "type": 0,
+        "value": " days ago contributes 50% weight"
+      }
+    ],
+    "decayInfoCardTitle": [
+      {
+        "type": 0,
+        "value": "Decay weighting"
+      }
+    ],
+    "decayInfoCardViewSettings": [
+      {
+        "type": 0,
+        "value": "View full settings"
+      }
+    ],
+    "decaySettingsDefault": [
+      {
+        "type": 0,
+        "value": "Default"
+      }
+    ],
+    "decaySettingsDesc": [
+      {
+        "type": 0,
+        "value": "Configure the observation window and exponential decay half-life for each recommendation term. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "decaySettingsHalfLifeHours": [
+      {
+        "type": 0,
+        "value": "Decay half-life (hours)"
+      }
+    ],
+    "decaySettingsLockedTooltip": [
+      {
+        "type": 0,
+        "value": "Set by administrator"
+      }
+    ],
+    "decaySettingsMinDataDays": [
+      {
+        "type": 0,
+        "value": "Min data days"
+      }
+    ],
+    "decaySettingsPluginContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "decaySettingsPluginGpu": [
+      {
+        "type": 0,
+        "value": "GPU"
+      }
+    ],
+    "decaySettingsPluginNamespace": [
+      {
+        "type": 0,
+        "value": "Namespace"
+      }
+    ],
+    "decaySettingsPluginNode": [
+      {
+        "type": 0,
+        "value": "Node"
+      }
+    ],
+    "decaySettingsPluginPvc": [
+      {
+        "type": 0,
+        "value": "PVC"
+      }
+    ],
+    "decaySettingsPluginVm": [
+      {
+        "type": 0,
+        "value": "VM"
+      }
+    ],
+    "decaySettingsResetDefaults": [
+      {
+        "type": 0,
+        "value": "Reset to defaults"
+      }
+    ],
+    "decaySettingsResetError": [
+      {
+        "type": 0,
+        "value": "Failed to reset term settings."
+      }
+    ],
+    "decaySettingsResetSuccess": [
+      {
+        "type": 0,
+        "value": "Term settings reset to defaults."
+      }
+    ],
+    "decaySettingsSave": [
+      {
+        "type": 0,
+        "value": "Save"
+      }
+    ],
+    "decaySettingsSaveError": [
+      {
+        "type": 0,
+        "value": "Failed to save term settings."
+      }
+    ],
+    "decaySettingsSaveSuccess": [
+      {
+        "type": 0,
+        "value": "Term settings saved. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "decaySettingsTermLong": [
+      {
+        "type": 0,
+        "value": "Long"
+      }
+    ],
+    "decaySettingsTermMedium": [
+      {
+        "type": 0,
+        "value": "Medium"
+      }
+    ],
+    "decaySettingsTermShort": [
+      {
+        "type": 0,
+        "value": "Short"
+      }
+    ],
+    "decaySettingsTitle": [
+      {
+        "type": 0,
+        "value": "Term & decay settings"
+      }
+    ],
+    "decaySettingsValidationHalfLifeRange": [
+      {
+        "type": 0,
+        "value": "Half-life must be between 0 and 8760"
+      }
+    ],
+    "decaySettingsValidationWindowRange": [
+      {
+        "type": 0,
+        "value": "Window must be between 1 and "
+      },
+      {
+        "type": 1,
+        "value": "max"
+      }
+    ],
+    "decaySettingsWindowDays": [
+      {
+        "type": 0,
+        "value": "Window (days)"
+      }
+    ],
+    "detailsColumnManagementTitle": [
+      {
+        "type": 0,
+        "value": "Manage columns"
       }
     ],
     "detailsEmptyState": [
@@ -327,6 +714,16 @@
       {
         "type": 0,
         "value": "https://docs.redhat.com/en/documentation/cost_management_service/1-latest/html/getting_started_with_resource_optimization_for_openshift/optimizations-ros"
+      }
+    ],
+    "durationHours": [
+      {
+        "type": 1,
+        "value": "value"
+      },
+      {
+        "type": 0,
+        "value": "h"
       }
     ],
     "emptyFilterStateSubtitle": [
@@ -365,6 +762,16 @@
         "value": "Oops!"
       }
     ],
+    "exactLabel": [
+      {
+        "type": 0,
+        "value": "Exact: "
+      },
+      {
+        "type": 1,
+        "value": "value"
+      }
+    ],
     "excludeLabel": [
       {
         "type": 0,
@@ -377,6 +784,8 @@
     ],
     "excludeValues": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "excludes": {
             "value": [
@@ -397,13 +806,163 @@
           "other": {
             "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
+      }
+    ],
+    "explanationConfidenceLevel": [
+      {
+        "type": 0,
+        "value": "Confidence level"
+      }
+    ],
+    "explanationCostPercentileCpu": [
+      {
+        "type": 0,
+        "value": "CPU cost percentile"
+      }
+    ],
+    "explanationCostPercentileMem": [
+      {
+        "type": 0,
+        "value": "Memory cost percentile"
+      }
+    ],
+    "explanationCpuFloor": [
+      {
+        "type": 0,
+        "value": "CPU floor applied"
+      }
+    ],
+    "explanationCpuMargin": [
+      {
+        "type": 0,
+        "value": "CPU adaptive margin"
+      }
+    ],
+    "explanationCpuMean": [
+      {
+        "type": 0,
+        "value": "CPU usage mean"
+      }
+    ],
+    "explanationCpuP50": [
+      {
+        "type": 0,
+        "value": "CPU usage P50"
+      }
+    ],
+    "explanationCpuP95": [
+      {
+        "type": 0,
+        "value": "CPU usage P95"
+      }
+    ],
+    "explanationCpuTrend": [
+      {
+        "type": 0,
+        "value": "CPU trend slope"
+      }
+    ],
+    "explanationDataDays": [
+      {
+        "type": 0,
+        "value": "Data days analyzed"
+      }
+    ],
+    "explanationDecayHalfLife": [
+      {
+        "type": 0,
+        "value": "Decay half-life"
+      }
+    ],
+    "explanationIdle": [
+      {
+        "type": 0,
+        "value": "Idle workload detected"
+      }
+    ],
+    "explanationMemMargin": [
+      {
+        "type": 0,
+        "value": "Memory adaptive margin"
+      }
+    ],
+    "explanationMemMean": [
+      {
+        "type": 0,
+        "value": "Memory usage mean"
+      }
+    ],
+    "explanationMemP50": [
+      {
+        "type": 0,
+        "value": "Memory usage P50"
+      }
+    ],
+    "explanationMemP95": [
+      {
+        "type": 0,
+        "value": "Memory usage P95"
+      }
+    ],
+    "explanationMemTrend": [
+      {
+        "type": 0,
+        "value": "Memory trend slope"
+      }
+    ],
+    "explanationNo": [
+      {
+        "type": 0,
+        "value": "No"
+      }
+    ],
+    "explanationNotAvailable": [
+      {
+        "type": 0,
+        "value": "Explanation data will be available after the next data ingestion."
+      }
+    ],
+    "explanationOomBump": [
+      {
+        "type": 0,
+        "value": "OOM bump applied"
+      }
+    ],
+    "explanationOomCount": [
+      {
+        "type": 0,
+        "value": "OOM kill count"
+      }
+    ],
+    "explanationPerfPercentileCpu": [
+      {
+        "type": 0,
+        "value": "CPU performance percentile"
+      }
+    ],
+    "explanationPerfPercentileMem": [
+      {
+        "type": 0,
+        "value": "Memory performance percentile"
+      }
+    ],
+    "explanationTitle": [
+      {
+        "type": 0,
+        "value": "Why this recommendation?"
+      }
+    ],
+    "explanationYes": [
+      {
+        "type": 0,
+        "value": "Yes"
       }
     ],
     "filterByInputAriaLabel": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "account": {
             "value": [
@@ -461,9 +1020,6 @@
               }
             ]
           },
-          "other": {
-            "value": []
-          },
           "payer_tenant_id": {
             "value": [
               {
@@ -520,19 +1076,19 @@
               }
             ]
           },
-          "status": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Input for status value"
-              }
-            ]
-          },
           "subscription_guid": {
             "value": [
               {
                 "type": 0,
                 "value": "Input for account name"
+              }
+            ]
+          },
+          "status": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for status value"
               }
             ]
           },
@@ -543,14 +1099,17 @@
                 "value": "Input for tag name"
               }
             ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
       }
     ],
     "filterByPlaceholder": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "account": {
             "value": [
@@ -631,9 +1190,6 @@
                 "value": "Filter by organizational unit"
               }
             ]
-          },
-          "other": {
-            "value": []
           },
           "payer_tenant_id": {
             "value": [
@@ -731,14 +1287,6 @@
               }
             ]
           },
-          "tag": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Filter by tag"
-              }
-            ]
-          },
           "workload": {
             "value": [
               {
@@ -754,14 +1302,51 @@
                 "value": "Filter by workload type"
               }
             ]
+          },
+          "tag": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by tag"
+              }
+            ]
+          },
+          "tag_key_value": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by tag (key=value)"
+              }
+            ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
+      }
+    ],
+    "filterByTagKeyAriaLabel": [
+      {
+        "type": 0,
+        "value": "Tag keys"
+      }
+    ],
+    "filterByTagValueAriaLabel": [
+      {
+        "type": 0,
+        "value": "Tag values"
+      }
+    ],
+    "filterByValuePlaceholder": [
+      {
+        "type": 0,
+        "value": "Filter by value"
       }
     ],
     "filterByValues": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "account": {
             "value": [
@@ -776,6 +1361,14 @@
               {
                 "type": 0,
                 "value": "Cost category"
+              }
+            ]
+          },
+          "classification": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Classification"
               }
             ]
           },
@@ -803,11 +1396,27 @@
               }
             ]
           },
+          "gpu_model": {
+            "value": [
+              {
+                "type": 0,
+                "value": "GPU model"
+              }
+            ]
+          },
           "group": {
             "value": [
               {
                 "type": 0,
                 "value": "Group"
+              }
+            ]
+          },
+          "idle_state": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Idle state"
               }
             ]
           },
@@ -834,9 +1443,6 @@
                 "value": "Organizational unit"
               }
             ]
-          },
-          "other": {
-            "value": []
           },
           "payer_tenant_id": {
             "value": [
@@ -942,6 +1548,14 @@
               }
             ]
           },
+          "vm_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "VM name"
+              }
+            ]
+          },
           "workload": {
             "value": [
               {
@@ -957,16 +1571,227 @@
                 "value": "Workload type"
               }
             ]
+          },
+          "namespace": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Namespace"
+              }
+            ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
       }
     ],
     "filterByValuesAriaLabel": [
       {
         "type": 0,
         "value": "Values"
+      }
+    ],
+    "fleetHeatmapAccessibilityCaption": [
+      {
+        "type": 0,
+        "value": "Node fleet utilization data"
+      }
+    ],
+    "fleetHeatmapBandHealthy": [
+      {
+        "type": 0,
+        "value": "Healthy"
+      }
+    ],
+    "fleetHeatmapBandHot": [
+      {
+        "type": 0,
+        "value": "Hot"
+      }
+    ],
+    "fleetHeatmapBandIdle": [
+      {
+        "type": 0,
+        "value": "Idle"
+      }
+    ],
+    "fleetHeatmapBandLow": [
+      {
+        "type": 0,
+        "value": "Low"
+      }
+    ],
+    "fleetHeatmapBandModerate": [
+      {
+        "type": 0,
+        "value": "Moderate"
+      }
+    ],
+    "fleetHeatmapLegendLabel": [
+      {
+        "type": 0,
+        "value": "Utilization band legend"
+      }
+    ],
+    "fleetHeatmapMetricCpu": [
+      {
+        "type": 0,
+        "value": "CPU utilization"
+      }
+    ],
+    "fleetHeatmapMetricMemory": [
+      {
+        "type": 0,
+        "value": "Memory utilization"
+      }
+    ],
+    "fleetHeatmapMetricToggleLabel": [
+      {
+        "type": 0,
+        "value": "Select utilization metric"
+      }
+    ],
+    "fleetHeatmapNoData": [
+      {
+        "type": 0,
+        "value": "No node data available"
+      }
+    ],
+    "fleetHeatmapNoDataDesc": [
+      {
+        "type": 0,
+        "value": "Node utilization data has not been collected yet. Data will appear after the operator reports node metrics."
+      }
+    ],
+    "fleetHeatmapShowAll": [
+      {
+        "type": 0,
+        "value": "Show all "
+      },
+      {
+        "type": 1,
+        "value": "count"
+      },
+      {
+        "type": 0,
+        "value": " nodes"
+      }
+    ],
+    "fleetHeatmapShowTop": [
+      {
+        "type": 0,
+        "value": "Show top "
+      },
+      {
+        "type": 1,
+        "value": "count"
+      },
+      {
+        "type": 0,
+        "value": " nodes"
+      }
+    ],
+    "fleetHeatmapTitle": [
+      {
+        "type": 0,
+        "value": "Node fleet utilization"
+      }
+    ],
+    "fleetHeatmapTooltip": [
+      {
+        "type": 1,
+        "value": "node"
+      },
+      {
+        "type": 0,
+        "value": " — "
+      },
+      {
+        "type": 1,
+        "value": "utilization"
+      },
+      {
+        "type": 0,
+        "value": " ("
+      },
+      {
+        "type": 1,
+        "value": "band"
+      },
+      {
+        "type": 0,
+        "value": ") MachineSet: "
+      },
+      {
+        "type": 1,
+        "value": "machineSet"
+      },
+      {
+        "type": 0,
+        "value": " Instance: "
+      },
+      {
+        "type": 1,
+        "value": "instanceType"
+      }
+    ],
+    "fleetHeatmapUngrouped": [
+      {
+        "type": 0,
+        "value": "Ungrouped"
+      }
+    ],
+    "fleetSummaryAbandonedContainers": [
+      {
+        "type": 0,
+        "value": "Abandoned containers"
+      }
+    ],
+    "fleetSummaryClusters": [
+      {
+        "type": 0,
+        "value": "Clusters"
+      }
+    ],
+    "fleetSummaryIdleContainers": [
+      {
+        "type": 0,
+        "value": "Idle containers"
+      }
+    ],
+    "fleetSummaryNoData": [
+      {
+        "type": 0,
+        "value": "No fleet data available"
+      }
+    ],
+    "fleetSummaryPercentOfTotal": [
+      {
+        "type": 1,
+        "value": "percent"
+      },
+      {
+        "type": 0,
+        "value": "% of total"
+      }
+    ],
+    "fleetSummaryPotentialSavings": [
+      {
+        "type": 0,
+        "value": "Potential monthly savings"
+      }
+    ],
+    "fleetSummaryTitle": [
+      {
+        "type": 0,
+        "value": "Fleet overview"
+      }
+    ],
+    "fleetSummaryTotalContainers": [
+      {
+        "type": 0,
+        "value": "Total containers"
       }
     ],
     "forDate": [
@@ -981,6 +1806,779 @@
       {
         "type": 1,
         "value": "dateRange"
+      }
+    ],
+    "gpuMig": [
+      {
+        "type": 0,
+        "value": "MIG"
+      }
+    ],
+    "gpuMigColumnClassification": [
+      {
+        "type": 0,
+        "value": "Classification"
+      }
+    ],
+    "gpuMigColumnCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "gpuMigColumnConfidence": [
+      {
+        "type": 0,
+        "value": "Confidence"
+      }
+    ],
+    "gpuMigColumnContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "gpuMigColumnCurrentProfile": [
+      {
+        "type": 0,
+        "value": "Current profile"
+      }
+    ],
+    "gpuMigColumnGpuModel": [
+      {
+        "type": 0,
+        "value": "GPU model"
+      }
+    ],
+    "gpuMigColumnNamespace": [
+      {
+        "type": 0,
+        "value": "Namespace"
+      }
+    ],
+    "gpuMigColumnPeakHoursClassification": [
+      {
+        "type": 0,
+        "value": "Peak hours classification"
+      }
+    ],
+    "gpuMigColumnPeakHoursProfile": [
+      {
+        "type": 0,
+        "value": "Peak hours profile"
+      }
+    ],
+    "gpuMigColumnRecommendedProfile": [
+      {
+        "type": 0,
+        "value": "Recommended profile"
+      }
+    ],
+    "gpuMigColumnTerm": [
+      {
+        "type": 0,
+        "value": "Term"
+      }
+    ],
+    "gpuMigColumnWorkload": [
+      {
+        "type": 0,
+        "value": "Workload"
+      }
+    ],
+    "gpuMigProfileRecommendations": [
+      {
+        "type": 0,
+        "value": "MIG profile recommendations by term"
+      }
+    ],
+    "gpuTimeslicing": [
+      {
+        "type": 0,
+        "value": "Time-Slicing"
+      }
+    ],
+    "gpuTimeslicingCandidateContainers": [
+      {
+        "type": 0,
+        "value": "Candidate containers"
+      }
+    ],
+    "gpuTimeslicingColumnClassification": [
+      {
+        "type": 0,
+        "value": "Classification"
+      }
+    ],
+    "gpuTimeslicingColumnCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "gpuTimeslicingColumnCurrentReplicas": [
+      {
+        "type": 0,
+        "value": "Current replicas"
+      }
+    ],
+    "gpuTimeslicingColumnGpuCount": [
+      {
+        "type": 0,
+        "value": "GPU count"
+      }
+    ],
+    "gpuTimeslicingColumnGpuModel": [
+      {
+        "type": 0,
+        "value": "GPU model"
+      }
+    ],
+    "gpuTimeslicingColumnNode": [
+      {
+        "type": 0,
+        "value": "Node"
+      }
+    ],
+    "gpuTimeslicingColumnRecommendedReplicas": [
+      {
+        "type": 0,
+        "value": "Recommended replicas"
+      }
+    ],
+    "gpuTimeslicingColumnSavings": [
+      {
+        "type": 0,
+        "value": "Estimated monthly savings"
+      }
+    ],
+    "gpuTimeslicingNoCandidates": [
+      {
+        "type": 0,
+        "value": "No candidate containers found for this node"
+      }
+    ],
+    "gpuTimeslicingSmActiveAvg": [
+      {
+        "type": 0,
+        "value": "SM active avg"
+      }
+    ],
+    "hcpCapacityIllustrativeOnly": [
+      {
+        "type": 0,
+        "value": "Illustrative only — hosted control planes are not all highly available"
+      }
+    ],
+    "hcpCapacityScenarioAverageQps": [
+      {
+        "type": 0,
+        "value": "Average API load"
+      }
+    ],
+    "hcpCapacityScenarioHighQps": [
+      {
+        "type": 0,
+        "value": "High API load"
+      }
+    ],
+    "hcpCapacityScenarioLowQps": [
+      {
+        "type": 0,
+        "value": "Low API load"
+      }
+    ],
+    "hcpCapacityScenarioMediumQps": [
+      {
+        "type": 0,
+        "value": "Medium API load"
+      }
+    ],
+    "hcpCapacityScenarioRequest": [
+      {
+        "type": 0,
+        "value": "Request-based"
+      }
+    ],
+    "hcpCapacitySourceVersions": [
+      {
+        "type": 0,
+        "value": "OCP "
+      },
+      {
+        "type": 1,
+        "value": "ocp"
+      },
+      {
+        "type": 0,
+        "value": " · operator "
+      },
+      {
+        "type": 1,
+        "value": "operator"
+      }
+    ],
+    "hcpCapacityWarningBelowFloor": [
+      {
+        "type": 0,
+        "value": "OCP version is below the documented 4.17 floor"
+      }
+    ],
+    "hcpCapacityWarningInventoryIncomplete": [
+      {
+        "type": 0,
+        "value": "Hosted-cluster inventory incomplete — headroom unavailable"
+      }
+    ],
+    "hcpCapacityWarningMceStale": [
+      {
+        "type": 0,
+        "value": "MCE references may be stale"
+      }
+    ],
+    "hcpCapacityWarningPlacementUnknown": [
+      {
+        "type": 0,
+        "value": "Worker placement unknown — no native estimate"
+      }
+    ],
+    "hcpCapacityWarningPressureUnknown": [
+      {
+        "type": 0,
+        "value": "Node pressure unknown"
+      }
+    ],
+    "hcpCapacityWarningPressured": [
+      {
+        "type": 0,
+        "value": "Node pressure detected — exact headroom withheld"
+      }
+    ],
+    "hcpCapacityWarningSharedInfrastructure": [
+      {
+        "type": 0,
+        "value": "Compact topology — control planes share the worker infrastructure; estimates may overstate dedicated capacity"
+      }
+    ],
+    "hcpCapacityWarningStale": [
+      {
+        "type": 0,
+        "value": "Snapshot is stale"
+      }
+    ],
+    "hcpGroupBy": [
+      {
+        "type": 0,
+        "value": "Group by"
+      }
+    ],
+    "hcpGroupByHostedCluster": [
+      {
+        "type": 0,
+        "value": "Hosted cluster"
+      }
+    ],
+    "hcpGroupByNone": [
+      {
+        "type": 0,
+        "value": "None"
+      }
+    ],
+    "hcpIncomplete": [
+      {
+        "type": 0,
+        "value": "Incomplete"
+      }
+    ],
+    "hcpOverheadContainersLink": [
+      {
+        "type": 0,
+        "value": "Full cluster view under Containers"
+      }
+    ],
+    "hcpSubHosted": [
+      {
+        "type": 0,
+        "value": "Hosted clusters"
+      }
+    ],
+    "hcpSubOverhead": [
+      {
+        "type": 0,
+        "value": "Management overhead"
+      }
+    ],
+    "hcpTabSubtitleHosted": [
+      {
+        "type": 0,
+        "value": "Control-plane rightsizing, attributed per hosted cluster; unassociated rows are flagged."
+      }
+    ],
+    "hcpTabSubtitleOverhead": [
+      {
+        "type": 0,
+        "value": "Rightsizing for the management cluster's own platform namespaces — MCE, monitoring stack, and other shared overhead."
+      }
+    ],
+    "historyAllEngines": [
+      {
+        "type": 0,
+        "value": "All engines"
+      }
+    ],
+    "historyAllTerms": [
+      {
+        "type": 0,
+        "value": "All terms"
+      }
+    ],
+    "historyChartCpuDesc": [
+      {
+        "type": 0,
+        "value": "Line chart showing CPU request and limit recommendation values over time in millicores"
+      }
+    ],
+    "historyChartCpuLimit": [
+      {
+        "type": 0,
+        "value": "CPU Limit"
+      }
+    ],
+    "historyChartCpuRequest": [
+      {
+        "type": 0,
+        "value": "CPU Request"
+      }
+    ],
+    "historyChartCpuTitle": [
+      {
+        "type": 0,
+        "value": "CPU Recommendation Trend"
+      }
+    ],
+    "historyChartCpuYAxis": [
+      {
+        "type": 0,
+        "value": "Millicores"
+      }
+    ],
+    "historyChartEmpty": [
+      {
+        "type": 0,
+        "value": "No recommendation history available for this container."
+      }
+    ],
+    "historyChartMemDesc": [
+      {
+        "type": 0,
+        "value": "Line chart showing memory request and limit recommendation values over time in MiB"
+      }
+    ],
+    "historyChartMemLimit": [
+      {
+        "type": 0,
+        "value": "Memory Limit"
+      }
+    ],
+    "historyChartMemRequest": [
+      {
+        "type": 0,
+        "value": "Memory Request"
+      }
+    ],
+    "historyChartMemTitle": [
+      {
+        "type": 0,
+        "value": "Memory Recommendation Trend"
+      }
+    ],
+    "historyChartMemYAxis": [
+      {
+        "type": 0,
+        "value": "MiB"
+      }
+    ],
+    "historyChartTitle": [
+      {
+        "type": 0,
+        "value": "Recommendation History"
+      }
+    ],
+    "historyColCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "historyColConfidence": [
+      {
+        "type": 0,
+        "value": "Confidence"
+      }
+    ],
+    "historyColContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "historyColCpuLimit": [
+      {
+        "type": 0,
+        "value": "CPU Limit"
+      }
+    ],
+    "historyColCpuP95": [
+      {
+        "type": 0,
+        "value": "CPU P95"
+      }
+    ],
+    "historyColCpuRequest": [
+      {
+        "type": 0,
+        "value": "CPU Request"
+      }
+    ],
+    "historyColDataDays": [
+      {
+        "type": 0,
+        "value": "Data Days"
+      }
+    ],
+    "historyColDate": [
+      {
+        "type": 0,
+        "value": "Date"
+      }
+    ],
+    "historyColDecayHalfLife": [
+      {
+        "type": 0,
+        "value": "Decay Half-Life"
+      }
+    ],
+    "historyColEngine": [
+      {
+        "type": 0,
+        "value": "Engine"
+      }
+    ],
+    "historyColIsIdle": [
+      {
+        "type": 0,
+        "value": "Idle"
+      }
+    ],
+    "historyColMemLimit": [
+      {
+        "type": 0,
+        "value": "Mem Limit"
+      }
+    ],
+    "historyColMemP95": [
+      {
+        "type": 0,
+        "value": "Mem P95"
+      }
+    ],
+    "historyColMemRequest": [
+      {
+        "type": 0,
+        "value": "Mem Request"
+      }
+    ],
+    "historyColOomCount": [
+      {
+        "type": 0,
+        "value": "OOM Count"
+      }
+    ],
+    "historyColProject": [
+      {
+        "type": 0,
+        "value": "Project"
+      }
+    ],
+    "historyColSavings": [
+      {
+        "type": 0,
+        "value": "Est. Savings"
+      }
+    ],
+    "historyColTerm": [
+      {
+        "type": 0,
+        "value": "Term"
+      }
+    ],
+    "historyColWorkload": [
+      {
+        "type": 0,
+        "value": "Workload"
+      }
+    ],
+    "historyEndDate": [
+      {
+        "type": 0,
+        "value": "End date"
+      }
+    ],
+    "historyEngineCost": [
+      {
+        "type": 0,
+        "value": "Cost"
+      }
+    ],
+    "historyEnginePerformance": [
+      {
+        "type": 0,
+        "value": "Performance"
+      }
+    ],
+    "historyErrorTitle": [
+      {
+        "type": 0,
+        "value": "Unable to load history"
+      }
+    ],
+    "historyExplorerTitle": [
+      {
+        "type": 0,
+        "value": "Recommendation History"
+      }
+    ],
+    "historyExport": [
+      {
+        "type": 0,
+        "value": "Export to CSV"
+      }
+    ],
+    "historyFilterCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "historyFilterContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "historyFilterPlaceholder": [
+      {
+        "type": 0,
+        "value": "Filter by "
+      },
+      {
+        "type": 1,
+        "value": "category"
+      }
+    ],
+    "historyFilterProject": [
+      {
+        "type": 0,
+        "value": "Project"
+      }
+    ],
+    "historyFilterSearch": [
+      {
+        "type": 0,
+        "value": "Search"
+      }
+    ],
+    "historyFilterWorkload": [
+      {
+        "type": 0,
+        "value": "Workload"
+      }
+    ],
+    "historyLoadingBody": [
+      {
+        "type": 0,
+        "value": "Please wait while we fetch your recommendation history data."
+      }
+    ],
+    "historyLoadingTitle": [
+      {
+        "type": 0,
+        "value": "Loading recommendation history"
+      }
+    ],
+    "historyNoData": [
+      {
+        "type": 0,
+        "value": "No recommendation history found"
+      }
+    ],
+    "historyNoDataBody": [
+      {
+        "type": 0,
+        "value": "Try adjusting your filters or expanding the date range to see recommendation history."
+      }
+    ],
+    "historyNoDataTitle": [
+      {
+        "type": 0,
+        "value": "No recommendation history found"
+      }
+    ],
+    "historyPaginationAriaLabel": [
+      {
+        "type": 0,
+        "value": "History table pagination - "
+      },
+      {
+        "type": 1,
+        "value": "placement"
+      }
+    ],
+    "historyShowAdvancedColumns": [
+      {
+        "type": 0,
+        "value": "Show advanced columns"
+      }
+    ],
+    "historyStartDate": [
+      {
+        "type": 0,
+        "value": "Start date"
+      }
+    ],
+    "historyTab": [
+      {
+        "type": 0,
+        "value": "History"
+      }
+    ],
+    "historyTableAriaLabel": [
+      {
+        "type": 0,
+        "value": "Recommendation history table"
+      }
+    ],
+    "historyTermLong": [
+      {
+        "type": 0,
+        "value": "Long term"
+      }
+    ],
+    "historyTermMedium": [
+      {
+        "type": 0,
+        "value": "Medium term"
+      }
+    ],
+    "historyTermShort": [
+      {
+        "type": 0,
+        "value": "Short term"
+      }
+    ],
+    "hostedControlPlane": [
+      {
+        "type": 0,
+        "value": "Hosted control plane"
+      }
+    ],
+    "idleCalloutAction": [
+      {
+        "type": 0,
+        "value": "Recommended action: "
+      },
+      {
+        "type": 1,
+        "value": "action"
+      }
+    ],
+    "idleCalloutConfidence": [
+      {
+        "type": 0,
+        "value": "Confidence: "
+      },
+      {
+        "type": 1,
+        "value": "confidence"
+      }
+    ],
+    "idleCalloutReason": [
+      {
+        "type": 0,
+        "value": "Reason: "
+      },
+      {
+        "type": 1,
+        "value": "reason"
+      }
+    ],
+    "idleCalloutTitle": [
+      {
+        "type": 0,
+        "value": "Idle workload detected"
+      }
+    ],
+    "idleStateActive": [
+      {
+        "type": 0,
+        "value": "Active"
+      }
+    ],
+    "idleStateBadge": [
+      {
+        "type": 1,
+        "value": "state"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 6,
+        "value": "days",
+        "options": {
+          "=0": {
+            "value": []
+          },
+          "one": {
+            "value": [
+              {
+                "type": 1,
+                "value": "days"
+              },
+              {
+                "type": 0,
+                "value": "d"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "days"
+              },
+              {
+                "type": 0,
+                "value": "d"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "idleStateIdle": [
+      {
+        "type": 0,
+        "value": "Idle"
+      }
+    ],
+    "idleStateZombie": [
+      {
+        "type": 0,
+        "value": "Zombie"
       }
     ],
     "kokuAppUrl": [
@@ -1025,9 +2623,34 @@
         "value": "Memory utilization"
       }
     ],
+    "metric": [
+      {
+        "type": 0,
+        "value": "Metric"
+      }
+    ],
+    "modalClose": [
+      {
+        "type": 0,
+        "value": "Close"
+      }
+    ],
+    "monthlyHoldingCost": [
+      {
+        "type": 0,
+        "value": "Monthly holding cost"
+      }
+    ],
+    "moreOptions": [
+      {
+        "type": 0,
+        "value": "More options"
+      }
+    ],
     "names": [
       {
-        "offset": 0,
+        "type": 6,
+        "value": "count",
         "options": {
           "one": {
             "value": [
@@ -1046,9 +2669,32 @@
             ]
           }
         },
-        "pluralType": "cardinal",
-        "type": 6,
-        "value": "count"
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "namespaceContainerInventoryEmpty": [
+      {
+        "type": 0,
+        "value": "No container recommendations are available for this namespace."
+      }
+    ],
+    "namespaceContainerInventoryHelperText": [
+      {
+        "type": 0,
+        "value": "Container recommendations are computed independently from aggregated container-level data, not derived from the namespace-level recommendation above. Values may differ because each uses a different data source and methodology."
+      }
+    ],
+    "namespaceContainerInventoryTitle": [
+      {
+        "type": 0,
+        "value": "Container recommendations in this namespace"
+      }
+    ],
+    "no": [
+      {
+        "type": 0,
+        "value": "No"
       }
     ],
     "noDataForDate": [
@@ -1077,6 +2723,230 @@
       {
         "type": 0,
         "value": "No results found"
+      }
+    ],
+    "nodeClassificationIdle": [
+      {
+        "type": 0,
+        "value": "Idle"
+      }
+    ],
+    "nodeClassificationOvercommitted": [
+      {
+        "type": 0,
+        "value": "Overcommitted"
+      }
+    ],
+    "nodeClassificationRationaleTitle": [
+      {
+        "type": 0,
+        "value": "Classification rationale"
+      }
+    ],
+    "nodeClassificationStrandedCpu": [
+      {
+        "type": 0,
+        "value": "Stranded CPU"
+      }
+    ],
+    "nodeClassificationStrandedMemory": [
+      {
+        "type": 0,
+        "value": "Stranded memory"
+      }
+    ],
+    "nodeClassificationStrandedResource": [
+      {
+        "type": 0,
+        "value": "Stranded "
+      },
+      {
+        "type": 1,
+        "value": "resource"
+      }
+    ],
+    "nodeClassificationUnderutilized": [
+      {
+        "type": 0,
+        "value": "Underutilized"
+      }
+    ],
+    "nodeClassificationWellUtilized": [
+      {
+        "type": 0,
+        "value": "Well utilized"
+      }
+    ],
+    "nodeColdStartDesc": [
+      {
+        "type": 0,
+        "value": "Node recommendations will appear after "
+      },
+      {
+        "type": 6,
+        "value": "minDays",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " day"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " days"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " of usage data has been collected. Currently "
+      },
+      {
+        "type": 6,
+        "value": "currentDays",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " day"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " days"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " available."
+      }
+    ],
+    "nodeColdStartTitle": [
+      {
+        "type": 0,
+        "value": "Collecting data"
+      }
+    ],
+    "nodeCountReduction": [
+      {
+        "type": 0,
+        "value": "Node count reduction"
+      }
+    ],
+    "nodeExplanationConsolidationApplied": [
+      {
+        "type": 0,
+        "value": "Consolidation applied"
+      }
+    ],
+    "nodeExplanationCurrentCpu": [
+      {
+        "type": 0,
+        "value": "Current CPU capacity"
+      }
+    ],
+    "nodeExplanationCurrentMemory": [
+      {
+        "type": 0,
+        "value": "Current memory capacity"
+      }
+    ],
+    "nodeExplanationEmaImbalance": [
+      {
+        "type": 0,
+        "value": "EMA imbalance"
+      }
+    ],
+    "nodeExplanationMaxCpuP95": [
+      {
+        "type": 0,
+        "value": "Max CPU usage P95"
+      }
+    ],
+    "nodeExplanationMaxMemP95": [
+      {
+        "type": 0,
+        "value": "Max memory usage P95"
+      }
+    ],
+    "nodeExplanationPodHeadroom": [
+      {
+        "type": 0,
+        "value": "Pod scheduling headroom"
+      }
+    ],
+    "nodeExplanationSizingFormula": [
+      {
+        "type": 0,
+        "value": "Sizing formula"
+      }
+    ],
+    "nodeExplanationTargetUtilization": [
+      {
+        "type": 0,
+        "value": "Target utilization"
+      }
+    ],
+    "nodeUtilizationP50Label": [
+      {
+        "type": 1,
+        "value": "resource"
+      },
+      {
+        "type": 0,
+        "value": " P50"
+      }
+    ],
+    "nodeUtilizationP95Label": [
+      {
+        "type": 1,
+        "value": "resource"
+      },
+      {
+        "type": 0,
+        "value": " P95"
+      }
+    ],
+    "nodeUtilizationTitle": [
+      {
+        "type": 0,
+        "value": "Utilization percentiles"
+      }
+    ],
+    "nodes": [
+      {
+        "type": 0,
+        "value": "Nodes"
       }
     ],
     "notConfiguredChanges": [
@@ -1121,6 +2991,540 @@
         "value": "Optimizations may not be configured"
       }
     ],
+    "notificationCode1": [
+      {
+        "type": 0,
+        "value": "Short history / low confidence"
+      }
+    ],
+    "notificationCode10": [
+      {
+        "type": 0,
+        "value": "GPU underutilized"
+      }
+    ],
+    "notificationCode11": [
+      {
+        "type": 0,
+        "value": "Node underutilized"
+      }
+    ],
+    "notificationCode12": [
+      {
+        "type": 0,
+        "value": "Node overcommitted (requests ≫ allocatable)"
+      }
+    ],
+    "notificationCode13": [
+      {
+        "type": 0,
+        "value": "CPU/memory imbalance on node"
+      }
+    ],
+    "notificationCode14": [
+      {
+        "type": 0,
+        "value": "Autoscaler at maxReplicas"
+      }
+    ],
+    "notificationCode15": [
+      {
+        "type": 0,
+        "value": "Node idle or zombie"
+      }
+    ],
+    "notificationCode16": [
+      {
+        "type": 0,
+        "value": "Autoscaler flapping"
+      }
+    ],
+    "notificationCode17": [
+      {
+        "type": 0,
+        "value": "No autoscaler on variable load"
+      }
+    ],
+    "notificationCode18": [
+      {
+        "type": 0,
+        "value": "VM idle"
+      }
+    ],
+    "notificationCode19": [
+      {
+        "type": 0,
+        "value": "VM oversized"
+      }
+    ],
+    "notificationCode2": [
+      {
+        "type": 0,
+        "value": "Stale metrics (cluster stopped reporting)"
+      }
+    ],
+    "notificationCode20": [
+      {
+        "type": 0,
+        "value": "PVC orphaned (zero usage)"
+      }
+    ],
+    "notificationCode21": [
+      {
+        "type": 0,
+        "value": "HPA at maxReplicas"
+      }
+    ],
+    "notificationCode22": [
+      {
+        "type": 0,
+        "value": "HPA-managed workload"
+      }
+    ],
+    "notificationCode23": [
+      {
+        "type": 0,
+        "value": "Instance type not in catalog"
+      }
+    ],
+    "notificationCode24": [
+      {
+        "type": 0,
+        "value": "Deprecated instance type"
+      }
+    ],
+    "notificationCode25": [
+      {
+        "type": 0,
+        "value": "No cost data"
+      }
+    ],
+    "notificationCode26": [
+      {
+        "type": 0,
+        "value": "GPU idle"
+      }
+    ],
+    "notificationCode27": [
+      {
+        "type": 0,
+        "value": "GPU memory-bound"
+      }
+    ],
+    "notificationCode28": [
+      {
+        "type": 0,
+        "value": "No profiling data"
+      }
+    ],
+    "notificationCode29": [
+      {
+        "type": 0,
+        "value": "PVC oversized"
+      }
+    ],
+    "notificationCode3": [
+      {
+        "type": 0,
+        "value": "OOM kills in window"
+      }
+    ],
+    "notificationCode30": [
+      {
+        "type": 0,
+        "value": "PVC near full"
+      }
+    ],
+    "notificationCode31": [
+      {
+        "type": 0,
+        "value": "Source PVC deleted"
+      }
+    ],
+    "notificationCode32": [
+      {
+        "type": 0,
+        "value": "Never restored"
+      }
+    ],
+    "notificationCode33": [
+      {
+        "type": 0,
+        "value": "Newer snapshot exists"
+      }
+    ],
+    "notificationCode34": [
+      {
+        "type": 0,
+        "value": "Stale snapshot"
+      }
+    ],
+    "notificationCode35": [
+      {
+        "type": 0,
+        "value": "Backup-tool managed"
+      }
+    ],
+    "notificationCode36": [
+      {
+        "type": 0,
+        "value": "GPU time-slicing candidate"
+      }
+    ],
+    "notificationCode37": [
+      {
+        "type": 0,
+        "value": "Disk growing (no guest capacity data)"
+      }
+    ],
+    "notificationCode38": [
+      {
+        "type": 0,
+        "value": "No guest agent"
+      }
+    ],
+    "notificationCode39": [
+      {
+        "type": 0,
+        "value": "High disk I/O"
+      }
+    ],
+    "notificationCode4": [
+      {
+        "type": 0,
+        "value": "PDB caveat for MachineSet"
+      }
+    ],
+    "notificationCode40": [
+      {
+        "type": 0,
+        "value": "Filesystem filling (< 90 days)"
+      }
+    ],
+    "notificationCode41": [
+      {
+        "type": 0,
+        "value": "Instance type recommended"
+      }
+    ],
+    "notificationCode42": [
+      {
+        "type": 0,
+        "value": "Filesystem > 90% full"
+      }
+    ],
+    "notificationCode43": [
+      {
+        "type": 0,
+        "value": "VM abandoned"
+      }
+    ],
+    "notificationCode44": [
+      {
+        "type": 0,
+        "value": "Guest agent interrupted"
+      }
+    ],
+    "notificationCode45": [
+      {
+        "type": 0,
+        "value": "Insufficient VM metrics"
+      }
+    ],
+    "notificationCode46": [
+      {
+        "type": 0,
+        "value": "Unknown guest OS"
+      }
+    ],
+    "notificationCode47": [
+      {
+        "type": 0,
+        "value": "Windows update spike"
+      }
+    ],
+    "notificationCode48": [
+      {
+        "type": 0,
+        "value": "Frequent restarts"
+      }
+    ],
+    "notificationCode49": [
+      {
+        "type": 0,
+        "value": "Downsize held (performance engine)"
+      }
+    ],
+    "notificationCode5": [
+      {
+        "type": 0,
+        "value": "Idle workload (low % of requests)"
+      }
+    ],
+    "notificationCode50": [
+      {
+        "type": 0,
+        "value": "VM GPU idle"
+      }
+    ],
+    "notificationCode51": [
+      {
+        "type": 0,
+        "value": "VM GPU underutilized"
+      }
+    ],
+    "notificationCode52": [
+      {
+        "type": 0,
+        "value": "VM GPU memory saturated"
+      }
+    ],
+    "notificationCode53": [
+      {
+        "type": 0,
+        "value": "VM GPU compute saturated"
+      }
+    ],
+    "notificationCode54": [
+      {
+        "type": 0,
+        "value": "Mixed idle/active GPUs"
+      }
+    ],
+    "notificationCode55": [
+      {
+        "type": 0,
+        "value": "Network-saturated workload"
+      }
+    ],
+    "notificationCode56": [
+      {
+        "type": 0,
+        "value": "vGPU profile recommended"
+      }
+    ],
+    "notificationCode57": [
+      {
+        "type": 0,
+        "value": "GPU time-slicing unsafe (frame buffer)"
+      }
+    ],
+    "notificationCode58": [
+      {
+        "type": 0,
+        "value": "Sequential I/O pattern"
+      }
+    ],
+    "notificationCode59": [
+      {
+        "type": 0,
+        "value": "Random I/O pattern"
+      }
+    ],
+    "notificationCode6": [
+      {
+        "type": 0,
+        "value": "Prior recommendation appears applied"
+      }
+    ],
+    "notificationCode60": [
+      {
+        "type": 0,
+        "value": "Redundant VMs co-located on same node — consider adding anti-affinity rules"
+      }
+    ],
+    "notificationCode61": [
+      {
+        "type": 0,
+        "value": "Uneven VM distribution across nodes — consider topologySpreadConstraints"
+      }
+    ],
+    "notificationCode62": [
+      {
+        "type": 0,
+        "value": "VM shares storage with other VMs — correlated workload group detected"
+      }
+    ],
+    "notificationCode63": [
+      {
+        "type": 0,
+        "value": "VM memory exceeds single NUMA node capacity — NUMA pinning not possible"
+      }
+    ],
+    "notificationCode64": [
+      {
+        "type": 0,
+        "value": "Periodically idle (power-off schedule)"
+      }
+    ],
+    "notificationCode65": [
+      {
+        "type": 0,
+        "value": "Network-bound — SR-IOV may help"
+      }
+    ],
+    "notificationCode66": [
+      {
+        "type": 0,
+        "value": "Network-bound — DPDK may help"
+      }
+    ],
+    "notificationCode67": [
+      {
+        "type": 0,
+        "value": "Sustained minimal disk I/O"
+      }
+    ],
+    "notificationCode68": [
+      {
+        "type": 0,
+        "value": "Sustained random high IOPS"
+      }
+    ],
+    "notificationCode69": [
+      {
+        "type": 0,
+        "value": "Sustained sequential high throughput"
+      }
+    ],
+    "notificationCode7": [
+      {
+        "type": 0,
+        "value": "< 24h of data"
+      }
+    ],
+    "notificationCode70": [
+      {
+        "type": 0,
+        "value": "ResourceQuota near capacity"
+      }
+    ],
+    "notificationCode71": [
+      {
+        "type": 0,
+        "value": "ResourceQuota oversized"
+      }
+    ],
+    "notificationCode72": [
+      {
+        "type": 0,
+        "value": "ResourceQuota blocking (used equals hard limit)"
+      }
+    ],
+    "notificationCode73": [
+      {
+        "type": 0,
+        "value": "ClusterResourceQuota at capacity"
+      }
+    ],
+    "notificationCode74": [
+      {
+        "type": 0,
+        "value": "Near pod scheduling limit"
+      }
+    ],
+    "notificationCode75": [
+      {
+        "type": 0,
+        "value": "Autoscaler at minReplicas"
+      }
+    ],
+    "notificationCode76": [
+      {
+        "type": 0,
+        "value": "Fleet consolidation (MachineSet)"
+      }
+    ],
+    "notificationCode77": [
+      {
+        "type": 0,
+        "value": "Sparse data (limited observation days)"
+      }
+    ],
+    "notificationCode79": [
+      {
+        "type": 0,
+        "value": "Business-hours node sizing is not peak-safe"
+      }
+    ],
+    "notificationCode8": [
+      {
+        "type": 0,
+        "value": "Abandoned (zero usage 72h+)"
+      }
+    ],
+    "notificationCode80": [
+      {
+        "type": 0,
+        "value": "Business-hours GPU sizing uses the namespace office window"
+      }
+    ],
+    "notificationCode81": [
+      {
+        "type": 0,
+        "value": "Business-hours GPU time-slicing uses the cluster office window"
+      }
+    ],
+    "notificationCode82": [
+      {
+        "type": 0,
+        "value": "Business-hours VM sizing uses the namespace office window"
+      }
+    ],
+    "notificationCode83": [
+      {
+        "type": 0,
+        "value": "Hosted cluster scope — node recommendations cover worker nodes only"
+      }
+    ],
+    "notificationCode84": [
+      {
+        "type": 0,
+        "value": "Infrastructure node — apply via the infra MachineSet template"
+      }
+    ],
+    "notificationCode85": [
+      {
+        "type": 0,
+        "value": "Control-plane node — rightsizing via CPMS rolling update only"
+      }
+    ],
+    "notificationCode86": [
+      {
+        "type": 0,
+        "value": "Unstable container (frequent restarts)"
+      }
+    ],
+    "notificationCode87": [
+      {
+        "type": 0,
+        "value": "Node pressure (kubelet conditions observed)"
+      }
+    ],
+    "notificationCode88": [
+      {
+        "type": 0,
+        "value": "Usage exceeds allocatable capacity — implausible data (#890)"
+      }
+    ],
+    "notificationCode9": [
+      {
+        "type": 0,
+        "value": "Memory trending up"
+      }
+    ],
+    "notificationCodeUnknown": [
+      {
+        "type": 0,
+        "value": "Notification code:"
+      }
+    ],
+    "notificationCodesTooltipTitle": [
+      {
+        "type": 0,
+        "value": "This row has recommendation notices:"
+      }
+    ],
     "notificationsAlertTitle": [
       {
         "type": 0,
@@ -1159,7 +3563,8 @@
     ],
     "optimizationsDetails": [
       {
-        "offset": 0,
+        "type": 6,
+        "value": "count",
         "options": {
           "=0": {
             "value": [
@@ -1194,9 +3599,8 @@
             ]
           }
         },
-        "pluralType": "cardinal",
-        "type": 6,
-        "value": "count"
+        "offset": 0,
+        "pluralType": "cardinal"
       }
     ],
     "optimizationsInfoArialLabel": [
@@ -1242,31 +3646,33 @@
     "optimizationsLongTerm": [
       {
         "type": 0,
-        "value": "Last 15 days"
+        "value": "Last 15 days (360h)"
       }
     ],
     "optimizationsMediumTerm": [
       {
         "type": 0,
-        "value": "Last 7 days"
+        "value": "Last 7 days (168h)"
       }
     ],
     "optimizationsNames": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
-          "change": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Change"
-              }
-            ]
-          },
           "cluster": {
             "value": [
               {
                 "type": 0,
                 "value": "Cluster names"
+              }
+            ]
+          },
+          "change": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Change"
               }
             ]
           },
@@ -1294,6 +3700,30 @@
               }
             ]
           },
+          "hosted_cluster": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Hosted cluster"
+              }
+            ]
+          },
+          "incomplete": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Incomplete"
+              }
+            ]
+          },
+          "management_cluster": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Management cluster"
+              }
+            ]
+          },
           "last_reported": {
             "value": [
               {
@@ -1310,8 +3740,77 @@
               }
             ]
           },
-          "other": {
-            "value": []
+          "instance_type": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Instance type"
+              }
+            ]
+          },
+          "namespace": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Namespace"
+              }
+            ]
+          },
+          "node": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Node"
+              }
+            ]
+          },
+          "node_classification": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Classification"
+              }
+            ]
+          },
+          "node_cpu_util": {
+            "value": [
+              {
+                "type": 0,
+                "value": "CPU util P50/P95"
+              }
+            ]
+          },
+          "node_mem_util": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Mem util P50/P95"
+              }
+            ]
+          },
+          "node_fleet_reduction": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Fleet reduction"
+              }
+            ]
+          },
+          "machineset_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Machine set"
+              }
+            ]
+          },
+          "node_pod_count": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Pod count"
+              }
+            ]
           },
           "project": {
             "value": [
@@ -1326,6 +3825,134 @@
               {
                 "type": 0,
                 "value": "Project types"
+              }
+            ]
+          },
+          "potential_savings": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Potential savings"
+              }
+            ]
+          },
+          "pvc_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "PVC name"
+              }
+            ]
+          },
+          "snapshot_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Snapshot name"
+              }
+            ]
+          },
+          "classification": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Classification"
+              }
+            ]
+          },
+          "state": {
+            "value": [
+              {
+                "type": 0,
+                "value": "State"
+              }
+            ]
+          },
+          "tags": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Tags"
+              }
+            ]
+          },
+          "vm_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "VM name"
+              }
+            ]
+          },
+          "vm_guest_os": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Guest OS"
+              }
+            ]
+          },
+          "vm_current_vcpu": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Current vCPU"
+              }
+            ]
+          },
+          "vm_current_memory": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Current memory"
+              }
+            ]
+          },
+          "vm_recommended_vcpu": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Rec. vCPU"
+              }
+            ]
+          },
+          "vm_recommended_memory": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Rec. memory"
+              }
+            ]
+          },
+          "vm_status": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Status"
+              }
+            ]
+          },
+          "vm_recommended_series": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Recommended series"
+              }
+            ]
+          },
+          "vm_confidence": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Confidence"
+              }
+            ]
+          },
+          "vm_preference": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Preference"
               }
             ]
           },
@@ -1344,10 +3971,17 @@
                 "value": "Workload types"
               }
             ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
+      }
+    ],
+    "optimizationsNoRecommendations": [
+      {
+        "type": 0,
+        "value": "No recommendations available for this term."
       }
     ],
     "optimizationsPerformance": [
@@ -1365,7 +3999,253 @@
     "optimizationsShortTerm": [
       {
         "type": 0,
-        "value": "Last 24 hrs"
+        "value": "Last 24 hrs (24h)"
+      }
+    ],
+    "optimizationsTabSummaryAdditionalCost": [
+      {
+        "type": 0,
+        "value": "Additional cost: "
+      },
+      {
+        "type": 1,
+        "value": "amount"
+      },
+      {
+        "type": 0,
+        "value": "/month across "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "optimizationsTabSummaryCount": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [
+              {
+                "type": 0,
+                "value": "No recommendations"
+              }
+            ]
+          },
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "optimizationsTabSummarySavings": [
+      {
+        "type": 0,
+        "value": "Total potential savings: "
+      },
+      {
+        "type": 1,
+        "value": "amount"
+      },
+      {
+        "type": 0,
+        "value": "/month across "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "optimizationsTabSummarySavingsSplit": [
+      {
+        "type": 0,
+        "value": "Potential savings: "
+      },
+      {
+        "type": 1,
+        "value": "savings"
+      },
+      {
+        "type": 0,
+        "value": "/month across "
+      },
+      {
+        "type": 6,
+        "value": "savingsCount",
+        "options": {
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "savingsCount"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " · Additional cost: "
+      },
+      {
+        "type": 1,
+        "value": "cost"
+      },
+      {
+        "type": 0,
+        "value": "/month across "
+      },
+      {
+        "type": 6,
+        "value": "costCount",
+        "options": {
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "costCount"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "optimizationsTabSummaryWaste": [
+      {
+        "type": 0,
+        "value": "Total monthly waste: "
+      },
+      {
+        "type": 1,
+        "value": "amount"
+      },
+      {
+        "type": 0,
+        "value": "/month across "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=1": {
+            "value": [
+              {
+                "type": 0,
+                "value": "1 recommendation"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " recommendations"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
       }
     ],
     "optimizationsType": [
@@ -1376,7 +4256,8 @@
     ],
     "optimizationsValue": [
       {
-        "offset": 0,
+        "type": 6,
+        "value": "count",
         "options": {
           "=1": {
             "value": [
@@ -1407,13 +4288,14 @@
             ]
           }
         },
-        "pluralType": "cardinal",
-        "type": 6,
-        "value": "count"
+        "offset": 0,
+        "pluralType": "cardinal"
       }
     ],
     "optimizationsValues": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "cluster": {
             "value": [
@@ -1439,8 +4321,13 @@
               }
             ]
           },
-          "other": {
-            "value": []
+          "recommendation_id": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Recommendation id"
+              }
+            ]
           },
           "project": {
             "value": [
@@ -1465,10 +4352,11 @@
                 "value": "Workload type"
               }
             ]
+          },
+          "other": {
+            "value": []
           }
-        },
-        "type": 5,
-        "value": "value"
+        }
       }
     ],
     "optimizationsViewAll": [
@@ -1515,7 +4403,21 @@
     ],
     "paginationTitle": [
       {
+        "type": 5,
+        "value": "placement",
         "options": {
+          "top": {
+            "value": [
+              {
+                "type": 1,
+                "value": "title"
+              },
+              {
+                "type": 0,
+                "value": " top pagination"
+              }
+            ]
+          },
           "bottom": {
             "value": [
               {
@@ -1539,27 +4441,26 @@
                 "value": " pagination"
               }
             ]
-          },
-          "top": {
-            "value": [
-              {
-                "type": 1,
-                "value": "title"
-              },
-              {
-                "type": 0,
-                "value": " top pagination"
-              }
-            ]
           }
-        },
-        "type": 5,
-        "value": "placement"
+        }
+      }
+    ],
+    "peakHoursSizing": [
+      {
+        "type": 0,
+        "value": "Peak hours sizing"
+      }
+    ],
+    "peakHoursSizingTooltip": [
+      {
+        "type": 0,
+        "value": "Recommended values based on your defined business hours schedule"
       }
     ],
     "percentPlus": [
       {
-        "offset": 0,
+        "type": 6,
+        "value": "count",
         "options": {
           "one": {
             "value": [
@@ -1590,9 +4491,8 @@
             ]
           }
         },
-        "pluralType": "cardinal",
-        "type": 6,
-        "value": "count"
+        "offset": 0,
+        "pluralType": "cardinal"
       }
     ],
     "performance": [
@@ -1609,6 +4509,8 @@
     ],
     "perspectiveValues": [
       {
+        "type": 5,
+        "value": "value",
         "options": {
           "aws": {
             "value": [
@@ -1698,9 +4600,6 @@
               }
             ]
           },
-          "other": {
-            "value": []
-          },
           "rhel": {
             "value": [
               {
@@ -1708,16 +4607,754 @@
                 "value": "All RHEL"
               }
             ]
+          },
+          "other": {
+            "value": []
+          }
+        }
+      }
+    ],
+    "pvcActiveTerm": [
+      {
+        "type": 0,
+        "value": "Selected"
+      }
+    ],
+    "pvcCapacity": [
+      {
+        "type": 0,
+        "value": "Capacity"
+      }
+    ],
+    "pvcClassificationHealthy": [
+      {
+        "type": 0,
+        "value": "Healthy"
+      }
+    ],
+    "pvcClassificationNearFull": [
+      {
+        "type": 0,
+        "value": "Near full"
+      }
+    ],
+    "pvcClassificationOrphaned": [
+      {
+        "type": 0,
+        "value": "Orphaned"
+      }
+    ],
+    "pvcClassificationOversized": [
+      {
+        "type": 0,
+        "value": "Oversized"
+      }
+    ],
+    "pvcClassificationReason": [
+      {
+        "type": 0,
+        "value": "Classification reason"
+      }
+    ],
+    "pvcDaysToFull": [
+      {
+        "type": 0,
+        "value": "Days to full"
+      }
+    ],
+    "pvcExplanationTitle": [
+      {
+        "type": 0,
+        "value": "Recommendation explanation"
+      }
+    ],
+    "pvcGrowthPerDay": [
+      {
+        "type": 0,
+        "value": "Growth"
+      }
+    ],
+    "pvcMountedBy": [
+      {
+        "type": 0,
+        "value": "Mounted by"
+      }
+    ],
+    "pvcProjectionExhaustionDate": [
+      {
+        "type": 0,
+        "value": "Projected full: "
+      },
+      {
+        "type": 1,
+        "value": "date"
+      }
+    ],
+    "pvcProjectionLine": [
+      {
+        "type": 0,
+        "value": "Projected usage"
+      }
+    ],
+    "pvcResizeNoteTitle": [
+      {
+        "type": 0,
+        "value": "Resize guidance"
+      }
+    ],
+    "pvcTrendNoGrowth": [
+      {
+        "type": 0,
+        "value": "No growth detected"
+      }
+    ],
+    "pvcTrendUnavailable": [
+      {
+        "type": 0,
+        "value": "Trend unavailable — need at least "
+      },
+      {
+        "type": 2,
+        "value": "requiredDays",
+        "style": null
+      },
+      {
+        "type": 0,
+        "value": " days of usage data for this term ("
+      },
+      {
+        "type": 2,
+        "value": "dataDays",
+        "style": null
+      },
+      {
+        "type": 0,
+        "value": " available)"
+      }
+    ],
+    "pvcUsageAvg": [
+      {
+        "type": 0,
+        "value": "Average usage"
+      }
+    ],
+    "pvcUsageHistoryCaption": [
+      {
+        "type": 0,
+        "value": "Latest capacity: "
+      },
+      {
+        "type": 1,
+        "value": "capacity"
+      }
+    ],
+    "pvcUsageHistoryTitle": [
+      {
+        "type": 0,
+        "value": "Usage history"
+      }
+    ],
+    "pvcUsageMax": [
+      {
+        "type": 0,
+        "value": "Peak usage"
+      }
+    ],
+    "pvcUsagePercent": [
+      {
+        "type": 0,
+        "value": "Usage %"
+      }
+    ],
+    "pvcVmName": [
+      {
+        "type": 0,
+        "value": "VM name"
+      }
+    ],
+    "qualityChartAdoptionLegend": [
+      {
+        "type": 0,
+        "value": "Adoption %"
+      }
+    ],
+    "qualityChartAdoptionTitle": [
+      {
+        "type": 0,
+        "value": "Adoption rate"
+      }
+    ],
+    "qualityChartOomLegend": [
+      {
+        "type": 0,
+        "value": "OOM count"
+      }
+    ],
+    "qualityChartOomTitle": [
+      {
+        "type": 0,
+        "value": "OOM events after recommendation"
+      }
+    ],
+    "qualityChartStabilityLegend": [
+      {
+        "type": 0,
+        "value": "Avg stability %"
+      }
+    ],
+    "qualityChartStabilityTitle": [
+      {
+        "type": 0,
+        "value": "Recommendation stability"
+      }
+    ],
+    "qualityColumnAdoption": [
+      {
+        "type": 0,
+        "value": "Adopted"
+      }
+    ],
+    "qualityColumnAge": [
+      {
+        "type": 0,
+        "value": "Rec. age"
+      }
+    ],
+    "qualityColumnCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "qualityColumnContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "qualityColumnContainerName": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "qualityColumnContentionDays": [
+      {
+        "type": 0,
+        "value": "Contention days"
+      }
+    ],
+    "qualityColumnDate": [
+      {
+        "type": 0,
+        "value": "Date"
+      }
+    ],
+    "qualityColumnDaysAboveThreshold": [
+      {
+        "type": 0,
+        "value": "Days above threshold"
+      }
+    ],
+    "qualityColumnOom": [
+      {
+        "type": 0,
+        "value": "OOM events"
+      }
+    ],
+    "qualityColumnProject": [
+      {
+        "type": 0,
+        "value": "Project"
+      }
+    ],
+    "qualityColumnPvcName": [
+      {
+        "type": 0,
+        "value": "PVC name"
+      }
+    ],
+    "qualityColumnSaturationDays": [
+      {
+        "type": 0,
+        "value": "Saturation days"
+      }
+    ],
+    "qualityColumnSnapshotName": [
+      {
+        "type": 0,
+        "value": "Snapshot name"
+      }
+    ],
+    "qualityColumnStability": [
+      {
+        "type": 0,
+        "value": "Stability %"
+      }
+    ],
+    "qualityColumnVmName": [
+      {
+        "type": 0,
+        "value": "VM name"
+      }
+    ],
+    "qualityColumnWorkload": [
+      {
+        "type": 0,
+        "value": "Workload"
+      }
+    ],
+    "qualityCsvDownload": [
+      {
+        "type": 0,
+        "value": "Download CSV"
+      }
+    ],
+    "qualityDashboardEmpty": [
+      {
+        "type": 0,
+        "value": "No quality metrics data is available for the selected filters."
+      }
+    ],
+    "qualityDashboardError": [
+      {
+        "type": 0,
+        "value": "Unable to load quality metrics. Please try again later."
+      }
+    ],
+    "qualityDashboardTitle": [
+      {
+        "type": 0,
+        "value": "Quality metrics"
+      }
+    ],
+    "qualityEntityContainer": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
+    "qualityEntityGpu": [
+      {
+        "type": 0,
+        "value": "GPU"
+      }
+    ],
+    "qualityEntityPvc": [
+      {
+        "type": 0,
+        "value": "PVC"
+      }
+    ],
+    "qualityEntitySnapshot": [
+      {
+        "type": 0,
+        "value": "Snapshot"
+      }
+    ],
+    "qualityEntityVm": [
+      {
+        "type": 0,
+        "value": "VM"
+      }
+    ],
+    "qualityFilterCluster": [
+      {
+        "type": 0,
+        "value": "Filter by cluster"
+      }
+    ],
+    "qualityFilterProject": [
+      {
+        "type": 0,
+        "value": "Filter by project"
+      }
+    ],
+    "qualityKpiAdoption": [
+      {
+        "type": 0,
+        "value": "Fleet adoption rate"
+      }
+    ],
+    "qualityKpiOom": [
+      {
+        "type": 0,
+        "value": "OOM events this period"
+      }
+    ],
+    "qualityKpiStability": [
+      {
+        "type": 0,
+        "value": "Overall stability"
+      }
+    ],
+    "qualityPaginationNext": [
+      {
+        "type": 0,
+        "value": "Next"
+      }
+    ],
+    "qualityPaginationPrevious": [
+      {
+        "type": 0,
+        "value": "Previous"
+      }
+    ],
+    "quotaDetailLoadError": [
+      {
+        "type": 0,
+        "value": "Unable to load quota recommendation details."
+      }
+    ],
+    "quotaDetailTitle": [
+      {
+        "type": 0,
+        "value": "ResourceQuota recommendation"
+      }
+    ],
+    "quotaExplanationBaseCpu": [
+      {
+        "type": 0,
+        "value": "Base CPU"
+      }
+    ],
+    "quotaExplanationContainerCpuSum": [
+      {
+        "type": 0,
+        "value": "Container CPU sum"
+      }
+    ],
+    "quotaExplanationContainerMemSum": [
+      {
+        "type": 0,
+        "value": "Container memory sum"
+      }
+    ],
+    "quotaExplanationHeadroom": [
+      {
+        "type": 0,
+        "value": "Headroom"
+      }
+    ],
+    "quotaExplanationMaxUtilization": [
+      {
+        "type": 0,
+        "value": "Max utilization"
+      }
+    ],
+    "quotaExplanationNsQuotaCpuSum": [
+      {
+        "type": 0,
+        "value": "Namespace quota CPU sum"
+      }
+    ],
+    "quotaExplanationNsQuotaMemSum": [
+      {
+        "type": 0,
+        "value": "Namespace quota memory sum"
+      }
+    ],
+    "quotaExplanationReasonOptimal": [
+      {
+        "type": 0,
+        "value": "Current resource utilization ("
+      },
+      {
+        "type": 1,
+        "value": "utilization"
+      },
+      {
+        "type": 0,
+        "value": ") is within an acceptable range of the quota hard limit. No changes are recommended at this time."
+      }
+    ],
+    "quotaExplanationReasonRaise": [
+      {
+        "type": 0,
+        "value": "Current resource utilization ("
+      },
+      {
+        "type": 1,
+        "value": "utilization"
+      },
+      {
+        "type": 0,
+        "value": ") is approaching or exceeding the quota hard limit. Workloads may be throttled or fail to schedule. Raising the quota provides adequate headroom based on observed usage patterns."
+      }
+    ],
+    "quotaExplanationReasonTighten": [
+      {
+        "type": 0,
+        "value": "Current resource utilization ("
+      },
+      {
+        "type": 1,
+        "value": "utilization"
+      },
+      {
+        "type": 0,
+        "value": ") is well below the quota hard limit. The quota can be safely reduced to match observed container resource recommendations (plus "
+      },
+      {
+        "type": 1,
+        "value": "headroom"
+      },
+      {
+        "type": 0,
+        "value": " headroom), freeing capacity for other namespaces."
+      }
+    ],
+    "quotaExplanationSignalCpu": [
+      {
+        "type": 0,
+        "value": "Signal C CPU used"
+      }
+    ],
+    "quotaExplanationTechnicalDetails": [
+      {
+        "type": 0,
+        "value": "Technical details"
+      }
+    ],
+    "quotaExplanationTitle": [
+      {
+        "type": 0,
+        "value": "Why this recommendation"
+      }
+    ],
+    "quotaHardLimit": [
+      {
+        "type": 0,
+        "value": "Hard limit"
+      }
+    ],
+    "quotaHistoryEmpty": [
+      {
+        "type": 0,
+        "value": "No historical data is available yet for this quota recommendation."
+      }
+    ],
+    "quotaHistorySectionTitle": [
+      {
+        "type": 0,
+        "value": "Historical trends"
+      }
+    ],
+    "quotaHistoryUtilization": [
+      {
+        "type": 0,
+        "value": "Utilization"
+      }
+    ],
+    "quotaHistoryUtilizationTitle": [
+      {
+        "type": 0,
+        "value": "Utilization over time"
+      }
+    ],
+    "quotaMaxUtilization": [
+      {
+        "type": 0,
+        "value": "Max utilization"
+      }
+    ],
+    "quotaName": [
+      {
+        "type": 0,
+        "value": "ResourceQuota"
+      }
+    ],
+    "quotaNamespaceCount": [
+      {
+        "type": 1,
+        "value": "count"
+      },
+      {
+        "type": 0,
+        "value": " namespaces"
+      }
+    ],
+    "quotaNamespaces": [
+      {
+        "type": 0,
+        "value": "Namespaces"
+      }
+    ],
+    "quotaRecommendationTypeNone": [
+      {
+        "type": 0,
+        "value": "None"
+      }
+    ],
+    "quotaRecommendationTypeOptimal": [
+      {
+        "type": 0,
+        "value": "Optimal"
+      }
+    ],
+    "quotaRecommendationTypeRaise": [
+      {
+        "type": 0,
+        "value": "Raise"
+      }
+    ],
+    "quotaRecommendationTypeTighten": [
+      {
+        "type": 0,
+        "value": "Tighten"
+      }
+    ],
+    "quotaRecommended": [
+      {
+        "type": 0,
+        "value": "Recommended"
+      }
+    ],
+    "quotaResourceBreakdown": [
+      {
+        "type": 0,
+        "value": "Quota resources"
+      }
+    ],
+    "quotaResourceCpuRequest": [
+      {
+        "type": 0,
+        "value": "CPU request"
+      }
+    ],
+    "quotaResourceDimension": [
+      {
+        "type": 0,
+        "value": "Resource"
+      }
+    ],
+    "quotaResourceMemoryRequest": [
+      {
+        "type": 0,
+        "value": "Memory request"
+      }
+    ],
+    "quotaResourcePods": [
+      {
+        "type": 0,
+        "value": "Pods"
+      }
+    ],
+    "quotaResourceStorageRequest": [
+      {
+        "type": 0,
+        "value": "Storage request"
+      }
+    ],
+    "quotaRiskLevel": [
+      {
+        "type": 0,
+        "value": "Risk level"
+      }
+    ],
+    "quotaRiskLevelHigh": [
+      {
+        "type": 0,
+        "value": "High"
+      }
+    ],
+    "quotaRiskLevelLow": [
+      {
+        "type": 0,
+        "value": "Low"
+      }
+    ],
+    "quotaRiskLevelMedium": [
+      {
+        "type": 0,
+        "value": "Medium"
+      }
+    ],
+    "quotaRiskLevelNone": [
+      {
+        "type": 0,
+        "value": "None"
+      }
+    ],
+    "quotaSubCluster": [
+      {
+        "type": 0,
+        "value": "ClusterResourceQuota"
+      }
+    ],
+    "quotaSubNamespace": [
+      {
+        "type": 0,
+        "value": "Namespace ResourceQuota"
+      }
+    ],
+    "quotaUsed": [
+      {
+        "type": 0,
+        "value": "Used"
+      }
+    ],
+    "readOnlyPermissions": [
+      {
+        "type": 0,
+        "value": "You have read only permissions"
+      }
+    ],
+    "recommendationTermWindowDays": [
+      {
+        "type": 0,
+        "value": "Last "
+      },
+      {
+        "type": 2,
+        "value": "windowDays",
+        "style": null
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 6,
+        "value": "windowDays",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 0,
+                "value": "day"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "days"
+              }
+            ]
           }
         },
-        "type": 5,
-        "value": "value"
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "recommended": [
+      {
+        "type": 0,
+        "value": "Recommended"
       }
     ],
     "recommendedConfiguration": [
       {
         "type": 0,
         "value": "Recommended configuration"
+      }
+    ],
+    "recommendedConfigurationTooltip": [
+      {
+        "type": 0,
+        "value": "Recommended values based on continuous 24/7 workload analysis"
       }
     ],
     "recommendedLimit": [
@@ -1748,10 +5385,208 @@
         "value": ")"
       }
     ],
+    "replicaCount": [
+      {
+        "type": 0,
+        "value": "Replicas"
+      }
+    ],
+    "replicaNoDataTooltip": [
+      {
+        "type": 0,
+        "value": "Not reported by the metrics operator. This value may be managed by an HPA or not available for this workload."
+      }
+    ],
+    "replicaOptimizationConfidenceHigh": [
+      {
+        "type": 0,
+        "value": "High confidence"
+      }
+    ],
+    "replicaOptimizationConfidenceLow": [
+      {
+        "type": 0,
+        "value": "Low confidence"
+      }
+    ],
+    "replicaOptimizationConfidenceMedium": [
+      {
+        "type": 0,
+        "value": "Medium confidence"
+      }
+    ],
+    "replicaOptimizationOptimal": [
+      {
+        "type": 0,
+        "value": "Optimal"
+      }
+    ],
+    "replicaOptimizationRecommended": [
+      {
+        "type": 6,
+        "value": "recommended",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " replica"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 7
+              },
+              {
+                "type": 0,
+                "value": " replicas"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "replicaOptimizationReduceBy": [
+      {
+        "type": 0,
+        "value": "Reduce by "
+      },
+      {
+        "type": 1,
+        "value": "count"
+      }
+    ],
+    "replicaOptimizationScaleUp": [
+      {
+        "type": 0,
+        "value": "Scale up by "
+      },
+      {
+        "type": 1,
+        "value": "count"
+      }
+    ],
+    "replicaOptimizationTitle": [
+      {
+        "type": 0,
+        "value": "Replica recommendation"
+      }
+    ],
+    "replicaValues": [
+      {
+        "type": 0,
+        "value": "available "
+      },
+      {
+        "type": 1,
+        "value": "available"
+      },
+      {
+        "type": 0,
+        "value": " / min "
+      },
+      {
+        "type": 1,
+        "value": "min"
+      },
+      {
+        "type": 0,
+        "value": " / max "
+      },
+      {
+        "type": 1,
+        "value": "max"
+      },
+      {
+        "type": 0,
+        "value": " / desired "
+      },
+      {
+        "type": 1,
+        "value": "desired"
+      }
+    ],
     "request": [
       {
         "type": 0,
         "value": "Request"
+      }
+    ],
+    "savingsEstimatedMonthly": [
+      {
+        "type": 0,
+        "value": "Estimated monthly savings"
+      }
+    ],
+    "savingsNoDataTooltip": [
+      {
+        "type": 0,
+        "value": "No cost data available"
+      }
+    ],
+    "savingsNotAvailable": [
+      {
+        "type": 0,
+        "value": "—"
+      }
+    ],
+    "savingsWaterfallAriaDesc": [
+      {
+        "type": 0,
+        "value": "Horizontal bar chart showing potential monthly savings broken down by optimization category"
+      }
+    ],
+    "savingsWaterfallEmpty": [
+      {
+        "type": 0,
+        "value": "No savings data available. Configure cost rates to see potential savings by category."
+      }
+    ],
+    "savingsWaterfallError": [
+      {
+        "type": 0,
+        "value": "Unable to load savings data"
+      }
+    ],
+    "savingsWaterfallSubtitle": [
+      {
+        "type": 0,
+        "value": "Total estimated: "
+      },
+      {
+        "type": 1,
+        "value": "total"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 1,
+        "value": "currency"
+      },
+      {
+        "type": 0,
+        "value": "/month"
+      }
+    ],
+    "savingsWaterfallTitle": [
+      {
+        "type": 0,
+        "value": "Potential Savings by Category"
+      }
+    ],
+    "selectClearAriaLabel": [
+      {
+        "type": 0,
+        "value": "Clear input value"
       }
     ],
     "selectableTableAriaLabel": [
@@ -1770,6 +5605,16 @@
       {
         "type": 0,
         "value": "Selectable table row"
+      }
+    ],
+    "selected": [
+      {
+        "type": 1,
+        "value": "value"
+      },
+      {
+        "type": 0,
+        "value": " selected"
       }
     ],
     "settingsErrorDesc": [
@@ -1802,10 +5647,194 @@
         "value": "dateRange"
       }
     ],
+    "snapshotAgeDays": [
+      {
+        "type": 0,
+        "value": "Age (days)"
+      }
+    ],
+    "snapshotClassificationActive": [
+      {
+        "type": 0,
+        "value": "Active"
+      }
+    ],
+    "snapshotClassificationManaged": [
+      {
+        "type": 0,
+        "value": "Managed"
+      }
+    ],
+    "snapshotClassificationNeverRestored": [
+      {
+        "type": 0,
+        "value": "Never restored"
+      }
+    ],
+    "snapshotClassificationOrphaned": [
+      {
+        "type": 0,
+        "value": "Orphaned"
+      }
+    ],
+    "snapshotClassificationRedundant": [
+      {
+        "type": 0,
+        "value": "Redundant"
+      }
+    ],
+    "snapshotClassificationStale": [
+      {
+        "type": 0,
+        "value": "Stale"
+      }
+    ],
+    "snapshotDetailTitle": [
+      {
+        "type": 0,
+        "value": "Snapshot details"
+      }
+    ],
+    "snapshotManagedBy": [
+      {
+        "type": 0,
+        "value": "Managed by"
+      }
+    ],
+    "snapshotSourcePvcMissing": [
+      {
+        "type": 0,
+        "value": "The source PVC no longer exists in this namespace."
+      }
+    ],
+    "snapshotViewSourcePvc": [
+      {
+        "type": 0,
+        "value": "View source PVC recommendations"
+      }
+    ],
+    "sourcePvc": [
+      {
+        "type": 0,
+        "value": "Source PVC"
+      }
+    ],
+    "storageGroupBy": [
+      {
+        "type": 0,
+        "value": "Group by"
+      }
+    ],
+    "storageGroupByCluster": [
+      {
+        "type": 0,
+        "value": "Cluster"
+      }
+    ],
+    "storageGroupByNamespace": [
+      {
+        "type": 0,
+        "value": "Namespace"
+      }
+    ],
+    "storageGroupByNode": [
+      {
+        "type": 0,
+        "value": "Node"
+      }
+    ],
+    "storageGroupByNone": [
+      {
+        "type": 0,
+        "value": "None"
+      }
+    ],
+    "storageGroupByProject": [
+      {
+        "type": 0,
+        "value": "Project"
+      }
+    ],
+    "storageRecommendationCount": [
+      {
+        "type": 0,
+        "value": "Recommendations"
+      }
+    ],
+    "storageSubPvc": [
+      {
+        "type": 0,
+        "value": "PVC"
+      }
+    ],
+    "storageSubSnapshot": [
+      {
+        "type": 0,
+        "value": "Snapshots"
+      }
+    ],
+    "storageTotalCapacity": [
+      {
+        "type": 0,
+        "value": "Total capacity"
+      }
+    ],
+    "storageTotalRestoreSize": [
+      {
+        "type": 0,
+        "value": "Total restore size"
+      }
+    ],
     "suggestions": [
       {
         "type": 0,
         "value": "Suggestions"
+      }
+    ],
+    "toolBarBulkSelectAll": [
+      {
+        "type": 0,
+        "value": "Select all ("
+      },
+      {
+        "type": 1,
+        "value": "value"
+      },
+      {
+        "type": 0,
+        "value": " items)"
+      }
+    ],
+    "toolBarBulkSelectAriaDeselect": [
+      {
+        "type": 0,
+        "value": "Deselect all items"
+      }
+    ],
+    "toolBarBulkSelectAriaSelect": [
+      {
+        "type": 0,
+        "value": "Select all items"
+      }
+    ],
+    "toolBarBulkSelectNone": [
+      {
+        "type": 0,
+        "value": "Select none (0 items)"
+      }
+    ],
+    "toolBarBulkSelectPage": [
+      {
+        "type": 0,
+        "value": "Select page ("
+      },
+      {
+        "type": 1,
+        "value": "value"
+      },
+      {
+        "type": 0,
+        "value": " items)"
       }
     ],
     "typeaheadAriaClear": [
@@ -1816,6 +5845,8 @@
     ],
     "unitTooltips": [
       {
+        "type": 5,
+        "value": "units",
         "options": {
           "byte_ms": {
             "value": [
@@ -1937,14 +5968,6 @@
               }
             ]
           },
-          "other": {
-            "value": [
-              {
-                "type": 1,
-                "value": "value"
-              }
-            ]
-          },
           "vm_hours": {
             "value": [
               {
@@ -1956,14 +5979,22 @@
                 "value": " VM-hours"
               }
             ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "value"
+              }
+            ]
           }
-        },
-        "type": 5,
-        "value": "units"
+        }
       }
     ],
     "units": [
       {
+        "type": 5,
+        "value": "units",
         "options": {
           "bytes": {
             "value": [
@@ -2029,14 +6060,6 @@
               }
             ]
           },
-          "m": {
-            "value": [
-              {
-                "type": 0,
-                "value": "m"
-              }
-            ]
-          },
           "mi": {
             "value": [
               {
@@ -2053,6 +6076,14 @@
               }
             ]
           },
+          "m": {
+            "value": [
+              {
+                "type": 0,
+                "value": "m"
+              }
+            ]
+          },
           "millicores": {
             "value": [
               {
@@ -2064,13 +6095,13 @@
           "other": {
             "value": []
           }
-        },
-        "type": 5,
-        "value": "units"
+        }
       }
     ],
     "unitsK8": [
       {
+        "type": 5,
+        "value": "units",
         "options": {
           "bytes": {
             "value": [
@@ -2131,14 +6162,6 @@
               }
             ]
           },
-          "m": {
-            "value": [
-              {
-                "type": 0,
-                "value": "m"
-              }
-            ]
-          },
           "mi": {
             "value": [
               {
@@ -2155,6 +6178,14 @@
               }
             ]
           },
+          "m": {
+            "value": [
+              {
+                "type": 0,
+                "value": "m"
+              }
+            ]
+          },
           "millicores": {
             "value": [
               {
@@ -2166,9 +6197,7 @@
           "other": {
             "value": []
           }
-        },
-        "type": 5,
-        "value": "units"
+        }
       }
     ],
     "usage": [
@@ -2191,6 +6220,968 @@
         "value": "units"
       }
     ],
+    "visualInsights": [
+      {
+        "type": 0,
+        "value": "Visual Insights"
+      }
+    ],
+    "visualInsightsCpuThrottleEmpty": [
+      {
+        "type": 0,
+        "value": "No CPU throttling detected"
+      }
+    ],
+    "visualInsightsCpuThrottleMax": [
+      {
+        "type": 0,
+        "value": "Throttle (max)"
+      }
+    ],
+    "visualInsightsCpuThrottleP95": [
+      {
+        "type": 0,
+        "value": "Throttle (p95)"
+      }
+    ],
+    "visualInsightsCpuThrottleTrend": [
+      {
+        "type": 0,
+        "value": "CPU Throttle Trend"
+      }
+    ],
+    "visualInsightsCpuUsageP95": [
+      {
+        "type": 0,
+        "value": "CPU Usage (p95)"
+      }
+    ],
+    "visualInsightsGpuPeakHoursRadarTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours GPU subsystem utilization"
+      }
+    ],
+    "visualInsightsGpuPeakHoursSectionTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours GPU utilization"
+      }
+    ],
+    "visualInsightsGpuRadarAxisDram": [
+      {
+        "type": 0,
+        "value": "DRAM Bandwidth"
+      }
+    ],
+    "visualInsightsGpuRadarAxisSm": [
+      {
+        "type": 0,
+        "value": "SM Activity"
+      }
+    ],
+    "visualInsightsGpuRadarAxisTensor": [
+      {
+        "type": 0,
+        "value": "Tensor Core"
+      }
+    ],
+    "visualInsightsGpuRadarAxisVram": [
+      {
+        "type": 0,
+        "value": "VRAM Usage"
+      }
+    ],
+    "visualInsightsGpuRadarDesc": [
+      {
+        "type": 0,
+        "value": "Radar chart showing SM activity, tensor core activity, DRAM bandwidth, and VRAM usage as percentages"
+      }
+    ],
+    "visualInsightsGpuRadarSubsystem": [
+      {
+        "type": 0,
+        "value": "Subsystem"
+      }
+    ],
+    "visualInsightsGpuRadarTitle": [
+      {
+        "type": 0,
+        "value": "GPU Subsystem Utilization"
+      }
+    ],
+    "visualInsightsGpuRadarUtilization": [
+      {
+        "type": 0,
+        "value": "Utilization"
+      }
+    ],
+    "visualInsightsGpuSectionTitle": [
+      {
+        "type": 0,
+        "value": "Visual Insights"
+      }
+    ],
+    "visualInsightsHeatmapAccessCaption": [
+      {
+        "type": 1,
+        "value": "entity"
+      },
+      {
+        "type": 0,
+        "value": " hourly "
+      },
+      {
+        "type": 1,
+        "value": "metric"
+      },
+      {
+        "type": 0,
+        "value": " data"
+      }
+    ],
+    "visualInsightsHeatmapAccessDay": [
+      {
+        "type": 0,
+        "value": "Day"
+      }
+    ],
+    "visualInsightsHeatmapAccessHour": [
+      {
+        "type": 0,
+        "value": "Hour"
+      }
+    ],
+    "visualInsightsHeatmapAccessValue": [
+      {
+        "type": 0,
+        "value": "Value"
+      }
+    ],
+    "visualInsightsHeatmapTooltip": [
+      {
+        "type": 1,
+        "value": "dayOfWeek"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 1,
+        "value": "hour"
+      },
+      {
+        "type": 0,
+        "value": ":00 – "
+      },
+      {
+        "type": 1,
+        "value": "value"
+      },
+      {
+        "type": 0,
+        "value": " "
+      },
+      {
+        "type": 1,
+        "value": "unit"
+      }
+    ],
+    "visualInsightsNodeActivityHeatmap": [
+      {
+        "type": 0,
+        "value": "Activity Heatmap"
+      }
+    ],
+    "visualInsightsNodeActivityHeatmapDesc": [
+      {
+        "type": 0,
+        "value": "Hour-of-day × day-of-week CPU utilization showing workload patterns"
+      }
+    ],
+    "visualInsightsNodeCpuTrendDesc": [
+      {
+        "type": 0,
+        "value": "Daily CPU utilization as a percentage of allocatable capacity over the selected date range"
+      }
+    ],
+    "visualInsightsNodeCpuTrendTitle": [
+      {
+        "type": 0,
+        "value": "CPU Utilization Trend"
+      }
+    ],
+    "visualInsightsNodeMemoryTrendDesc": [
+      {
+        "type": 0,
+        "value": "Daily memory utilization as a percentage of allocatable capacity over the selected date range"
+      }
+    ],
+    "visualInsightsNodeMemoryTrendTitle": [
+      {
+        "type": 0,
+        "value": "Memory Utilization Trend"
+      }
+    ],
+    "visualInsightsNodePeakHoursCpuDesc": [
+      {
+        "type": 0,
+        "value": "Daily P50 and P95 CPU usage in cores during the office window, with the Peak hours recommendation"
+      }
+    ],
+    "visualInsightsNodePeakHoursCpuTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours CPU usage"
+      }
+    ],
+    "visualInsightsNodePeakHoursMemoryDesc": [
+      {
+        "type": 0,
+        "value": "Daily P50 and P95 memory usage in GiB during the office window, with the Peak hours recommendation"
+      }
+    ],
+    "visualInsightsNodePeakHoursMemoryTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours memory usage"
+      }
+    ],
+    "visualInsightsNodePodHeadroomDataAsOf": [
+      {
+        "type": 0,
+        "value": "Data as of "
+      },
+      {
+        "type": 1,
+        "value": "date"
+      }
+    ],
+    "visualInsightsNodePodHeadroomDesc": [
+      {
+        "type": 0,
+        "value": "Current pod count as a percentage of node pod capacity"
+      }
+    ],
+    "visualInsightsNodePodHeadroomScheduled": [
+      {
+        "type": 1,
+        "value": "percent"
+      },
+      {
+        "type": 0,
+        "value": "% scheduled"
+      }
+    ],
+    "visualInsightsNodePodHeadroomTitle": [
+      {
+        "type": 0,
+        "value": "Pod Scheduling Headroom"
+      }
+    ],
+    "visualInsightsNodeRequestGapAllocatable": [
+      {
+        "type": 0,
+        "value": "Allocatable"
+      }
+    ],
+    "visualInsightsNodeRequestGapCpuTitle": [
+      {
+        "type": 0,
+        "value": "CPU Request vs Usage"
+      }
+    ],
+    "visualInsightsNodeRequestGapDesc": [
+      {
+        "type": 0,
+        "value": "Daily aggregate requests compared to P95 usage, as a percentage of allocatable capacity. The gap indicates overcommitted resources."
+      }
+    ],
+    "visualInsightsNodeRequestGapMemTitle": [
+      {
+        "type": 0,
+        "value": "Memory Request vs Usage"
+      }
+    ],
+    "visualInsightsNodeRequestGapRequest": [
+      {
+        "type": 0,
+        "value": "Requests"
+      }
+    ],
+    "visualInsightsNodeRequestGapUsage": [
+      {
+        "type": 0,
+        "value": "P95 usage"
+      }
+    ],
+    "visualInsightsNodeTrendMax": [
+      {
+        "type": 0,
+        "value": "Max utilization"
+      }
+    ],
+    "visualInsightsNodeTrendP50": [
+      {
+        "type": 0,
+        "value": "P50 utilization"
+      }
+    ],
+    "visualInsightsNodeTrendP95": [
+      {
+        "type": 0,
+        "value": "P95 utilization"
+      }
+    ],
+    "visualInsightsNodeTrendThreshold": [
+      {
+        "type": 0,
+        "value": "Target utilization ("
+      },
+      {
+        "type": 1,
+        "value": "pct"
+      },
+      {
+        "type": 0,
+        "value": "%)"
+      }
+    ],
+    "visualInsightsOomTimeline": [
+      {
+        "type": 0,
+        "value": "OOM Event Timeline"
+      }
+    ],
+    "visualInsightsOomTimelineEmpty": [
+      {
+        "type": 0,
+        "value": "No OOM events detected in this period"
+      }
+    ],
+    "visualInsightsOomTimelineError": [
+      {
+        "type": 0,
+        "value": "Could not load OOM event data"
+      }
+    ],
+    "visualInsightsOomTimelineTooltip": [
+      {
+        "type": 1,
+        "value": "date"
+      },
+      {
+        "type": 0,
+        "value": ": "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " OOM kill"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " OOM kills"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "visualInsightsPeakHoursChartCaption": [
+      {
+        "type": 0,
+        "value": "This series excludes hours outside the office window, including overnight windows."
+      }
+    ],
+    "visualInsightsPeakHoursP50Usage": [
+      {
+        "type": 0,
+        "value": "P50 usage"
+      }
+    ],
+    "visualInsightsPeakHoursSectionTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours usage"
+      }
+    ],
+    "visualInsightsPvcUtilizationDataAsOf": [
+      {
+        "type": 0,
+        "value": "Data as of "
+      },
+      {
+        "type": 1,
+        "value": "date"
+      }
+    ],
+    "visualInsightsPvcUtilizationDesc": [
+      {
+        "type": 0,
+        "value": "Current PVC usage as a percentage of provisioned capacity"
+      }
+    ],
+    "visualInsightsPvcUtilizationTitle": [
+      {
+        "type": 0,
+        "value": "PVC Utilization"
+      }
+    ],
+    "visualInsightsPvcUtilizationUsed": [
+      {
+        "type": 1,
+        "value": "percent"
+      },
+      {
+        "type": 0,
+        "value": "% used"
+      }
+    ],
+    "visualInsightsQuotaTrendCpuDesc": [
+      {
+        "type": 0,
+        "value": "Daily CPU request quota hard limit vs actual usage in millicores"
+      }
+    ],
+    "visualInsightsQuotaTrendCpuTitle": [
+      {
+        "type": 0,
+        "value": "CPU Request"
+      }
+    ],
+    "visualInsightsQuotaTrendEmpty": [
+      {
+        "type": 0,
+        "value": "No quota trend data available for this period"
+      }
+    ],
+    "visualInsightsQuotaTrendError": [
+      {
+        "type": 0,
+        "value": "Unable to load quota trend data"
+      }
+    ],
+    "visualInsightsQuotaTrendHardLimit": [
+      {
+        "type": 0,
+        "value": "Hard limit"
+      }
+    ],
+    "visualInsightsQuotaTrendMemoryDesc": [
+      {
+        "type": 0,
+        "value": "Daily memory request quota hard limit vs actual usage"
+      }
+    ],
+    "visualInsightsQuotaTrendMemoryTitle": [
+      {
+        "type": 0,
+        "value": "Memory Request"
+      }
+    ],
+    "visualInsightsQuotaTrendTitle": [
+      {
+        "type": 0,
+        "value": "Quota Headroom Trend"
+      }
+    ],
+    "visualInsightsQuotaTrendUsed": [
+      {
+        "type": 0,
+        "value": "Used"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistribution": [
+      {
+        "type": 0,
+        "value": "Snapshot Age Distribution"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionBucketHeader": [
+      {
+        "type": 0,
+        "value": "Age Range"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionCountHeader": [
+      {
+        "type": 0,
+        "value": "Count"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionDesc": [
+      {
+        "type": 0,
+        "value": "Distribution of volume snapshots by age in days"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionEmpty": [
+      {
+        "type": 0,
+        "value": "No snapshot data available"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionError": [
+      {
+        "type": 0,
+        "value": "Unable to load snapshot age distribution"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionTooltip": [
+      {
+        "type": 1,
+        "value": "label"
+      },
+      {
+        "type": 0,
+        "value": ": "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " snapshot"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " snapshots"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "visualInsightsSnapshotAgeDistributionYAxis": [
+      {
+        "type": 0,
+        "value": "Snapshot Count"
+      }
+    ],
+    "visualInsightsSnapshotCostByType": [
+      {
+        "type": 0,
+        "value": "Snapshot Cost by Type"
+      }
+    ],
+    "visualInsightsSnapshotCostByTypeDesc": [
+      {
+        "type": 0,
+        "value": "Proportional breakdown of snapshot storage cost by recommendation type"
+      }
+    ],
+    "visualInsightsSnapshotCostByTypeEmpty": [
+      {
+        "type": 0,
+        "value": "No snapshot cost data available"
+      }
+    ],
+    "visualInsightsSnapshotCostByTypeError": [
+      {
+        "type": 0,
+        "value": "Unable to load snapshot cost data"
+      }
+    ],
+    "visualInsightsSnapshotCostByTypeTooltip": [
+      {
+        "type": 1,
+        "value": "type"
+      },
+      {
+        "type": 0,
+        "value": ": "
+      },
+      {
+        "type": 1,
+        "value": "cost"
+      },
+      {
+        "type": 0,
+        "value": " ("
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " snapshot"
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 1,
+                "value": "count"
+              },
+              {
+                "type": 0,
+                "value": " snapshots"
+              }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": ")"
+      }
+    ],
+    "visualInsightsVmActivityHeatmap": [
+      {
+        "type": 0,
+        "value": "Activity Heatmap"
+      }
+    ],
+    "visualInsightsVmActivityHeatmapDesc": [
+      {
+        "type": 0,
+        "value": "Hour-of-day × day-of-week CPU utilization revealing idle periods"
+      }
+    ],
+    "visualInsightsVmActivityHeatmapEmpty": [
+      {
+        "type": 0,
+        "value": "No hourly activity data available. Hourly granularity requires live metric collection from the cluster operator and is not included in historical data imports."
+      }
+    ],
+    "visualInsightsVmCpuTrendDesc": [
+      {
+        "type": 0,
+        "value": "Daily p95 CPU usage in cores with recommended threshold over the observation window"
+      }
+    ],
+    "visualInsightsVmCpuTrendTitle": [
+      {
+        "type": 0,
+        "value": "CPU Utilization Trend"
+      }
+    ],
+    "visualInsightsVmDiskIo": [
+      {
+        "type": 0,
+        "value": "Disk I/O Trends"
+      }
+    ],
+    "visualInsightsVmIoEmpty": [
+      {
+        "type": 0,
+        "value": "No I/O data available for this period"
+      }
+    ],
+    "visualInsightsVmIoRead": [
+      {
+        "type": 0,
+        "value": "Read"
+      }
+    ],
+    "visualInsightsVmIoWrite": [
+      {
+        "type": 0,
+        "value": "Write"
+      }
+    ],
+    "visualInsightsVmIopsDesc": [
+      {
+        "type": 0,
+        "value": "Daily p95 disk read and write IOPS over the observation period"
+      }
+    ],
+    "visualInsightsVmIopsTitle": [
+      {
+        "type": 0,
+        "value": "IOPS (p95)"
+      }
+    ],
+    "visualInsightsVmMemoryTrendDesc": [
+      {
+        "type": 0,
+        "value": "Daily p95 memory usage in GiB with recommended threshold over the observation window"
+      }
+    ],
+    "visualInsightsVmMemoryTrendTitle": [
+      {
+        "type": 0,
+        "value": "Memory Utilization Trend"
+      }
+    ],
+    "visualInsightsVmPeakHoursCpuTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours CPU usage"
+      }
+    ],
+    "visualInsightsVmPeakHoursMemoryTitle": [
+      {
+        "type": 0,
+        "value": "Peak hours memory usage"
+      }
+    ],
+    "visualInsightsVmSizingDesc": [
+      {
+        "type": 0,
+        "value": "Comparison of current vs recommended vCPU and memory allocation"
+      }
+    ],
+    "visualInsightsVmSizingMemoryGib": [
+      {
+        "type": 0,
+        "value": "Memory GiB"
+      }
+    ],
+    "visualInsightsVmSizingResourceMetric": [
+      {
+        "type": 0,
+        "value": "Resource Metric"
+      }
+    ],
+    "visualInsightsVmSizingSavings": [
+      {
+        "type": 0,
+        "value": "Estimated monthly savings: "
+      },
+      {
+        "type": 1,
+        "value": "amount"
+      },
+      {
+        "type": 0,
+        "value": " ("
+      },
+      {
+        "type": 1,
+        "value": "percent"
+      },
+      {
+        "type": 0,
+        "value": "% reduction)"
+      }
+    ],
+    "visualInsightsVmSizingTitle": [
+      {
+        "type": 0,
+        "value": "VM Resource Sizing"
+      }
+    ],
+    "visualInsightsVmSizingVcpu": [
+      {
+        "type": 0,
+        "value": "vCPU"
+      }
+    ],
+    "visualInsightsVmThroughputDesc": [
+      {
+        "type": 0,
+        "value": "Daily p95 disk read and write throughput over the observation period"
+      }
+    ],
+    "visualInsightsVmThroughputTitle": [
+      {
+        "type": 0,
+        "value": "Throughput (p95)"
+      }
+    ],
+    "visualInsightsVmTrendP95Usage": [
+      {
+        "type": 0,
+        "value": "P95 usage"
+      }
+    ],
+    "visualInsightsVmTrendRecommended": [
+      {
+        "type": 0,
+        "value": "Recommended"
+      }
+    ],
+    "visualInsightsVmUtilizationTrends": [
+      {
+        "type": 0,
+        "value": "Utilization Trends"
+      }
+    ],
+    "visualInsightsVramUtilizationDesc": [
+      {
+        "type": 0,
+        "value": "Peak GPU frame buffer usage as a percentage of total VRAM capacity"
+      }
+    ],
+    "visualInsightsVramUtilizationSubtitle": [
+      {
+        "type": 1,
+        "value": "usage"
+      },
+      {
+        "type": 0,
+        "value": " / "
+      },
+      {
+        "type": 1,
+        "value": "capacity"
+      },
+      {
+        "type": 0,
+        "value": " MiB"
+      }
+    ],
+    "visualInsightsVramUtilizationTitle": [
+      {
+        "type": 0,
+        "value": "VRAM Utilization"
+      }
+    ],
+    "visualInsightsVramUtilizationUsed": [
+      {
+        "type": 1,
+        "value": "percent"
+      },
+      {
+        "type": 0,
+        "value": "% used"
+      }
+    ],
+    "vmFilterCategory": [
+      {
+        "type": 0,
+        "value": "Category"
+      }
+    ],
+    "vmFilterGuestOs": [
+      {
+        "type": 0,
+        "value": "Guest OS"
+      }
+    ],
+    "vmFilterIsAbandoned": [
+      {
+        "type": 0,
+        "value": "Is abandoned"
+      }
+    ],
+    "vmFilterIsIdle": [
+      {
+        "type": 0,
+        "value": "Is idle"
+      }
+    ],
+    "vmFilterIsNetworkBound": [
+      {
+        "type": 0,
+        "value": "Is network bound"
+      }
+    ],
+    "vmFilterIsOversized": [
+      {
+        "type": 0,
+        "value": "Is oversized"
+      }
+    ],
+    "vmFilterIsPowerOffCandidate": [
+      {
+        "type": 0,
+        "value": "Power-off candidate"
+      }
+    ],
+    "vmMetadataFlagsTitle": [
+      {
+        "type": 0,
+        "value": "VM classification flags"
+      }
+    ],
+    "vmStatusAbandoned": [
+      {
+        "type": 0,
+        "value": "Abandoned"
+      }
+    ],
+    "vmStatusIdle": [
+      {
+        "type": 0,
+        "value": "Idle"
+      }
+    ],
+    "vmStatusOk": [
+      {
+        "type": 0,
+        "value": "OK"
+      }
+    ],
+    "vmStatusOptimized": [
+      {
+        "type": 0,
+        "value": "Optimized"
+      }
+    ],
+    "vmStatusOversized": [
+      {
+        "type": 0,
+        "value": "Oversized"
+      }
+    ],
+    "vmStatusPowerOff": [
+      {
+        "type": 0,
+        "value": "Power-off candidate"
+      }
+    ],
+    "vmStatusUndersized": [
+      {
+        "type": 0,
+        "value": "Undersized"
+      }
+    ],
+    "wasteEstimatedMonthly": [
+      {
+        "type": 0,
+        "value": "Estimated monthly waste"
+      }
+    ],
     "welcomeInfo": [
       {
         "type": 0,
@@ -2205,6 +7196,12 @@
       {
         "type": 0,
         "value": "Cost Management ROS UI"
+      }
+    ],
+    "yes": [
+      {
+        "type": 0,
+        "value": "Yes"
       }
     ]
   }

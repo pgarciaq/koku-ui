@@ -1,3 +1,11 @@
 export * from './optimizationsContainersTable';
+export * from './optimizationsHcpTable';
+export * from './optimizationsNamespacesTable';
+export * from './optimizationsNodesTable';
 export * from './optimizationsProjectsTable';
-export { default as OptimizationsTable } from './optimizationsTable';
+export * from './optimizationsPvcsTable';
+export * from './optimizationsSnapshotsTable';
+export * from './optimizationsQuotasTable';
+export * from './optimizationsClusterQuotasTable';
+export * from './optimizationsVmsTable';
+export * from './optimizationsGpuTable';

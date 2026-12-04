@@ -8,7 +8,7 @@ import React from 'react';
 import type { WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { Link } from 'react-router-dom';
-import { routes } from 'routes';
+import { routePaths } from 'routePaths';
 import { DataTable } from 'routes/components/dataTable';
 import { styles } from 'routes/components/dataTable/dataTable.styles';
 import { EmptyValueState } from 'routes/components/state/emptyValueState';
@@ -146,7 +146,8 @@ class DetailsTableBase extends React.Component<DetailsTableProps, DetailsTableSt
       ) : (
         <Link
           to={getBreakdownPath({
-            basePath: formatPath(routes.azureBreakdown.path),
+            basePath: formatPath(routePaths.azureBreakdown.path),
+            breadcrumbPath,
             description: item.id,
             groupBy,
             id: item.id,
@@ -156,7 +157,6 @@ class DetailsTableBase extends React.Component<DetailsTableProps, DetailsTableSt
             ...(router?.location?.state || {}),
             detailsState: {
               ...(query || {}),
-              breadcrumbPath,
             },
           }}
         >
