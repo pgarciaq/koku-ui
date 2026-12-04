@@ -170,11 +170,9 @@ const SnapshotSettingsPage: React.FC = () => {
 
   const handleAutoRateChange = (_event: React.FormEvent<HTMLInputElement>, checked: boolean) => {
     setAutoRate(checked);
-    if (checked) {
-      setRateError(undefined);
-    } else if (rateInput.trim() !== '') {
-      setRateError(validateRate(rateInput));
-    }
+    // Turning Auto off commits the input as the org rate, so an empty field is
+    // an error now rather than `Number('') === 0` on save.
+    setRateError(checked ? undefined : validateRate(rateInput));
   };
 
   const hasValidationErrors = Object.values(validation).some(Boolean) || (!autoRate && rateError !== undefined);
@@ -293,7 +291,8 @@ const SnapshotSettingsPage: React.FC = () => {
                         fieldId={field.key}
                       >
                         <NumberInput
-                          id={field.key}
+                          inputProps={{ id: field.key }}
+                          inputAriaLabel={intl.formatMessage(messages[field.label])}
                           value={formState[field.key]}
                           min={field.min}
                           max={field.max}

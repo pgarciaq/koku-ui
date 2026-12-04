@@ -123,6 +123,25 @@ describe('SnapshotSettingsPage', () => {
     expect(mockClearRate).not.toHaveBeenCalled();
   });
 
+  it('blocks saving an empty rate when Auto is off', async () => {
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalled();
+    });
+
+    // Make the form dirty first, so the Save button's state below reflects the
+    // rate validation rather than "no changes".
+    fireEvent.change(screen.getByLabelText('Stale after (days)'), { target: { value: '91' } });
+    const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(false);
+
+    fireEvent.click(screen.getByLabelText("Use each cluster's cost-model storage rate"));
+    // Auto off commits the input as the org rate; an empty field must not be
+    // sent as Number('') === 0.
+    expect(screen.getByText('Enter a rate, or turn on Auto.')).toBeTruthy();
+    expect(save.disabled).toBe(true);
+  });
+
   it('disables the rate controls when the environment locks the rate', async () => {
     mockFetch.mockResolvedValue({
       data: {
