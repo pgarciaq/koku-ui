@@ -1,11 +1,21 @@
-import { Button, PageSection, Tab, Tabs, TabTitleText, Tooltip } from '@patternfly/react-core';
+import type { MenuToggleElement } from '@patternfly/react-core';
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownList,
+  MenuToggle,
+  PageSection,
+  Tab,
+  Tabs,
+  TabTitleText,
+} from '@patternfly/react-core';
 import { CogIcon } from '@patternfly/react-icons';
 import AsyncComponent from '@redhat-cloud-services/frontend-components/AsyncComponent';
 import { useIsEfficiencyToggleEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { routePaths } from 'routePaths';
 import type { ChromeComponentProps } from 'utils/chrome';
 import { withChrome } from 'utils/chrome';
@@ -34,8 +44,17 @@ type OptimizationsProps = OptimizationsOwnProps;
 
 const Optimizations: React.FC<OptimizationsProps> = () => {
   const intl = useIntl();
+  const navigate = useNavigate();
   const isEfficiencyToggleEnabled = useIsEfficiencyToggleEnabled();
   const { activeTabKey, setActiveTab } = useOptimizationsTabUrl();
+  const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
+
+  const handleSettingsSelect = (_event: React.MouseEvent | undefined, value: string | number | undefined) => {
+    setIsSettingsOpen(false);
+    if (typeof value === 'string') {
+      navigate(formatPath(value));
+    }
+  };
 
   const handleTabClick = (_event, tabIndex: number) => {
     setActiveTab(tabIndex);
@@ -54,13 +73,32 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
             }}
           >
             <AsyncComponent scope="costManagementRos" module="./OptimizationsDetailsTitle" />
-            <Tooltip content={intl.formatMessage(messages.optimizationsDecaySettings)}>
-              <Link to={formatPath(routePaths.optimizationsDecaySettings.path)}>
-                <Button variant="plain" aria-label={intl.formatMessage(messages.optimizationsDecaySettings)}>
+            <Dropdown
+              isOpen={isSettingsOpen}
+              onOpenChange={(isOpen: boolean) => setIsSettingsOpen(isOpen)}
+              onSelect={handleSettingsSelect}
+              popperProps={{ position: 'right' }}
+              toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="plain"
+                  onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                  isExpanded={isSettingsOpen}
+                  aria-label={intl.formatMessage(messages.optimizationsSettings)}
+                >
                   <CogIcon />
-                </Button>
-              </Link>
-            </Tooltip>
+                </MenuToggle>
+              )}
+            >
+              <DropdownList>
+                <DropdownItem value={routePaths.optimizationsDecaySettings.path}>
+                  {intl.formatMessage(messages.optimizationsDecaySettings)}
+                </DropdownItem>
+                <DropdownItem value={routePaths.optimizationsSnapshotSettings.path}>
+                  {intl.formatMessage(messages.optimizationsSnapshotSettings)}
+                </DropdownItem>
+              </DropdownList>
+            </Dropdown>
           </div>
           <div style={styles.tabs}>
             <Tabs activeKey={activeTabKey} onSelect={handleTabClick}>

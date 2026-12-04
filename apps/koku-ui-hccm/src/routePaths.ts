@@ -69,6 +69,9 @@ export const routePaths = {
   optimizationsDecaySettings: {
     path: '/optimizations/settings/decay',
   },
+  optimizationsSnapshotSettings: {
+    path: '/optimizations/settings/snapshot',
+  },
   optimizations: {
     path: '/optimizations',
   },

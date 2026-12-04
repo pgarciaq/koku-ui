@@ -28,6 +28,9 @@ const GcpDetails = lazy(() => import(/* webpackChunkName: "gcpDetails" */ 'route
 const OptimizationsDecaySettings = lazy(
   () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/decaySettings')
 );
+const OptimizationsSnapshotSettings = lazy(
+  () => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations/snapshotSettings')
+);
 const Optimizations = lazy(() => import(/* webpackChunkName: "recommendations" */ 'routes/optimizations'));
 const OcpBreakdown = lazy(() => import(/* webpackChunkName: "ocpBreakdown" */ 'routes/details/ocpBreakdown'));
 const OcpDetails = lazy(() => import(/* webpackChunkName: "ocpDetails" */ 'routes/details/ocpDetails'));
@@ -167,6 +170,10 @@ export const routes = {
   optimizationsDecaySettings: {
     element: userAccess(OptimizationsDecaySettings),
     ...routePaths.optimizationsDecaySettings,
+  },
+  optimizationsSnapshotSettings: {
+    element: userAccess(OptimizationsSnapshotSettings),
+    ...routePaths.optimizationsSnapshotSettings,
   },
   optimizations: {
     element: userAccess(Optimizations),

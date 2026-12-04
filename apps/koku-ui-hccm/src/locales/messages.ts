@@ -3528,6 +3528,16 @@ export default defineMessages({
     description: 'Decay weighting settings page title',
     id: 'optimizationsDecaySettings',
   },
+  optimizationsSettings: {
+    defaultMessage: 'Optimization settings',
+    description: 'Menu label for the optimization settings pages',
+    id: 'optimizationsSettings',
+  },
+  optimizationsSnapshotSettings: {
+    defaultMessage: 'Snapshot settings',
+    description: 'Snapshot staleness settings page title',
+    id: 'optimizationsSnapshotSettings',
+  },
   orderPriceLists: {
     defaultMessage: 'Order price lists',
     description: 'Order price lists',

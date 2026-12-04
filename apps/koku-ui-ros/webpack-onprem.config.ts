@@ -41,6 +41,7 @@ const exposedModules = {
   './OptimizationsVmsBadge': './src/fed-modules/optimizationsVmsBadgeWrapper.tsx',
   './QualityDashboard': './src/fed-modules/qualityDashboardWrapper.tsx',
   './SavingsWaterfallChart': './src/fed-modules/savingsWaterfallChartWrapper.tsx',
+  './SnapshotSettings': './src/fed-modules/snapshotSettingsWrapper.tsx',
 };
 
 const config: Configuration = {

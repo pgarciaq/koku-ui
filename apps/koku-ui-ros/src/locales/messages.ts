@@ -3491,6 +3491,162 @@ export default defineMessages({
     description: 'Toast notification on term settings reset error',
     id: 'decaySettingsResetError',
   },
+  snapshotSettingsTitle: {
+    defaultMessage: 'Snapshot settings',
+    description: 'Page title for the snapshot staleness settings page',
+    id: 'snapshotSettingsTitle',
+  },
+  snapshotSettingsDesc: {
+    defaultMessage:
+      'Classify VolumeSnapshots as stale or orphaned and choose how reclaimable storage is priced. Changes apply on the next recommendation cycle.',
+    description: 'Description text for the snapshot settings page',
+    id: 'snapshotSettingsDesc',
+  },
+  snapshotSettingsThresholdsTitle: {
+    defaultMessage: 'Classification thresholds',
+    description: 'Card title for the snapshot age thresholds',
+    id: 'snapshotSettingsThresholdsTitle',
+  },
+  snapshotSettingsOrphanAgeDays: {
+    defaultMessage: 'Orphaned after (days)',
+    description: 'Field label for the orphaned snapshot age threshold',
+    id: 'snapshotSettingsOrphanAgeDays',
+  },
+  snapshotSettingsOrphanAgeDaysHelp: {
+    defaultMessage: 'Days before a snapshot whose source volume no longer exists is classified as orphaned.',
+    description: 'Helper text for the orphaned snapshot age threshold',
+    id: 'snapshotSettingsOrphanAgeDaysHelp',
+  },
+  snapshotSettingsNeverRestoredDays: {
+    defaultMessage: 'Never restored after (days)',
+    description: 'Field label for the never-restored snapshot age threshold',
+    id: 'snapshotSettingsNeverRestoredDays',
+  },
+  snapshotSettingsNeverRestoredDaysHelp: {
+    defaultMessage: 'Days before a snapshot with no restore event is classified as never restored.',
+    description: 'Helper text for the never-restored snapshot age threshold',
+    id: 'snapshotSettingsNeverRestoredDaysHelp',
+  },
+  snapshotSettingsStaleDays: {
+    defaultMessage: 'Stale after (days)',
+    description: 'Field label for the stale snapshot age threshold',
+    id: 'snapshotSettingsStaleDays',
+  },
+  snapshotSettingsStaleDaysHelp: {
+    defaultMessage: 'Age at which a snapshot is classified as stale.',
+    description: 'Helper text for the stale snapshot age threshold',
+    id: 'snapshotSettingsStaleDaysHelp',
+  },
+  snapshotSettingsRedundantThreshold: {
+    defaultMessage: 'Snapshots kept per volume',
+    description: 'Field label for the redundant snapshot count threshold',
+    id: 'snapshotSettingsRedundantThreshold',
+  },
+  snapshotSettingsRedundantThresholdHelp: {
+    defaultMessage: 'Older snapshots beyond this count for the same volume are classified as redundant.',
+    description: 'Helper text for the redundant snapshot count threshold',
+    id: 'snapshotSettingsRedundantThresholdHelp',
+  },
+  snapshotSettingsInventoryFreshHours: {
+    defaultMessage: 'Inventory freshness (hours)',
+    description: 'Field label for the snapshot inventory freshness window',
+    id: 'snapshotSettingsInventoryFreshHours',
+  },
+  snapshotSettingsInventoryFreshHoursHelp: {
+    defaultMessage: 'How much recent snapshot inventory is used to classify and reconcile.',
+    description: 'Helper text for the snapshot inventory freshness window',
+    id: 'snapshotSettingsInventoryFreshHoursHelp',
+  },
+  snapshotSettingsSavingsTitle: {
+    defaultMessage: 'Savings estimate',
+    description: 'Card title for the snapshot savings rate settings',
+    id: 'snapshotSettingsSavingsTitle',
+  },
+  snapshotSettingsAutoBadge: {
+    defaultMessage: 'Auto',
+    description: 'Badge label shown when savings use each cluster cost-model rate',
+    id: 'snapshotSettingsAutoBadge',
+  },
+  snapshotSettingsAutoRateLabel: {
+    defaultMessage: "Use each cluster's cost-model storage rate",
+    description: 'Switch label for automatic per-cluster snapshot pricing',
+    id: 'snapshotSettingsAutoRateLabel',
+  },
+  snapshotSettingsAutoRateHelp: {
+    defaultMessage: "Snapshot savings are priced with the storage rate from each cluster's cost model.",
+    description: 'Helper text explaining automatic per-cluster snapshot pricing',
+    id: 'snapshotSettingsAutoRateHelp',
+  },
+  snapshotSettingsRateEnvLocked: {
+    defaultMessage: 'Set by the platform administrator. The organization rate cannot be changed.',
+    description: 'Helper text when the snapshot cost rate is locked by an environment variable',
+    id: 'snapshotSettingsRateEnvLocked',
+  },
+  snapshotSettingsRateLabel: {
+    defaultMessage: 'Cost per GiB-month (USD)',
+    description: 'Field label for the organization snapshot cost rate',
+    id: 'snapshotSettingsRateLabel',
+  },
+  snapshotSettingsLockedAlert: {
+    defaultMessage: 'Snapshot settings are locked by the platform administrator.',
+    description: 'Alert shown when all snapshot settings are locked',
+    id: 'snapshotSettingsLockedAlert',
+  },
+  snapshotSettingsLockedTooltip: {
+    defaultMessage: 'Set by administrator',
+    description: 'Tooltip shown on locked snapshot settings fields',
+    id: 'snapshotSettingsLockedTooltip',
+  },
+  snapshotSettingsValidationRange: {
+    defaultMessage: 'Enter a whole number between {min} and {max}.',
+    description: 'Validation message for a snapshot threshold outside its allowed range',
+    id: 'snapshotSettingsValidationRange',
+  },
+  snapshotSettingsValidationRateRequired: {
+    defaultMessage: 'Enter a rate, or turn on Auto.',
+    description: 'Validation message when the snapshot cost rate is empty',
+    id: 'snapshotSettingsValidationRateRequired',
+  },
+  snapshotSettingsValidationRateRange: {
+    defaultMessage: 'Enter a rate between 0 and 1000.',
+    description: 'Validation message when the snapshot cost rate is outside its allowed range',
+    id: 'snapshotSettingsValidationRateRange',
+  },
+  snapshotSettingsSave: {
+    defaultMessage: 'Save',
+    description: 'Save button for the snapshot settings form',
+    id: 'snapshotSettingsSave',
+  },
+  snapshotSettingsResetDefaults: {
+    defaultMessage: 'Reset to defaults',
+    description: 'Button to reset snapshot settings to defaults',
+    id: 'snapshotSettingsResetDefaults',
+  },
+  snapshotSettingsSaveSuccess: {
+    defaultMessage: 'Snapshot settings saved. Changes apply on the next recommendation cycle.',
+    description: 'Toast notification after saving snapshot settings',
+    id: 'snapshotSettingsSaveSuccess',
+  },
+  snapshotSettingsSaveError: {
+    defaultMessage: 'Failed to save snapshot settings.',
+    description: 'Toast notification on snapshot settings save error',
+    id: 'snapshotSettingsSaveError',
+  },
+  snapshotSettingsResetSuccess: {
+    defaultMessage: 'Snapshot settings reset to defaults.',
+    description: 'Toast notification after resetting snapshot settings',
+    id: 'snapshotSettingsResetSuccess',
+  },
+  snapshotSettingsResetError: {
+    defaultMessage: 'Failed to reset snapshot settings.',
+    description: 'Toast notification on snapshot settings reset error',
+    id: 'snapshotSettingsResetError',
+  },
+  snapshotSettingsLoadError: {
+    defaultMessage: 'Unable to load snapshot settings.',
+    description: 'Error shown when snapshot settings cannot be loaded',
+    id: 'snapshotSettingsLoadError',
+  },
   decayCurveChartTitle: {
     defaultMessage: 'Decay curve',
     description: 'Title for the decay curve chart',

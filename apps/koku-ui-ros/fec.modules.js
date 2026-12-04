@@ -30,4 +30,5 @@ module.exports = {
   './OptimizationsOcpBreakdown': path.resolve(fedModules, './optimizationsOcpBreakdownWrapper.tsx'),
   './OptimizationsTable': path.resolve(fedModules, './optimizationsTableWrapper.tsx'),
   './OptimizationsSummary': path.resolve(fedModules, './optimizationsSummaryWrapper.tsx'),
+  './SnapshotSettings': path.resolve(fedModules, './snapshotSettingsWrapper.tsx'),
 };
