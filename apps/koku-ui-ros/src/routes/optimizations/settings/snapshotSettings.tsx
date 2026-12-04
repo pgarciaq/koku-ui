@@ -26,6 +26,7 @@ import type { SnapshotSettings, SnapshotSettingsUpdate } from 'api/ros/snapshotS
 import {
   clearSnapshotCostRate,
   fetchSnapshotSettings,
+  formatRateForInput,
   resetSnapshotSettings,
   updateSnapshotSettings,
 } from 'api/ros/snapshotSettings';
@@ -118,7 +119,9 @@ const SnapshotSettingsPage: React.FC = () => {
       });
       const isTenantRate = data.cost_per_gib_month_usd_source === 'tenant';
       setAutoRate(!isTenantRate);
-      setRateInput(isTenantRate && data.cost_per_gib_month_usd !== null ? String(data.cost_per_gib_month_usd) : '');
+      setRateInput(
+        isTenantRate && data.cost_per_gib_month_usd !== null ? formatRateForInput(data.cost_per_gib_month_usd) : ''
+      );
       setValidation({});
       setRateError(undefined);
     } catch {
@@ -367,7 +370,6 @@ const SnapshotSettingsPage: React.FC = () => {
                   value={rateInput}
                   isDisabled={isRateInputDisabled}
                   onChange={(_event, value) => handleRateChange(value)}
-                  placeholder="0.05"
                   validated={rateError ? 'error' : 'default'}
                   style={{ maxWidth: 240 }}
                 />

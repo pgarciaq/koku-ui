@@ -11,7 +11,15 @@ import { IntlProvider } from 'react-intl';
 
 import { SnapshotSettingsPage } from './snapshotSettings';
 
-jest.mock('api/ros/snapshotSettings');
+// Partial mock: the page composes the displayed rate with formatRateForInput,
+// so only the HTTP calls are replaced.
+jest.mock('api/ros/snapshotSettings', () => ({
+  ...jest.requireActual('api/ros/snapshotSettings'),
+  fetchSnapshotSettings: jest.fn(),
+  updateSnapshotSettings: jest.fn(),
+  resetSnapshotSettings: jest.fn(),
+  clearSnapshotCostRate: jest.fn(),
+}));
 
 const mockFetch = fetchSnapshotSettings as jest.MockedFunction<typeof fetchSnapshotSettings>;
 const mockUpdate = updateSnapshotSettings as jest.MockedFunction<typeof updateSnapshotSettings>;
@@ -68,8 +76,10 @@ describe('SnapshotSettingsPage', () => {
     const switchInput = screen.getByLabelText("Use each cluster's cost-model storage rate") as HTMLInputElement;
     expect(switchInput.checked).toBe(true);
     const rateInput = screen.getByLabelText('Cost per GiB-month (USD)') as HTMLInputElement;
-    // #1092: an unset rate must not be presented as $0.05.
+    // #1092: an unset rate must not be presented as $0.05 — neither as a value
+    // nor as a placeholder hint that reads like the effective rate.
     expect(rateInput.value).toBe('');
+    expect(rateInput.placeholder).toBe('');
     expect(rateInput.disabled).toBe(true);
     expect(screen.getByText('Auto')).toBeTruthy();
   });
@@ -85,6 +95,18 @@ describe('SnapshotSettingsPage', () => {
     const rateInput = screen.getByLabelText('Cost per GiB-month (USD)') as HTMLInputElement;
     expect(rateInput.value).toBe('0.25');
     expect(rateInput.disabled).toBe(false);
+  });
+
+  it('shows the stored rate without float32 noise in override mode', async () => {
+    mockFetch.mockResolvedValue({
+      data: { ...tenantSettings, cost_per_gib_month_usd: 0.07000000029802322 },
+    } as any);
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalled();
+    });
+    const rateInput = screen.getByLabelText('Cost per GiB-month (USD)') as HTMLInputElement;
+    expect(rateInput.value).toBe('0.07');
   });
 
   it('clears only the org rate when Auto is turned on for a tenant rate', async () => {
@@ -159,7 +181,9 @@ describe('SnapshotSettingsPage', () => {
 
     const switchInput = screen.getByLabelText("Use each cluster's cost-model storage rate") as HTMLInputElement;
     expect(switchInput.disabled).toBe(true);
-    expect(screen.getByText('Set by the platform administrator. The organization rate cannot be changed.')).toBeTruthy();
+    expect(
+      screen.getByText('Set by the platform administrator. The organization rate cannot be changed.')
+    ).toBeTruthy();
   });
 
   it('resets every snapshot override from the reset button', async () => {

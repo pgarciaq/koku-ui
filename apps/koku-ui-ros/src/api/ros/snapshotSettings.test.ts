@@ -3,6 +3,7 @@ import { axiosInstance } from 'api';
 import {
   clearSnapshotCostRate,
   fetchSnapshotSettings,
+  formatRateForInput,
   resetSnapshotSettings,
   updateSnapshotSettings,
 } from './snapshotSettings';
@@ -43,6 +44,13 @@ describe('snapshotSettings', () => {
   it('resets every snapshot override', async () => {
     await resetSnapshotSettings();
     expect(axiosInstance.delete).toHaveBeenCalledWith(SNAPSHOT_SETTINGS_URL);
+  });
+
+  it('shows a stored rate without float32 noise', () => {
+    // The column is REAL (float4): 0.07 round-trips as 0.07000000029802322.
+    expect(formatRateForInput(0.07000000029802322)).toBe('0.07');
+    expect(formatRateForInput(0.25)).toBe('0.25');
+    expect(formatRateForInput(0.000123456789)).toBe('0.000123457');
   });
 
   it('clears only the org cost rate', async () => {

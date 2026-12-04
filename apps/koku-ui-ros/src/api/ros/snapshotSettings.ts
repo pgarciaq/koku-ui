@@ -37,6 +37,15 @@ export interface SnapshotSettingsUpdate {
 
 const SNAPSHOT_SETTINGS_URL = '/recommendations/openshift/settings/snapshot';
 
+/**
+ * The stored rate is a REAL (float4) column, so 0.07 comes back as
+ * 0.07000000029802322. Show the rate the operator typed, not the float32
+ * artefact, without losing sub-cent precision (6 significant digits).
+ */
+export function formatRateForInput(value: number): string {
+  return String(parseFloat(value.toPrecision(6)));
+}
+
 export function fetchSnapshotSettings() {
   return axiosInstance.get<SnapshotSettings>(SNAPSHOT_SETTINGS_URL);
 }
