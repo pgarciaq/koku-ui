@@ -87,6 +87,7 @@ const OptimizationsHcpTable: React.FC<OptimizationsHcpTableProps> = ({
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    savingsSelector: item => item?.recommendations?.estimated_monthly_savings,
     fallbackOrderBy: 'cpu_variation_short_cost',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });

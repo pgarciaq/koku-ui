@@ -1,5 +1,5 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
-import { ROS_LIST_TERM } from 'api/ros/rosListParams';
+import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
@@ -55,9 +55,15 @@ const OptimizationsNodesTable: React.FC<OptimizationsNodesTableProps> = ({
   const { termSettings } = useRecommendationTermOptions('node');
 
   const currentOrderBy = query.order_by ? Object.keys(query.order_by)[0] : undefined;
+  // Node rows carry savings under the selected term and engine, so the fallback
+  // must read the same slot the table renders (#1087).
+  const fallbackTerm = query.term ?? ROS_LIST_TERM;
+  const fallbackEngine = query.engine ?? ROS_LIST_ENGINE;
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    savingsSelector: item =>
+      item?.recommendation_terms?.[fallbackTerm]?.recommendation_engines?.[fallbackEngine]?.estimated_monthly_savings,
     fallbackOrderBy: 'node',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });

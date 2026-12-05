@@ -54,6 +54,7 @@ const OptimizationsPvcsTable: React.FC<OptimizationsPvcsTableOwnProps> = ({
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    savingsSelector: item => item?.estimated_monthly_savings,
     fallbackOrderBy: 'usage_ratio',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });

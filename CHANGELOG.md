@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **ROS optimizations savings sort:** `useSavingsFallbackSort` read savings off
+  the flat row while containers, namespaces and HCP carry them under
+  `recommendations` and nodes under the selected term and engine, so every row
+  looked empty and the first click on “Potential savings” silently re-sorted by
+  a variation column. The hook now takes a per-table `savingsSelector`, and the
+  fallback passes the configured direction through instead of inverting it
+  (`desc` requested ascending). The flat PVC and VM callers keep a flat
+  selector.
+  ([Issue #1087](https://github.com/pgarciaq/ros-ocp-backend/issues/1087))
+
 - **ROS federated modules:** `fec.config.js` still exposed `./NodeBreakdown`,
   `./PvcBreakdown`, `./QuotaBreakdown` and `./ClusterQuotaBreakdown` after
   `8b8d38e69` consolidated those wrappers into `./OptimizationsBreakdown` and

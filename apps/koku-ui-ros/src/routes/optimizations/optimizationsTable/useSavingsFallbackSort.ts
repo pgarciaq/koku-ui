@@ -4,11 +4,20 @@ import { useEffect, useState } from 'react';
  * Detects when all visible rows have null/zero savings and triggers a one-time
  * fallback sort by a variation field instead. Prevents infinite loops by tracking
  * whether the fallback has already been applied for the current data set.
+ *
+ * Savings are not flat on every table — containers, namespaces and HCP carry
+ * them under `recommendations`, nodes under the selected term and engine — so
+ * each caller supplies `savingsSelector` instead of the hook guessing a shape.
+ * A wrong guess used to make the all-zero predicate vacuously true and fire the
+ * fallback on every savings sort (#1087).
  */
 export interface UseSavingsFallbackSortOptions {
   data: any[] | undefined;
   currentOrderBy: string | undefined;
-  savingsField?: string;
+  /** Extracts a row's savings; may return a number, `{ value }`, null or undefined. */
+  savingsSelector: (item: any) => unknown;
+  /** The `order_by` key that means "sort by savings". */
+  savingsOrderBy?: string;
   fallbackOrderBy: string;
   fallbackOrderHow?: string;
   onSort: (orderBy: string, isAscending: boolean) => void;
@@ -17,7 +26,8 @@ export interface UseSavingsFallbackSortOptions {
 export function useSavingsFallbackSort({
   data,
   currentOrderBy,
-  savingsField = 'estimated_monthly_savings',
+  savingsSelector,
+  savingsOrderBy = 'estimated_monthly_savings',
   fallbackOrderBy,
   fallbackOrderHow = 'desc',
   onSort,
@@ -37,24 +47,33 @@ export function useSavingsFallbackSort({
       return;
     }
 
-    if (currentOrderBy !== savingsField) {
+    if (currentOrderBy !== savingsOrderBy) {
       return;
     }
 
     const allZeroOrNull = data.every(item => {
-      const savings = item?.[savingsField] ?? item?.estimated_monthly_savings;
+      const savings = savingsSelector(item);
       if (savings == null) {
         return true;
       }
-      const val = typeof savings === 'object' ? savings.value : savings;
+      const val = typeof savings === 'object' ? (savings as { value?: unknown }).value : savings;
       return val == null || Number(val) === 0;
     });
 
     if (allZeroOrNull) {
       setAppliedFingerprint(fingerprint);
-      onSort(fallbackOrderBy, fallbackOrderHow !== 'asc');
+      onSort(fallbackOrderBy, fallbackOrderHow === 'asc');
     }
-  }, [data, currentOrderBy, savingsField, fallbackOrderBy, fallbackOrderHow, onSort, appliedFingerprint]);
+  }, [
+    data,
+    currentOrderBy,
+    savingsSelector,
+    savingsOrderBy,
+    fallbackOrderBy,
+    fallbackOrderHow,
+    onSort,
+    appliedFingerprint,
+  ]);
 
   const isFallbackActive = appliedFingerprint !== null && currentOrderBy === fallbackOrderBy;
 

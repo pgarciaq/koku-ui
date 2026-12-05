@@ -57,6 +57,7 @@ const OptimizationsVmsTable: React.FC<OptimizationsVmsTableProps> = ({
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    savingsSelector: item => item?.estimated_monthly_savings,
     fallbackOrderBy: 'vm_name',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });
