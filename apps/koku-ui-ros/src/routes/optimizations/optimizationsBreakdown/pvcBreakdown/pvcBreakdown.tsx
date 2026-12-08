@@ -15,6 +15,7 @@ import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import type { RecommendationTermName } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
 import { termToApiKey } from 'routes/optimizations/optimizationsTable/storageTableUtils';
 import type { RootState } from 'store';
@@ -43,7 +44,9 @@ const PvcBreakdown: React.FC<PvcBreakdownOwnProps> = ({ linkState, queryStateNam
   const intl = useIntl();
   const { term } = useBreakdownProjection(queryStateName);
   const activeTermKey = termToApiKey(term);
-  const { breadcrumbLabel, breadcrumbPath, report, reportFetchStatus } = useMapToProps({ queryStateName });
+  const { breadcrumbLabel, breadcrumbPath, report, reportError, reportFetchStatus } = useMapToProps({
+    queryStateName,
+  });
   const detail = report as PvcRecommendationDetailResponse | undefined;
   const termRec = detail?.terms?.[activeTermKey] ?? detail?.terms?.medium;
 
@@ -83,6 +86,20 @@ const PvcBreakdown: React.FC<PvcBreakdownOwnProps> = ({ linkState, queryStateNam
       <LoadingState
         body={intl.formatMessage(messages.optimizationsLoadingStateDesc)}
         heading={intl.formatMessage(messages.optimizationsLoadingStateTitle)}
+      />
+    );
+  }
+
+  // `reportFetchStatus` is `complete` on a rejected fetch too, and `detail` is
+  // undefined then, which used to fall through to `return null` and blank the
+  // page (#1037).
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
       />
     );
   }
@@ -186,6 +203,7 @@ const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
     breadcrumbLabel: queryFromRoute[breadcrumbLabelKey],
     breadcrumbPath: listQueryState.breadcrumbPath,
     report,
+    reportError,
     reportFetchStatus,
   };
 };

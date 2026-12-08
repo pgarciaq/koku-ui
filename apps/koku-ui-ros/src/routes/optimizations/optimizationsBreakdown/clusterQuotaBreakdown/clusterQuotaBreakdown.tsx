@@ -15,6 +15,7 @@ import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { QuotaBreakdownHistoryCharts } from 'routes/optimizations/optimizationsBreakdown/quotaBreakdown/quotaBreakdownHistoryCharts';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import { QuotaResourceBreakdown } from 'routes/optimizations/optimizationsTable/quotaResourceBreakdown';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
@@ -36,7 +37,9 @@ const reportPathsType = RosPathsType.clusterQuotaRecommendation as any;
 
 const ClusterQuotaBreakdown: React.FC<ClusterQuotaBreakdownOwnProps> = ({ linkState, queryStateName }) => {
   const intl = useIntl();
-  const { breadcrumbLabel, breadcrumbPath, report, reportFetchStatus } = useMapToProps({ queryStateName });
+  const { breadcrumbLabel, breadcrumbPath, report, reportError, reportFetchStatus } = useMapToProps({
+    queryStateName,
+  });
   const detail = report as ClusterQuotaRecommendationDetailResponse | undefined;
 
   const getNotificationAlert = () => {
@@ -62,6 +65,19 @@ const ClusterQuotaBreakdown: React.FC<ClusterQuotaBreakdownOwnProps> = ({ linkSt
       <LoadingState
         body={intl.formatMessage(messages.optimizationsLoadingStateDesc)}
         heading={intl.formatMessage(messages.optimizationsLoadingStateTitle)}
+      />
+    );
+  }
+
+  // A rejected fetch is `complete` with no report, so this used to fall through
+  // to `return null` and blank the page (#1037).
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
       />
     );
   }
@@ -148,6 +164,7 @@ const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
     breadcrumbLabel: queryFromRoute[breadcrumbLabelKey],
     breadcrumbPath: listQueryState.breadcrumbPath,
     report,
+    reportError,
     reportFetchStatus,
   };
 };

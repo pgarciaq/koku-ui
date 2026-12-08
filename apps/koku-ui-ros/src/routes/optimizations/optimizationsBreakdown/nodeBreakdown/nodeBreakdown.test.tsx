@@ -91,6 +91,40 @@ function renderNode(report: unknown, search = '?id=worker-1') {
   );
 }
 
+describe('NodeBreakdown failed fetch (#1037)', () => {
+  // `rosReducer` marks a rejected fetch `complete`, so the page used to render
+  // its header and cards against an undefined report.
+  test('renders the not-found state instead of an empty shell', () => {
+    const { rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(undefined);
+    rosSelectors.selectRosFetchStatus.mockReturnValue(2);
+    rosSelectors.selectRosError.mockReturnValue({ response: { status: 404 } });
+
+    renderNode(undefined);
+
+    expect(screen.getByText('Recommendation not found')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to optimizations' })).toBeInTheDocument();
+    expect(screen.queryByTestId('peak-hours-sizing-card')).not.toBeInTheDocument();
+
+    rosSelectors.selectRosError.mockReturnValue(undefined);
+    rosSelectors.selectRos.mockReturnValue(undefined);
+  });
+
+  test('renders the generic error state for a 500', () => {
+    const { rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(undefined);
+    rosSelectors.selectRosFetchStatus.mockReturnValue(2);
+    rosSelectors.selectRosError.mockReturnValue({ response: { status: 500 } });
+
+    renderNode(undefined);
+
+    expect(screen.getByText('Oops!')).toBeInTheDocument();
+
+    rosSelectors.selectRosError.mockReturnValue(undefined);
+    rosSelectors.selectRos.mockReturnValue(undefined);
+  });
+});
+
 describe('NodeBreakdown peak hours', () => {
   beforeEach(() => {
     const { rosSelectors } = require('store/ros');

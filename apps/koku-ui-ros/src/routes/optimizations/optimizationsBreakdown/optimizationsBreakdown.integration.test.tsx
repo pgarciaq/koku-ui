@@ -33,6 +33,7 @@ jest.mock('react-redux', () => ({
 
 jest.mock('react-router-dom', () => ({
   useLocation: () => mockLocation,
+  Link: ({ to, children }: any) => <a href={to}>{children}</a>,
 }));
 
 jest.mock('components/featureToggle', () => ({
@@ -89,5 +90,39 @@ describe('OptimizationsBreakdown', () => {
       expect(screen.getByTestId('configuration-interval')).toHaveTextContent(Interval.medium_term);
     });
     expect(screen.getByTestId('configuration-optimization-type')).toHaveTextContent(OptimizationType.performance);
+  });
+
+  // #1037: `fetchRosFailure` marks the fetch `complete` and leaves `byId`
+  // untouched, so the page rendered its content against an undefined report —
+  // a header with no title and blank metadata instead of an error.
+  test('renders the not-found state when the detail fetch 404s', async () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => ({ response: { status: 404 } }));
+
+    render(
+      <IntlProvider locale="en">
+        <OptimizationsBreakdown queryStateName={queryStateName} />
+      </IntlProvider>
+    );
+
+    expect(await screen.findByText('Recommendation not found')).toBeTruthy();
+    expect(screen.queryByTestId('configuration-interval')).toBeNull();
+  });
+
+  test('shows the generic error state for a 500 rather than a blank shell', async () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => ({ response: { status: 500 } }));
+
+    render(
+      <IntlProvider locale="en">
+        <OptimizationsBreakdown queryStateName={queryStateName} />
+      </IntlProvider>
+    );
+
+    expect(await screen.findByText('Oops!')).toBeTruthy();
   });
 });

@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Optimizations detail pages show an error instead of a blank shell when the
+  fetch fails:** `rosReducer` marks a rejected request `complete` and leaves the
+  stored report undefined, so every detail route treated "not loading" as
+  "succeeded". Container detail rendered its header and configuration blocks
+  against nothing (null title, em-dashed metadata); PVC, node, namespace, VM, HCP,
+  GPU MIG, GPU timeslicing and the quota routes rendered nothing at all, because
+  their `!detail` guard returned `null`. All of them now check `reportError`
+  before their "no data" fallbacks and render a shared `DetailErrorState` — a
+  back link plus `ErrorState`, which gained a 404 branch ("Recommendation not
+  found") alongside the existing unauthorized and generic messages. The
+  reducer's status is unchanged: moving failure to an `error` status would make
+  every `reportFetchStatus !== complete` gate spin forever.
+  ([Issue #1037](https://github.com/pgarciaq/ros-ocp-backend/issues/1037))
+
 - **Term & decay settings no longer 422 on every save, and no longer rewrite a
   stored `min_data_days`:** the page sent every term in the PUT body, including
   administrator-locked ones, and the endpoint rejects any payload that names a

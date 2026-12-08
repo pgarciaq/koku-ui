@@ -780,6 +780,18 @@
         "value": "You don't have access to the Cost management application"
       }
     ],
+    "errorStateNotFoundDesc": [
+      {
+        "type": 0,
+        "value": "It may have been removed. Return to the optimizations list to choose another."
+      }
+    ],
+    "errorStateNotFoundTitle": [
+      {
+        "type": 0,
+        "value": "Recommendation not found"
+      }
+    ],
     "errorStateUnexpectedDesc": [
       {
         "type": 0,

@@ -18,6 +18,7 @@ import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import { VisualInsightsSection } from 'routes/optimizations/optimizationsBreakdown/visualInsights';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
@@ -60,9 +61,10 @@ const reportType = RosType.ros as any;
 const reportPathsType = RosPathsType.hcpRecommendation as any;
 
 const HcpBreakdown: React.FC<HcpBreakdownProps> = ({ linkState, queryStateName }) => {
-  const { breadcrumbLabel, breadcrumbPath, isBoxPlotToggleEnabled, report, reportFetchStatus } = useMapToProps({
-    queryStateName,
-  });
+  const { breadcrumbLabel, breadcrumbPath, isBoxPlotToggleEnabled, report, reportError, reportFetchStatus } =
+    useMapToProps({
+      queryStateName,
+    });
   const { term, engine } = useBreakdownProjection(queryStateName);
   const queryFromRoute = useQueryFromRoute();
   const intl = useIntl();
@@ -157,6 +159,19 @@ const HcpBreakdown: React.FC<HcpBreakdownProps> = ({ linkState, queryStateName }
       </>
     );
   };
+
+  // A rejected fetch is marked `complete` with no report (#1037), so an error
+  // must be handled before the content, not as another loading state.
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
+      />
+    );
+  }
 
   const isLoading = reportFetchStatus === FetchStatus.inProgress;
 

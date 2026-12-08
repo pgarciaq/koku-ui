@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom';
 import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import {
   gpuBhForTerm,
   hasAnyGpuBhSizing,
@@ -66,7 +67,7 @@ const formatTerm = (term: string) => {
 };
 
 const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryStateName }) => {
-  const { breadcrumbLabel, breadcrumbPath, containerDetail, report, reportFetchStatus } = useMapToProps({
+  const { breadcrumbLabel, breadcrumbPath, containerDetail, report, reportError, reportFetchStatus } = useMapToProps({
     queryStateName,
   });
   const intl = useIntl();
@@ -228,6 +229,19 @@ const GpuMigBreakdown: React.FC<GpuMigBreakdownProps> = ({ linkState, queryState
       </>
     );
   };
+
+  // A rejected fetch is marked `complete` with no report (#1037), so an error
+  // must be handled before the content, not as another loading state.
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
+      />
+    );
+  }
 
   const isLoading = reportFetchStatus === FetchStatus.inProgress;
 

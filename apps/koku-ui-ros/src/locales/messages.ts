@@ -179,6 +179,16 @@ export default defineMessages({
     description: 'Title shown when a federated module fails to load',
     id: 'chunkErrorTitle',
   },
+  errorStateNotFoundDesc: {
+    defaultMessage: 'It may have been removed. Return to the optimizations list to choose another.',
+    description: 'Body shown when a requested recommendation no longer exists',
+    id: 'errorStateNotFoundDesc',
+  },
+  errorStateNotFoundTitle: {
+    defaultMessage: 'Recommendation not found',
+    description: 'Title shown when a requested recommendation no longer exists',
+    id: 'errorStateNotFoundTitle',
+  },
   errorStateNotAuthorizedDesc: {
     defaultMessage: 'Contact the cost management administrator to provide access to this application',
     description: 'Contact the cost management administrator to provide access to this application',

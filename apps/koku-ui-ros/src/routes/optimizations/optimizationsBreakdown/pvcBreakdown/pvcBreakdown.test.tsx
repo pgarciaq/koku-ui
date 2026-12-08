@@ -1,0 +1,89 @@
+import { render, screen } from '@testing-library/react';
+import React from 'react';
+import { IntlProvider } from 'react-intl';
+import { FetchStatus } from 'store/common';
+import { Interval, OptimizationType } from 'utils/commonTypes';
+
+import PvcBreakdown from './pvcBreakdown';
+
+const queryStateName = 'optimizationsDetailsState';
+const mockLocation = {
+  search: '?cluster_uuid=cluster-1&namespace=ns-1&id=pvc-1',
+  state: {
+    [queryStateName]: {
+      term: Interval.medium_term,
+      engine: OptimizationType.performance,
+    },
+  },
+};
+
+const mockUseSelector = jest.fn();
+
+jest.mock('react-redux', () => ({
+  useDispatch: () => jest.fn(),
+  useSelector: (selector: any) => mockUseSelector(selector),
+}));
+
+jest.mock('react-router-dom', () => ({
+  useLocation: () => mockLocation,
+  Link: ({ to, children }: any) => <a href={to}>{children}</a>,
+}));
+
+jest.mock('store/ros', () => ({
+  rosActions: {
+    fetchRosReport: jest.fn(),
+  },
+  rosSelectors: {
+    selectRos: jest.fn(),
+    selectRosFetchStatus: jest.fn(),
+    selectRosError: jest.fn(),
+  },
+}));
+
+const renderBreakdown = () =>
+  render(
+    <IntlProvider locale="en">
+      <PvcBreakdown queryStateName={queryStateName} />
+    </IntlProvider>
+  );
+
+describe('PvcBreakdown error handling', () => {
+  // #1037: the page rendered nothing at all on a failed fetch — `!detail` fell
+  // through to `return null`, so a 404 for a deleted PVC was an empty page with
+  // no header, breadcrumb or spinner.
+  it('renders a not-found state for a 404 instead of nothing', () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => ({ response: { status: 404 } }));
+
+    const { container } = renderBreakdown();
+
+    expect(screen.getByText('Recommendation not found')).toBeTruthy();
+    // The regression marker: the old code returned null, leaving an empty tree.
+    expect(container.textContent).not.toBe('');
+  });
+
+  it('renders the generic error state for a 500', () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => ({ response: { status: 500 } }));
+
+    renderBreakdown();
+
+    expect(screen.getByText('Oops!')).toBeTruthy();
+  });
+
+  it('still shows the loader while the fetch is in progress', () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.inProgress)
+      .mockImplementationOnce(() => undefined);
+
+    renderBreakdown();
+
+    expect(screen.queryByText('Recommendation not found')).toBeNull();
+    expect(screen.queryByText('Oops!')).toBeNull();
+  });
+});

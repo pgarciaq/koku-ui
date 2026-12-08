@@ -15,6 +15,7 @@ import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { NotAvailable } from 'routes/components/page/notAvailable';
 import { LoadingState } from 'routes/components/state/loadingState';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import { QuotaResourceBreakdown } from 'routes/optimizations/optimizationsTable/quotaResourceBreakdown';
 import type { RootState } from 'store';
 import { FetchStatus } from 'store/common';
@@ -71,7 +72,18 @@ const QuotaBreakdown: React.FC<QuotaBreakdownOwnProps> = ({ linkState, queryStat
     );
   }
 
-  if (reportError || !detail) {
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
+      />
+    );
+  }
+
+  if (!detail) {
     return <NotAvailable title={intl.formatMessage(messages.quotaDetailLoadError)} />;
   }
 

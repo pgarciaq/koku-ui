@@ -16,6 +16,7 @@ import type { AnyAction } from 'redux';
 import type { ThunkDispatch } from 'redux-thunk';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { BreakdownDecayInfoCard } from 'routes/optimizations/optimizationsBreakdown/shared/breakdownDecayInfoCard';
+import { DetailErrorState } from 'routes/optimizations/optimizationsBreakdown/shared/detailErrorState';
 import {
   PeakHoursMetricTable,
   PeakHoursSizingCard,
@@ -59,9 +60,10 @@ const reportType = RosType.ros as any;
 const reportPathsType = RosPathsType.vmRecommendation as any;
 
 const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) => {
-  const { breadcrumbLabel, breadcrumbPath, clusterUuid, namespace, report, reportFetchStatus, vmName } = useMapToProps({
-    queryStateName,
-  });
+  const { breadcrumbLabel, breadcrumbPath, clusterUuid, namespace, report, reportError, reportFetchStatus, vmName } =
+    useMapToProps({
+      queryStateName,
+    });
   const { term } = useBreakdownProjection(queryStateName);
   const intl = useIntl();
 
@@ -122,6 +124,19 @@ const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) 
       </div>
     );
   };
+
+  // A rejected fetch is marked `complete` with no report (#1037), so an error
+  // must be handled before the content, not as another loading state.
+  if (reportError) {
+    return (
+      <DetailErrorState
+        breadcrumbLabel={breadcrumbLabel}
+        breadcrumbPath={breadcrumbPath}
+        error={reportError}
+        linkState={linkState}
+      />
+    );
+  }
 
   const isLoading = reportFetchStatus === FetchStatus.inProgress;
 
