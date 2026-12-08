@@ -75,6 +75,26 @@ describe('PvcBreakdown error handling', () => {
     expect(screen.getByText('Oops!')).toBeTruthy();
   });
 
+  // #1042: `optimizationsNames` had no `storage_class` branch and the message
+  // ends in `other {}`, so the definition term rendered as an empty string with
+  // the StorageClass value beside it.
+  it('labels the StorageClass value instead of leaving the term blank', () => {
+    mockUseSelector
+      .mockImplementationOnce(() => ({
+        cluster_uuid: 'cluster-1',
+        namespace: 'ns-1',
+        persistentvolumeclaim: 'pvc-1',
+        storageclass: 'gp3-csi',
+      }))
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => undefined);
+
+    renderBreakdown();
+
+    expect(screen.getByText('Storage class')).toBeTruthy();
+    expect(screen.getByText('gp3-csi')).toBeTruthy();
+  });
+
   it('still shows the loader while the fetch is in progress', () => {
     mockUseSelector
       .mockImplementationOnce(() => undefined)
