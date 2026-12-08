@@ -7218,7 +7218,7 @@
         "value": "Memory GiB"
       }
     ],
-    "visualInsightsVmSizingSavings": [
+    "visualInsightsVmSizingSavingsPerResource": [
       {
         "type": 0,
         "value": "Estimated monthly savings: "
@@ -7233,11 +7233,19 @@
       },
       {
         "type": 1,
-        "value": "percent"
+        "value": "vcpuPercent"
       },
       {
         "type": 0,
-        "value": "% reduction)"
+        "value": "% vCPU, "
+      },
+      {
+        "type": 1,
+        "value": "memoryPercent"
+      },
+      {
+        "type": 0,
+        "value": "% memory reduction)"
       }
     ],
     "visualInsightsVmSizingTitle": [

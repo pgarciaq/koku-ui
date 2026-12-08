@@ -50,7 +50,11 @@ const OptimizationsHcpTable: React.FC<OptimizationsHcpTableProps> = ({
 }) => {
   const intl = useIntl();
   const location = useLocation();
-  const { termSettings } = useRecommendationTermOptions('hcp');
+  // HCP recommendations are container recommendations of management-cluster
+  // pods (the HCP breakdown card already reads the container decay info), and
+  // the terms endpoint only knows plugins that carry terms. Asking for 'hcp'
+  // answered 400 on every render and left the caller on fallback labels (#1062).
+  const { termSettings } = useRecommendationTermOptions('container');
 
   const [cursorPage, setCursorPage] = useState(1);
   const [newLinkState, setNewLinkState] = useState();

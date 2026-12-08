@@ -48,7 +48,11 @@ const PvcBreakdown: React.FC<PvcBreakdownOwnProps> = ({ linkState, queryStateNam
     queryStateName,
   });
   const detail = report as PvcRecommendationDetailResponse | undefined;
-  const termRec = detail?.terms?.[activeTermKey] ?? detail?.terms?.medium;
+  // Do not fall back to another term's recommendation: the header, explanation
+  // and charts are labelled with the requested term, so showing `medium`'s
+  // numbers under `short`'s label reports a recommendation that was never made
+  // for the term the user asked for (#1062). A missing entry renders as absent.
+  const termRec = detail?.terms?.[activeTermKey];
 
   const getNotificationAlert = () => {
     const notifications = termRec?.notifications ? Object.values(termRec.notifications) : [];

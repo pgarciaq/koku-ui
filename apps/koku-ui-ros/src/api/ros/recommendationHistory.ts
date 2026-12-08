@@ -15,7 +15,11 @@ export interface HistoryRow {
   rec_memory_limit_kib: number | null;
   notification_codes: number[] | null;
   confidence_level: number | null;
-  estimated_monthly_savings?: { value: number; units: string } | null;
+  // The wire format types the amount as a string: the backend serializes money
+  // as `{"value":"12.34","units":"USD"}` (money.MoneyAmount.Value is a string so
+  // an amount never round-trips through a float), while this row said `number`.
+  // A consumer got a string from a field typed as a number (#1062).
+  estimated_monthly_savings?: { value: string; units: string } | null;
   expl_data_days?: number | null;
   expl_decay_half_life_hours?: number | null;
   expl_cpu_cost_pct_mc?: number | null;

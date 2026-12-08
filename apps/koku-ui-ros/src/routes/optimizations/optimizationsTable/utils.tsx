@@ -13,12 +13,15 @@ import { formatOptimization, formatPercentage, unitsLookupKey } from 'utils/form
 import { styles } from './optimizationsTable.styles';
 
 const formatValue = (value, units, isFormatted = true, isK8Units = false) => {
-  if (!value) {
+  // A legitimate `0` is data, not absence: falsiness blanked a container whose
+  // `cpu_request_current.amount` is 0, so the table drew "—" for a real zero
+  // (#1062). Only a missing value or an empty string has nothing to format.
+  if (value == null || value === '') {
     return '';
   }
 
   if (units === 'percent' || units === 'percentage') {
-    const percentage = value ? value : 0;
+    const percentage = value;
 
     return isFormatted
       ? intl.formatMessage(messages.percentPlus, {

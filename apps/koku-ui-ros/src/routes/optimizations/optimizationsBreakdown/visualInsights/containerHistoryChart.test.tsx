@@ -3,7 +3,7 @@ import type { HistoryRow } from 'api/ros/recommendationHistory';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 
-import { ContainerHistoryChart } from './containerHistoryChart';
+import { ContainerHistoryChart, buildHistorySeries } from './containerHistoryChart';
 
 jest.mock('routes/components/charts/common/chartUtils', () => ({
   getResizeObserver: jest.fn(() => jest.fn()),
@@ -65,5 +65,25 @@ describe('ContainerHistoryChart', () => {
     ];
     const { container } = render(<ContainerHistoryChart data={data} />, { wrapper });
     expect(container.querySelector('div')).toBeTruthy();
+  });
+
+  // #1062: `?? 0` turned a row with no recommendation into a zero point, so the
+  // line drew a drop to zero that never happened. A gap is the honest series;
+  // a real 0 must still plot as 0.
+  it('leaves a gap where a row has no recommendation, and plots a real zero as zero', () => {
+    const series = buildHistorySeries([
+      makeSampleRow({ recorded_at: '2026-06-01T12:00:00Z' }),
+      makeSampleRow({
+        recorded_at: '2026-06-08T12:00:00Z',
+        rec_cpu_request_millicores: null,
+        rec_memory_limit_kib: null,
+      }),
+    ]);
+
+    expect(series.cpuRequest.map(point => point.y)).toEqual([250, null]);
+    expect(series.memLimit.map(point => point.y)).toEqual([512, null]);
+
+    const zero = buildHistorySeries([makeSampleRow({ rec_cpu_request_millicores: 0 })]);
+    expect(zero.cpuRequest[0].y).toBe(0);
   });
 });

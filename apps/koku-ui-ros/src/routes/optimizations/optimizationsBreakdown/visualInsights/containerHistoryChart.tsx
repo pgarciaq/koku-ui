@@ -27,6 +27,43 @@ const CHART_HEIGHT = 250;
 
 const CursorVoronoiContainer: any = createContainer('voronoi', 'cursor');
 
+const formatDate = (dateStr: string) => {
+  return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+// A row that carries no recommendation for a metric is a gap in that series,
+// not a zero: `?? 0` drew a drop to zero that never happened, because the
+// recommendation was missing rather than the value being 0 (#1062). Victory
+// breaks a line at a null point, which is the honest rendering. Exported so the
+// projection is asserted without rendering a chart.
+export const buildHistorySeries = (data: HistoryRow[]) => {
+  const sorted = [...data].sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
+  const memGiB = (kib: number | null) => (kib != null ? Math.round(kib / 1024) : null);
+
+  return {
+    cpuLimit: sorted.map(row => ({
+      x: formatDate(row.recorded_at),
+      y: row.rec_cpu_limit_millicores,
+      name: 'cpuLimit',
+    })),
+    cpuRequest: sorted.map(row => ({
+      x: formatDate(row.recorded_at),
+      y: row.rec_cpu_request_millicores,
+      name: 'cpuRequest',
+    })),
+    memLimit: sorted.map(row => ({
+      x: formatDate(row.recorded_at),
+      y: memGiB(row.rec_memory_limit_kib),
+      name: 'memLimit',
+    })),
+    memRequest: sorted.map(row => ({
+      x: formatDate(row.recorded_at),
+      y: memGiB(row.rec_memory_request_kib),
+      name: 'memRequest',
+    })),
+  };
+};
+
 const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) => {
   const intl = useIntl();
   const cpuContainerRef = useRef<HTMLDivElement>(null);
@@ -75,35 +112,8 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
     );
   }
 
-  const sortedData = [...data].sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  };
-
-  const cpuRequestData = sortedData.map(row => ({
-    x: formatDate(row.recorded_at),
-    y: row.rec_cpu_request_millicores ?? 0,
-    name: 'cpuRequest',
-  }));
-
-  const cpuLimitData = sortedData.map(row => ({
-    x: formatDate(row.recorded_at),
-    y: row.rec_cpu_limit_millicores ?? 0,
-    name: 'cpuLimit',
-  }));
-
-  const memRequestData = sortedData.map(row => ({
-    x: formatDate(row.recorded_at),
-    y: row.rec_memory_request_kib != null ? Math.round(row.rec_memory_request_kib / 1024) : 0,
-    name: 'memRequest',
-  }));
-
-  const memLimitData = sortedData.map(row => ({
-    x: formatDate(row.recorded_at),
-    y: row.rec_memory_limit_kib != null ? Math.round(row.rec_memory_limit_kib / 1024) : 0,
-    name: 'memLimit',
-  }));
+  const { cpuLimit: cpuLimitData, cpuRequest: cpuRequestData, memLimit: memLimitData, memRequest: memRequestData } =
+    buildHistorySeries(data);
 
   const cpuLegendData = [
     {
@@ -134,7 +144,7 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
   const cpuContainer = (
     <CursorVoronoiContainer
       cursorDimension="x"
-      labels={({ datum }) => `${datum.y} mc`}
+      labels={({ datum }) => (datum.y == null ? '' : `${datum.y} mc`)}
       mouseFollowTooltips
       voronoiDimension="x"
       labelComponent={<ChartLegendTooltip legendData={cpuLegendData} title={datum => datum.x} />}
@@ -144,7 +154,7 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
   const memContainer = (
     <CursorVoronoiContainer
       cursorDimension="x"
-      labels={({ datum }) => `${datum.y} MiB`}
+      labels={({ datum }) => (datum.y == null ? '' : `${datum.y} MiB`)}
       mouseFollowTooltips
       voronoiDimension="x"
       labelComponent={<ChartLegendTooltip legendData={memLegendData} title={datum => datum.x} />}

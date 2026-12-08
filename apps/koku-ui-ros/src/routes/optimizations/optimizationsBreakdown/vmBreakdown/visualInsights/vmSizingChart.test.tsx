@@ -97,4 +97,23 @@ describe('VmSizingChart', () => {
     );
     expect(container.querySelector('[data-testid="vm-sizing-savings"]')).toBeNull();
   });
+
+  // #1062: the callout summed vCPU count and GiB into one total, so a 4 vCPU /
+  // 16 GiB VM going to 2 vCPU / 12 GiB read "32% reduction" while vCPU fell 50%
+  // and memory only 25%. Each reduction is now stated for its own resource.
+  it('states the reduction per resource instead of one mixed-unit percentage', () => {
+    render(
+      <VmSizingChart
+        current={{ vcpu: 4, memory_gib: 16 }}
+        recommended={{ vcpu: 2, memory_gib: 12 }}
+        estimatedMonthlySavings={{ value: '12.50', units: 'USD' }}
+      />,
+      { wrapper }
+    );
+
+    const text = screen.getByTestId('vm-sizing-savings').textContent;
+    expect(text).toContain('50% vCPU');
+    expect(text).toContain('25% memory');
+    expect(text).not.toContain('32%');
+  });
 });

@@ -35,6 +35,19 @@ describe('getConfiguration', () => {
   test('returns undefined when values are missing', () => {
     expect(getConfiguration(undefined, true, false)).toBeUndefined();
   });
+
+  // #1062: `if (!value)` treated a legitimate 0 as absent, so a container whose
+  // current request is 0 rendered "—" instead of 0.
+  test('renders a legitimate zero amount instead of treating it as absent', () => {
+    const idle = {
+      cpu_request_current: { value: 0, format: 'cores' },
+      cpu_variation: { value: 0, format: 'cores' },
+    };
+
+    expect(getConfiguration(idle, false, false)?.cpu_request_current).toBe(0);
+    expect(getConfiguration(idle, true, false)?.cpu_request_current).not.toBe('');
+    expect(getConfiguration(idle, true, false)?.cpu_request_current).toContain('0');
+  });
 });
 
 describe('getLinkState', () => {

@@ -106,4 +106,28 @@ describe('PvcBreakdown error handling', () => {
     expect(screen.queryByText('Recommendation not found')).toBeNull();
     expect(screen.queryByText('Oops!')).toBeNull();
   });
+
+  // #1062: when the active term had no entry the page fell back to `medium`, so
+  // the header showed the default term's recommendation under the requested
+  // term's label. The value must come from the active term only; the one
+  // remaining occurrence is medium's own card, which legitimately lists it.
+  it('does not show the default term’s recommendation under the requested term', () => {
+    mockLocation.state[queryStateName].term = Interval.long_term;
+    mockUseSelector
+      .mockImplementationOnce(() => ({
+        terms: {
+          short: { usage_ratio: 0.1 },
+          medium: { recommended_bytes: 5 * 1024 ** 3, usage_ratio: 0.42 },
+        },
+        historical_usage: [],
+      }))
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => undefined);
+
+    renderBreakdown();
+
+    expect(screen.queryAllByText(/5\.0 GiB/)).toHaveLength(1);
+
+    mockLocation.state[queryStateName].term = Interval.medium_term;
+  });
 });

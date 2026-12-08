@@ -2955,10 +2955,12 @@ export default defineMessages({
     description: 'X-axis group label for memory in the VM sizing chart',
     id: 'visualInsightsVmSizingMemoryGib',
   },
-  visualInsightsVmSizingSavings: {
-    defaultMessage: 'Estimated monthly savings: {amount} ({percent}% reduction)',
-    description: 'Savings callout below the VM resource sizing chart',
-    id: 'visualInsightsVmSizingSavings',
+  visualInsightsVmSizingSavingsPerResource: {
+    defaultMessage:
+      'Estimated monthly savings: {amount} ({vcpuPercent}% vCPU, {memoryPercent}% memory reduction)',
+    description:
+      'Savings callout below the VM resource sizing chart; the reductions are stated per resource because vCPU and GiB cannot be summed into one percentage',
+    id: 'visualInsightsVmSizingSavingsPerResource',
   },
   visualInsightsVmIopsTitle: {
     defaultMessage: 'IOPS (p95)',

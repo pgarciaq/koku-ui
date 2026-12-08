@@ -15,7 +15,12 @@ export interface RecommendationTermSettingsResponse {
   terms: RecommendationTermSetting[];
 }
 
-export type RecommendationTermSettingsType = 'pvc' | 'container' | 'namespace' | 'node' | 'gpu' | 'vm' | 'hcp';
+// Only plugins that carry terms are addressable here. The generic
+// /settings/terms route answers 400 for a recommendation_type with no term
+// rows, and buildTermsUrl special-cases the shapes it knows; 'hcp' was typed
+// and routed to the generic endpoint, so the type permitted a request that can
+// only fail. No tab selects hcp, but the union is what callers read (#1062).
+export type RecommendationTermSettingsType = 'pvc' | 'container' | 'namespace' | 'node' | 'gpu' | 'vm';
 
 /** Term field values for PUT requests. min_data_days is auto-derived if omitted. */
 export interface RecommendationTermSettingUpdate {

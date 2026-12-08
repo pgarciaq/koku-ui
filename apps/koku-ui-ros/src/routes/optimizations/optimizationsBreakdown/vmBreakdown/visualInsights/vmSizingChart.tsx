@@ -63,14 +63,21 @@ const VmSizingChart: React.FC<VmSizingChartProps> = ({ current, recommended, est
       return null;
     }
 
-    const currentTotal = (current?.vcpu ?? 0) + (current?.memory_gib ?? 0);
-    const recommendedTotal = (recommended?.vcpu ?? 0) + (recommended?.memory_gib ?? 0);
-    let percentReduction: number | null = null;
-    if (currentTotal > 0 && recommendedTotal < currentTotal) {
-      percentReduction = Math.round(((currentTotal - recommendedTotal) / currentTotal) * 100);
-    }
+    // The reduction is computed per resource. Summing vCPU count and GiB into a
+    // single total made the one percentage dimensionally meaningless: a VM
+    // going 4 vCPU / 16 GiB to 2 vCPU / 12 GiB "reduces" by 32% while memory
+    // falls 25% and vCPU 50%, and it labelled the result as one reduction
+    // (#1062).
+    const reduction = (currentValue?: number, recommendedValue?: number) =>
+      currentValue != null && recommendedValue != null && currentValue > 0
+        ? Math.round(((currentValue - recommendedValue) / currentValue) * 100)
+        : null;
 
-    return { amount: `$${estimatedMonthlySavings.value}`, percent: percentReduction };
+    return {
+      amount: `$${estimatedMonthlySavings.value}`,
+      memoryPercent: reduction(current?.memory_gib, recommended?.memory_gib),
+      vcpuPercent: reduction(current?.vcpu, recommended?.vcpu),
+    };
   }, [estimatedMonthlySavings, current, recommended]);
 
   if (!hasData) {
@@ -155,15 +162,11 @@ const VmSizingChart: React.FC<VmSizingChartProps> = ({ current, recommended, est
               </Icon>
             </SplitItem>
             <SplitItem>
-              {savingsCallout.percent != null
-                ? intl.formatMessage(messages.visualInsightsVmSizingSavings, {
-                    amount: savingsCallout.amount,
-                    percent: savingsCallout.percent,
-                  })
-                : `${intl.formatMessage(messages.visualInsightsVmSizingSavings, {
-                    amount: savingsCallout.amount,
-                    percent: '—',
-                  })}`}
+              {intl.formatMessage(messages.visualInsightsVmSizingSavingsPerResource, {
+                amount: savingsCallout.amount,
+                memoryPercent: savingsCallout.memoryPercent ?? '—',
+                vcpuPercent: savingsCallout.vcpuPercent ?? '—',
+              })}
             </SplitItem>
           </Split>
         </div>
