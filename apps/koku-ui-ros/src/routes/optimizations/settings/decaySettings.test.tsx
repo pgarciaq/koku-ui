@@ -1,5 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { fetchRecommendationTermSettings } from 'api/ros/termSettings';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fetchRecommendationTermSettings, updateRecommendationTermSettings } from 'api/ros/termSettings';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 
@@ -8,6 +8,7 @@ import { DecaySettings } from './decaySettings';
 jest.mock('api/ros/termSettings');
 
 const mockFetch = fetchRecommendationTermSettings as jest.MockedFunction<typeof fetchRecommendationTermSettings>;
+const mockUpdate = updateRecommendationTermSettings as jest.MockedFunction<typeof updateRecommendationTermSettings>;
 
 const mockTermSettingsResponse = {
   data: {
@@ -26,6 +27,7 @@ const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProv
 describe('DecaySettings', () => {
   beforeEach(() => {
     mockFetch.mockResolvedValue(mockTermSettingsResponse as any);
+    mockUpdate.mockResolvedValue(mockTermSettingsResponse as any);
   });
 
   afterEach(() => {
@@ -87,5 +89,88 @@ describe('DecaySettings', () => {
       expect(screen.getByText('Save')).toBeTruthy();
       expect(screen.getByText('Reset to defaults')).toBeTruthy();
     });
+  });
+});
+
+describe('DecaySettings save payload (#1038, #1040)', () => {
+  // Stored min_data_days (5) deliberately differs from the derivation for a
+  // 7-day window (3) so a payload that omits the field cannot look correct.
+  const saveFixture = {
+    data: {
+      recommendation_type: 'container',
+      settings_locked: false,
+      terms: [
+        { name: 'short', window_days: 7, min_data_days: 5, decay_halflife_hours: 24, locked: false, is_default: false },
+        {
+          name: 'medium',
+          window_days: 15,
+          min_data_days: 7,
+          decay_halflife_hours: 168,
+          locked: true,
+          is_default: false,
+        },
+        { name: 'long', window_days: 30, min_data_days: 15, decay_halflife_hours: 360, locked: false, is_default: false },
+      ],
+    },
+  };
+
+  const getNumberInput = (id: string) => document.querySelector(`#${id} input`) as HTMLInputElement;
+
+  beforeEach(() => {
+    mockFetch.mockResolvedValue(saveFixture as any);
+    mockUpdate.mockResolvedValue(saveFixture as any);
+  });
+
+  it('sends only unlocked terms, with the stored min_data_days', async () => {
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => {
+      expect(getNumberInput('window-short')).toBeTruthy();
+    });
+    fireEvent.change(getNumberInput('window-short'), { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    const [, updates] = mockUpdate.mock.calls[0];
+    expect(updates.map(update => update.name)).toEqual(['short', 'long']);
+    expect(updates.find(update => update.name === 'medium')).toBeUndefined();
+    expect(updates.find(update => update.name === 'short')).toEqual({
+      name: 'short',
+      window_days: 9,
+      decay_halflife_hours: 24,
+      min_data_days: 5,
+    });
+  });
+
+  it('shows the stored min_data_days and marks it as not derived', async () => {
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => {
+      expect(getNumberInput('mindata-short').value).toBe('5');
+    });
+    expect(screen.getAllByText('Saved as shown')).toHaveLength(1);
+    // medium 7/15 and long 15/30 are exactly the derived half-window
+    expect(screen.getAllByText('Auto-derived from window')).toHaveLength(2);
+  });
+
+  it('labels the derived half-window value as derived', async () => {
+    mockFetch.mockResolvedValue({
+      data: {
+        ...saveFixture.data,
+        terms: [
+          { name: 'short', window_days: 7, min_data_days: 3, decay_halflife_hours: 24, locked: false, is_default: true },
+        ],
+      },
+    } as any);
+
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Auto-derived from window').length).toBeGreaterThan(0);
+    });
+    expect(getNumberInput('mindata-short').value).toBe('3');
   });
 });

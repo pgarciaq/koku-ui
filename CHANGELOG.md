@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Term & decay settings no longer 422 on every save, and no longer rewrite a
+  stored `min_data_days`:** the page sent every term in the PUT body, including
+  administrator-locked ones, and the endpoint rejects any payload that names a
+  locked term — so one lock made every save fail with the generic error alert
+  even when the edited terms were unlocked. It now sends every *editable* term
+  (the endpoint replaces the org's whole term set, so omitting an unlocked one
+  would delete it) and omits locked ones, whose stored row the resolver ignores
+  while the admin override is in force. The payload also carries
+  `min_data_days` back instead of leaving it out, which used to re-derive
+  `window_days / 2` and silently discard a tenant value set through the API. The
+  displayed value is now the sent value, sharing one `deriveMinDataDays` helper
+  that floors like the backend's `computeMinDataDays` (the page's fallback
+  rounded up), and a stored value the window would invalidate is clamped so the
+  page cannot send a guaranteed 422. The read-only field's helper text says
+  which of the two it is showing.
+  ([Issue #1038](https://github.com/pgarciaq/ros-ocp-backend/issues/1038),
+  [Issue #1040](https://github.com/pgarciaq/ros-ocp-backend/issues/1040))
+
 - **Optimizations projection, wildcard filters, and the PVC back link:** the OCP
   breakdown's page-level **Optimize for** / **Type** selects were fed
   `query.interval` / `query.optimizationType`, keys the shared query never has,

@@ -3461,6 +3461,16 @@ export default defineMessages({
     description: 'Field label for minimum required data days',
     id: 'decaySettingsMinDataDays',
   },
+  decaySettingsMinDataDaysDerived: {
+    defaultMessage: 'Auto-derived from window',
+    description: 'Helper text shown when the minimum data days value is half the term window',
+    id: 'decaySettingsMinDataDaysDerived',
+  },
+  decaySettingsMinDataDaysStored: {
+    defaultMessage: 'Saved as shown',
+    description: 'Helper text shown when the minimum data days value is not the derived half-window',
+    id: 'decaySettingsMinDataDaysStored',
+  },
   decaySettingsHalfLifeHours: {
     defaultMessage: 'Decay half-life (hours)',
     description: 'Field label for exponential decay half-life in hours',

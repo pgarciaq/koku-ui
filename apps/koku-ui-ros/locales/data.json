@@ -598,6 +598,18 @@
         "value": "Min data days"
       }
     ],
+    "decaySettingsMinDataDaysDerived": [
+      {
+        "type": 0,
+        "value": "Auto-derived from window"
+      }
+    ],
+    "decaySettingsMinDataDaysStored": [
+      {
+        "type": 0,
+        "value": "Saved as shown"
+      }
+    ],
     "decaySettingsPluginContainer": [
       {
         "type": 0,

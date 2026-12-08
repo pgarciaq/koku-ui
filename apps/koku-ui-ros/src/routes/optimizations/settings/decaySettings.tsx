@@ -23,11 +23,7 @@ import {
   Tooltip,
 } from '@patternfly/react-core';
 import { LockIcon } from '@patternfly/react-icons';
-import type {
-  RecommendationTermSetting,
-  RecommendationTermSettingsType,
-  RecommendationTermSettingUpdate,
-} from 'api/ros/termSettings';
+import type { RecommendationTermSetting, RecommendationTermSettingsType } from 'api/ros/termSettings';
 import {
   fetchRecommendationTermSettings,
   resetRecommendationTermSettings,
@@ -38,6 +34,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import { DecayCurveChart } from './decayCurveChart';
+import type { TermFormState } from './termSettingsPayload';
+import { buildTermUpdates, deriveMinDataDays, effectiveMinDataDays } from './termSettingsPayload';
 
 const PLUGIN_TABS: { type: RecommendationTermSettingsType; messageKey: keyof typeof messages }[] = [
   { type: 'container', messageKey: 'decaySettingsPluginContainer' },
@@ -59,11 +57,6 @@ const MAX_WINDOW_DAYS: Record<RecommendationTermSettingsType, number> = {
 };
 
 const MAX_HALFLIFE_HOURS = 8760;
-
-interface TermFormState {
-  window_days: number;
-  decay_halflife_hours: number;
-}
 
 interface TermValidation {
   window_days?: string;
@@ -157,6 +150,9 @@ const DecaySettings: React.FC = () => {
   const hasValidationErrors = Object.values(validation).some(v => v.window_days || v.decay_halflife_hours);
 
   const hasChanges = terms.some(term => {
+    if (term.locked) {
+      return false;
+    }
     const fs = formState[term.name];
     if (!fs) {
       return false;
@@ -168,17 +164,15 @@ const DecaySettings: React.FC = () => {
     if (hasValidationErrors || settingsLocked) {
       return;
     }
+    // Every editable term, changed or not: the endpoint replaces the org's whole
+    // term set, and admin-locked terms would 422 the request (#1038, #1040).
+    const updates = buildTermUpdates(terms, formState);
+    if (updates.length === 0) {
+      return;
+    }
     setIsSaving(true);
     setAlert(null);
     try {
-      const updates: RecommendationTermSettingUpdate[] = terms.map(term => {
-        const fs = formState[term.name];
-        return {
-          name: term.name,
-          window_days: fs?.window_days ?? term.window_days,
-          decay_halflife_hours: fs?.decay_halflife_hours ?? term.decay_halflife_hours ?? 0,
-        };
-      });
       await updateRecommendationTermSettings(activeTab, updates);
       setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsSaveSuccess) });
       await loadSettings(activeTab);
@@ -250,6 +244,8 @@ const DecaySettings: React.FC = () => {
               if (!fs) {
                 return null;
               }
+              const minDataDays = effectiveMinDataDays(term, fs.window_days);
+              const isDerivedMinDataDays = minDataDays === deriveMinDataDays(fs.window_days);
 
               return (
                 <GridItem key={term.name} md={4} sm={12}>
@@ -304,15 +300,16 @@ const DecaySettings: React.FC = () => {
                         fieldId={`mindata-${term.name}`}
                         style={{ marginTop: 12 }}
                       >
-                        <NumberInput
-                          id={`mindata-${term.name}`}
-                          value={term.min_data_days ?? Math.ceil(fs.window_days / 2)}
-                          isDisabled
-                          widthChars={5}
-                        />
+                        <NumberInput id={`mindata-${term.name}`} value={minDataDays} isDisabled widthChars={5} />
                         <FormHelperText>
                           <HelperText>
-                            <HelperTextItem variant="indeterminate">Auto-derived from window</HelperTextItem>
+                            <HelperTextItem variant="indeterminate">
+                              {intl.formatMessage(
+                                isDerivedMinDataDays
+                                  ? messages.decaySettingsMinDataDaysDerived
+                                  : messages.decaySettingsMinDataDaysStored
+                              )}
+                            </HelperTextItem>
                           </HelperText>
                         </FormHelperText>
                       </FormGroup>
