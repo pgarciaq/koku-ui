@@ -10,9 +10,14 @@ export interface BreakdownProjection {
 export function useBreakdownProjection(queryStateName: string): BreakdownProjection {
   const location = useLocation();
   const listQueryState = location?.state?.[queryStateName] ?? {};
+  const params = new URLSearchParams(location?.search ?? '');
 
+  // The URL wins over router state: a breakdown opened in a new tab, restored
+  // from history, or pasted into a chat has no state, so a state-only
+  // projection showed the recipient different numbers than the sender saw
+  // (#1062). Links now carry term/engine.
   return {
-    term: (listQueryState.term ?? ROS_LIST_TERM) as Interval,
-    engine: (listQueryState.engine ?? ROS_LIST_ENGINE) as OptimizationType,
+    term: (params.get('term') ?? listQueryState.term ?? ROS_LIST_TERM) as Interval,
+    engine: (params.get('engine') ?? listQueryState.engine ?? ROS_LIST_ENGINE) as OptimizationType,
   };
 }

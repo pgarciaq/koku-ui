@@ -133,7 +133,9 @@ const NamespaceContainerInventory: React.FC<NamespaceContainerInventoryProps> = 
       const containerLink = breakdownPath
         ? getOptimizationsBreakdownPath({
             basePath: breakdownPath,
+            engine,
             id: item.id,
+            term,
             title: container,
           })
         : undefined;

@@ -236,8 +236,10 @@ const OptimizationsHcpDataTable: React.FC<OptimizationsHcpDataTableProps> = ({
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
+        engine,
         id: item.id,
         scope,
+        term,
         title: container || namespace,
       });
 

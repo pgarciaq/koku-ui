@@ -134,7 +134,9 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
+        engine,
         id: item.id,
+        term,
         title: container,
       });
 

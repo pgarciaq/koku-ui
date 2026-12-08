@@ -206,7 +206,9 @@ const OptimizationsNodesDataTable: React.FC<OptimizationsNodesDataTableProps> = 
                 to={getOptimizationsBreakdownPath({
                   basePath: linkPath,
                   breadcrumbLabel,
+                  engine,
                   id: item.node,
+                  term,
                   title: item.node,
                 })}
                 state={linkState}

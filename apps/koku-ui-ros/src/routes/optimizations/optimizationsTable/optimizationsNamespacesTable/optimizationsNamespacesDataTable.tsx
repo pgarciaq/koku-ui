@@ -155,7 +155,9 @@ const OptimizationsNamespacesDataTable: React.FC<OptimizationsNamespacesDataTabl
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
+        engine,
         id: item.id,
+        term,
         title: namespace,
       });
 
