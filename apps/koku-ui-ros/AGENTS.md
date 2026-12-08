@@ -6,7 +6,12 @@ live here.
 
 ## Module Federation
 
-- Expose new list/detail components via `webpack-onprem.config.ts` `exposedModules`
+- Expose new list/detail components in `fed-modules.manifest.js` — the single
+  list both `webpack-onprem.config.ts` and `fec.modules.js` spread; adding a
+  wrapper there is the only edit needed
+- The `src/fed-modules/hostConsumption.test.ts` guard fails when HCCM consumes a
+  `scope="costManagementRos"` module the manifest does not expose, or when a
+  `*Wrapper.tsx` on disk is not exposed
 - Wrap fed-modules in `src/fed-modules/` with `<OptimizationsWrapper>` (Redux)
 - Build with `npm run build:onprem`, not plain `build`
 

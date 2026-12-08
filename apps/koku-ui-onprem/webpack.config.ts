@@ -177,6 +177,7 @@ const config: Configuration & {
             target: process.env.API_PROXY_URL!,
             pathRewrite: { '^/api/cost-management/v1': '' },
             secure: false,
+            ...(pacAgent && { agent: pacAgent }),
           })
         : {
             context: ['/api/cost-management/v1'],
@@ -197,6 +198,7 @@ const config: Configuration & {
                   context: ['/api/rbac'],
                   target: rbacProxyTarget,
                   secure: false,
+                  ...(pacAgent && { agent: pacAgent }),
                 })
               : {
                   context: ['/api/rbac'],

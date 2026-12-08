@@ -1,8 +1,9 @@
-import { Flex, FlexItem } from '@patternfly/react-core';
+import { Button, Flex, FlexItem } from '@patternfly/react-core';
 import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React, { useMemo } from 'react';
+import { useIntl } from 'react-intl';
 import type { PerspectiveSelectOptionLabel } from 'routes/components/perspective/perspectiveSelect';
 import { PerspectiveSelect } from 'routes/components/perspective/perspectiveSelect';
 import { Interval, OptimizationType } from 'utils/commonTypes';
@@ -50,7 +51,13 @@ const OptimizationsProjectionToolbar: React.FC<OptimizationsProjectionToolbarPro
   term,
   termOptions: termOptionsProp,
 }) => {
-  const { isLoading: pvcTermsLoading, termOptions: pvcTermOptions } = useRecommendationTermOptions('pvc');
+  const intl = useIntl();
+  const {
+    isError: pvcTermsError,
+    isLoading: pvcTermsLoading,
+    retry: retryPvcTerms,
+    termOptions: pvcTermOptions,
+  } = useRecommendationTermOptions('pvc');
 
   const termOptions = useMemo(() => {
     if (termOptionsProp) {
@@ -86,6 +93,13 @@ const OptimizationsProjectionToolbar: React.FC<OptimizationsProjectionToolbarPro
           title={messages.optimizationsType}
         />
       </FlexItem>
+      {!showEngine && !termOptionsProp && pvcTermsError && (
+        <FlexItem>
+          <Button variant="link" isInline onClick={retryPvcTerms}>
+            {intl.formatMessage(messages.termOptionsRetry)}
+          </Button>
+        </FlexItem>
+      )}
       {showEngine && (
         <FlexItem>
           <PerspectiveSelect

@@ -8,6 +8,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **koku-ui tooling and federated-module lifecycle:** eleven defects from the
+  V20 delta review. `cypress.yml` now derives its path filter from
+  `package.json` `workspaces`, so a ROS-only or HCCM-only change stops skipping
+  the job that exercises the onprem shell's `build:onprem` remotes. Both
+  `checkTranslations.js` copies share `scripts/translation-branches.js`, which
+  compares branches per ICU construct instead of per message — a message with
+  two `select`/`plural` blocks (`nodeColdStartDesc`,
+  `optimizationsTabSummarySavingsSplit`) used to skip validation entirely.
+  `fed-modules.manifest.js` is now the one exposure list that
+  `webpack-onprem.config.ts` and `fec.modules.js` spread, and
+  `hostConsumption.test.ts` fails when HCCM consumes a `costManagementRos`
+  module the manifest does not expose, or a `*Wrapper.tsx` on disk is
+  unexposed. A rejected `React.lazy` chunk shows a reload card — one boundary
+  in `OptimizationsWrapper` covers every federated module — instead of
+  unmounting the page. The always-passing `DEBUG-DUMP dom` test, the dead
+  `count` badge prop, and the unreachable `components/App/App*.tsx` files are
+  gone. `useRecommendationTermOptions` caches only successful responses (one
+  failure used to poison the dropdown for the session) and exposes
+  `isError`/`retry` with a toolbar retry link. `TokenRefresher` backs off
+  1s→60s with a `degraded` status, and `createDevServerProxy` forwards the PAC
+  agent on the Keycloak-refreshing path. The HCCM Quality tab is hidden unless
+  `quality-dashboard` is on, and `?tab=quality` falls back to the fleet
+  summary.
+  ([Issue #1063](https://github.com/pgarciaq/ros-ocp-backend/issues/1063))
+
 - **ROS optimizations savings sort:** `useSavingsFallbackSort` read savings off
   the flat row while containers, namespaces and HCP carry them under
   `recommendations` and nodes under the selected term and engine, so every row

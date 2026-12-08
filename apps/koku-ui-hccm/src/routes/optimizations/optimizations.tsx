@@ -11,7 +11,7 @@ import {
 } from '@patternfly/react-core';
 import { CogIcon } from '@patternfly/react-icons';
 import AsyncComponent from '@redhat-cloud-services/frontend-components/AsyncComponent';
-import { useIsEfficiencyToggleEnabled } from 'components/featureToggle';
+import { useIsEfficiencyToggleEnabled, useIsQualityDashboardToggleEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
@@ -42,11 +42,18 @@ interface OptimizationsOwnProps extends ChromeComponentProps {
 
 type OptimizationsProps = OptimizationsOwnProps;
 
+const QUALITY_TAB_KEY = 10;
+
 const Optimizations: React.FC<OptimizationsProps> = () => {
   const intl = useIntl();
   const navigate = useNavigate();
   const isEfficiencyToggleEnabled = useIsEfficiencyToggleEnabled();
+  const isQualityDashboardEnabled = useIsQualityDashboardToggleEnabled();
   const { activeTabKey, setActiveTab } = useOptimizationsTabUrl();
+  // #1063: the Quality tab was always listed even when its flag (which gates
+  // the data) was off. A deep link to a hidden tab falls back to the fleet
+  // summary instead of rendering an empty section.
+  const effectiveTabKey = activeTabKey === QUALITY_TAB_KEY && !isQualityDashboardEnabled ? 0 : activeTabKey;
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
 
   const handleSettingsSelect = (_event: React.MouseEvent | undefined, value: string | number | undefined) => {
@@ -101,7 +108,7 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
             </Dropdown>
           </div>
           <div style={styles.tabs}>
-            <Tabs activeKey={activeTabKey} onSelect={handleTabClick}>
+            <Tabs activeKey={effectiveTabKey} onSelect={handleTabClick}>
               <Tab eventKey={0} title={<TabTitleText>{intl.formatMessage(messages.fleetSummaryTab)}</TabTitleText>} />
               {isEfficiencyToggleEnabled && (
                 <Tab eventKey={1} title={<TabTitleText>{intl.formatMessage(messages.efficiency)}</TabTitleText>} />
@@ -170,7 +177,12 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
                 }
               />
               <Tab eventKey={9} title={<TabTitleText>{intl.formatMessage(messages.historyTab)}</TabTitleText>} />
-              <Tab eventKey={10} title={<TabTitleText>{intl.formatMessage(messages.qualityTab)}</TabTitleText>} />
+              {isQualityDashboardEnabled && (
+                <Tab
+                  eventKey={QUALITY_TAB_KEY}
+                  title={<TabTitleText>{intl.formatMessage(messages.qualityTab)}</TabTitleText>}
+                />
+              )}
               <Tab
                 eventKey={11}
                 title={
@@ -185,18 +197,18 @@ const Optimizations: React.FC<OptimizationsProps> = () => {
         </header>
       </PageSection>
       <PageSection>
-        {activeTabKey === 0 && <FleetSummaryDetails />}
-        {activeTabKey === 1 && isEfficiencyToggleEnabled && <Efficiency />}
-        {activeTabKey === 2 && <ContainerDetails activeTabKey={2} />}
-        {activeTabKey === 3 && <NamespaceDetails activeTabKey={3} />}
-        {activeTabKey === 4 && <NodeDetails activeTabKey={4} />}
-        {activeTabKey === 5 && <StorageDetails activeTabKey={5} />}
-        {activeTabKey === 6 && <VmDetails activeTabKey={6} />}
-        {activeTabKey === 7 && <QuotaDetails activeTabKey={7} />}
-        {activeTabKey === 8 && <GpuDetails activeTabKey={8} />}
-        {activeTabKey === 9 && <HistoryDetails activeTabKey={9} />}
-        {activeTabKey === 10 && <QualityDetails activeTabKey={10} />}
-        {activeTabKey === 11 && <HcpDetails activeTabKey={11} />}
+        {effectiveTabKey === 0 && <FleetSummaryDetails />}
+        {effectiveTabKey === 1 && isEfficiencyToggleEnabled && <Efficiency />}
+        {effectiveTabKey === 2 && <ContainerDetails activeTabKey={2} />}
+        {effectiveTabKey === 3 && <NamespaceDetails activeTabKey={3} />}
+        {effectiveTabKey === 4 && <NodeDetails activeTabKey={4} />}
+        {effectiveTabKey === 5 && <StorageDetails activeTabKey={5} />}
+        {effectiveTabKey === 6 && <VmDetails activeTabKey={6} />}
+        {effectiveTabKey === 7 && <QuotaDetails activeTabKey={7} />}
+        {effectiveTabKey === 8 && <GpuDetails activeTabKey={8} />}
+        {effectiveTabKey === 9 && <HistoryDetails activeTabKey={9} />}
+        {effectiveTabKey === QUALITY_TAB_KEY && <QualityDetails activeTabKey={QUALITY_TAB_KEY} />}
+        {effectiveTabKey === 11 && <HcpDetails activeTabKey={11} />}
       </PageSection>
     </>
   );

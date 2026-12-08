@@ -55,13 +55,6 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-it('DEBUG-DUMP dom', () => {
-    const { container } = renderIcon({ recommendations: recsWithCodes([7]) });
-    hover();
-    // eslint-disable-next-line no-console
-    console.log('BODYLEN:', document.body.innerHTML.length, 'HAS_TOOLTIP_DIV:', document.body.innerHTML.includes('pf-v6-c-tooltip'), 'HAS_TEXT:', document.body.innerHTML.includes('Less than'), document.body.innerHTML);
-  });
-// DEBUG-DUMP
 describe('NotificationWarningIcon', () => {
   it('renders no icon when there are no notifications', () => {
     const { container } = renderIcon({ recommendations: recsWithCodes([]) });

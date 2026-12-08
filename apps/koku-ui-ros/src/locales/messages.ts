@@ -164,6 +164,21 @@ export default defineMessages({
     description: 'No match found',
     id: 'emptyFilterStateTitle',
   },
+  chunkErrorDesc: {
+    defaultMessage: 'A new version may have been deployed. Reload the page to get the latest version.',
+    description: 'Shown when a federated module fails to load, usually after a redeploy',
+    id: 'chunkErrorDesc',
+  },
+  chunkErrorReload: {
+    defaultMessage: 'Reload page',
+    description: 'Button that reloads the page after a federated module failed to load',
+    id: 'chunkErrorReload',
+  },
+  chunkErrorTitle: {
+    defaultMessage: 'This view failed to load',
+    description: 'Title shown when a federated module fails to load',
+    id: 'chunkErrorTitle',
+  },
   errorStateNotAuthorizedDesc: {
     defaultMessage: 'Contact the cost management administrator to provide access to this application',
     description: 'Contact the cost management administrator to provide access to this application',
@@ -4076,6 +4091,11 @@ export default defineMessages({
     defaultMessage: '{value} selected',
     description: '{value} selected',
     id: 'selected',
+  },
+  termOptionsRetry: {
+    defaultMessage: 'Try again',
+    description: 'Button that refetches the recommendation term settings after a failed load',
+    id: 'termOptionsRetry',
   },
   toolBarBulkSelectAll: {
     defaultMessage: 'Select all ({value} items)',

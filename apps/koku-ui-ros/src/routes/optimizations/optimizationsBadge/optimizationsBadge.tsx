@@ -10,31 +10,23 @@ export interface OptimizationsBadgeOwnProps {
   project?: string | string[]; // Project name to filter by
 }
 
-export interface OptimizationsBadgeStateProps {
-  count: number;
-}
-
-type OptimizationsBadgeProps = OptimizationsBadgeOwnProps & OptimizationsBadgeStateProps;
-
 const reportPathsType = RosPathsType.recommendations;
 const reportType = RosType.ros;
 
-const OptimizationsBadge: React.FC<OptimizationsBadgeProps> = ({ cluster, project }: OptimizationsBadgeOwnProps) => {
-  const { count } = useMapToProps({ cluster, project });
-  const intl = useIntl();
-
-  return <Badge screenReaderText={intl.formatMessage(messages.optimizationsDetails, { count })}>{count}</Badge>;
-};
-
-const useMapToProps = ({ cluster, project }: OptimizationsBadgeOwnProps): OptimizationsBadgeStateProps => {
+/**
+ * The count always comes from `useRosCount`; there is no `count` prop (#1063
+ * removed the `count={0}` callers that made it look configurable).
+ */
+const OptimizationsBadge: React.FC<OptimizationsBadgeOwnProps> = ({ cluster, project }: OptimizationsBadgeOwnProps) => {
   const { count } = useRosCount({
     cluster,
     project,
     rosPathsType: reportPathsType,
     rosType: reportType,
   });
+  const intl = useIntl();
 
-  return { count };
+  return <Badge screenReaderText={intl.formatMessage(messages.optimizationsDetails, { count })}>{count}</Badge>;
 };
 
 export default OptimizationsBadge;

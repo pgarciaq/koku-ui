@@ -240,6 +240,24 @@
         "value": "Choose value"
       }
     ],
+    "chunkErrorDesc": [
+      {
+        "type": 0,
+        "value": "A new version may have been deployed. Reload the page to get the latest version."
+      }
+    ],
+    "chunkErrorReload": [
+      {
+        "type": 0,
+        "value": "Reload page"
+      }
+    ],
+    "chunkErrorTitle": [
+      {
+        "type": 0,
+        "value": "This view failed to load"
+      }
+    ],
     "clusterQuotaDetailTitle": [
       {
         "type": 0,
@@ -5701,6 +5719,208 @@
         "value": "Managed by"
       }
     ],
+    "snapshotSettingsAutoBadge": [
+      {
+        "type": 0,
+        "value": "Auto"
+      }
+    ],
+    "snapshotSettingsAutoRateHelp": [
+      {
+        "type": 0,
+        "value": "Snapshot savings are priced with the storage rate from each cluster's cost model."
+      }
+    ],
+    "snapshotSettingsAutoRateLabel": [
+      {
+        "type": 0,
+        "value": "Use each cluster's cost-model storage rate"
+      }
+    ],
+    "snapshotSettingsDesc": [
+      {
+        "type": 0,
+        "value": "Classify VolumeSnapshots as stale or orphaned and choose how reclaimable storage is priced. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "snapshotSettingsInventoryFreshHours": [
+      {
+        "type": 0,
+        "value": "Inventory freshness (hours)"
+      }
+    ],
+    "snapshotSettingsInventoryFreshHoursHelp": [
+      {
+        "type": 0,
+        "value": "How much recent snapshot inventory is used to classify and reconcile."
+      }
+    ],
+    "snapshotSettingsLoadError": [
+      {
+        "type": 0,
+        "value": "Unable to load snapshot settings."
+      }
+    ],
+    "snapshotSettingsLockedAlert": [
+      {
+        "type": 0,
+        "value": "Snapshot settings are locked by the platform administrator."
+      }
+    ],
+    "snapshotSettingsLockedTooltip": [
+      {
+        "type": 0,
+        "value": "Set by administrator"
+      }
+    ],
+    "snapshotSettingsNeverRestoredDays": [
+      {
+        "type": 0,
+        "value": "Never restored after (days)"
+      }
+    ],
+    "snapshotSettingsNeverRestoredDaysHelp": [
+      {
+        "type": 0,
+        "value": "Days before a snapshot with no restore event is classified as never restored."
+      }
+    ],
+    "snapshotSettingsOrphanAgeDays": [
+      {
+        "type": 0,
+        "value": "Orphaned after (days)"
+      }
+    ],
+    "snapshotSettingsOrphanAgeDaysHelp": [
+      {
+        "type": 0,
+        "value": "Days before a snapshot whose source volume no longer exists is classified as orphaned."
+      }
+    ],
+    "snapshotSettingsRateEnvLocked": [
+      {
+        "type": 0,
+        "value": "Set by the platform administrator. The organization rate cannot be changed."
+      }
+    ],
+    "snapshotSettingsRateLabel": [
+      {
+        "type": 0,
+        "value": "Cost per GiB-month (USD)"
+      }
+    ],
+    "snapshotSettingsRedundantThreshold": [
+      {
+        "type": 0,
+        "value": "Snapshots kept per volume"
+      }
+    ],
+    "snapshotSettingsRedundantThresholdHelp": [
+      {
+        "type": 0,
+        "value": "Older snapshots beyond this count for the same volume are classified as redundant."
+      }
+    ],
+    "snapshotSettingsResetDefaults": [
+      {
+        "type": 0,
+        "value": "Reset to defaults"
+      }
+    ],
+    "snapshotSettingsResetError": [
+      {
+        "type": 0,
+        "value": "Failed to reset snapshot settings."
+      }
+    ],
+    "snapshotSettingsResetSuccess": [
+      {
+        "type": 0,
+        "value": "Snapshot settings reset to defaults."
+      }
+    ],
+    "snapshotSettingsSave": [
+      {
+        "type": 0,
+        "value": "Save"
+      }
+    ],
+    "snapshotSettingsSaveError": [
+      {
+        "type": 0,
+        "value": "Failed to save snapshot settings."
+      }
+    ],
+    "snapshotSettingsSaveSuccess": [
+      {
+        "type": 0,
+        "value": "Snapshot settings saved. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "snapshotSettingsSavingsTitle": [
+      {
+        "type": 0,
+        "value": "Savings estimate"
+      }
+    ],
+    "snapshotSettingsStaleDays": [
+      {
+        "type": 0,
+        "value": "Stale after (days)"
+      }
+    ],
+    "snapshotSettingsStaleDaysHelp": [
+      {
+        "type": 0,
+        "value": "Age at which a snapshot is classified as stale."
+      }
+    ],
+    "snapshotSettingsThresholdsTitle": [
+      {
+        "type": 0,
+        "value": "Classification thresholds"
+      }
+    ],
+    "snapshotSettingsTitle": [
+      {
+        "type": 0,
+        "value": "Snapshot settings"
+      }
+    ],
+    "snapshotSettingsValidationRange": [
+      {
+        "type": 0,
+        "value": "Enter a whole number between "
+      },
+      {
+        "type": 1,
+        "value": "min"
+      },
+      {
+        "type": 0,
+        "value": " and "
+      },
+      {
+        "type": 1,
+        "value": "max"
+      },
+      {
+        "type": 0,
+        "value": "."
+      }
+    ],
+    "snapshotSettingsValidationRateRange": [
+      {
+        "type": 0,
+        "value": "Enter a rate between 0 and 1000."
+      }
+    ],
+    "snapshotSettingsValidationRateRequired": [
+      {
+        "type": 0,
+        "value": "Enter a rate, or turn on Auto."
+      }
+    ],
     "snapshotSourcePvcMissing": [
       {
         "type": 0,
@@ -5789,6 +6009,12 @@
       {
         "type": 0,
         "value": "Suggestions"
+      }
+    ],
+    "termOptionsRetry": [
+      {
+        "type": 0,
+        "value": "Try again"
       }
     ],
     "toolBarBulkSelectAll": [
