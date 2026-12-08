@@ -26,6 +26,7 @@ import {
   fetchSnapshotQualityMetrics,
   fetchVMQualityMetrics,
 } from 'api/ros/quality';
+import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -129,7 +130,13 @@ const QualityDashboard: React.FC = () => {
             ? snapshotSortColumns
             : containerSortColumns;
 
+  // Switching entity type or filter while a page is still loading left two
+  // requests in flight, and the slower one wrote its rows last — so the table
+  // showed the previous view (#1062). Only the newest request may write.
+  const latestTableRequest = useLatestRequest();
+
   const fetchData = useCallback(async () => {
+    const isCurrent = latestTableRequest.begin();
     setIsLoading(true);
     setHasError(false);
     try {
@@ -163,14 +170,22 @@ const QualityDashboard: React.FC = () => {
         responseData = response.data?.data ?? [];
         count = response.data?.meta?.count ?? 0;
       }
+      if (!isCurrent()) {
+        return;
+      }
       setData(responseData);
       setTotalCount(count);
     } catch {
+      if (!isCurrent()) {
+        return;
+      }
       setHasError(true);
     } finally {
-      setIsLoading(false);
+      if (isCurrent()) {
+        setIsLoading(false);
+      }
     }
-  }, [entityType, filters, offset, sortBy]);
+  }, [entityType, filters, offset, sortBy, latestTableRequest]);
 
   useEffect(() => {
     fetchData();

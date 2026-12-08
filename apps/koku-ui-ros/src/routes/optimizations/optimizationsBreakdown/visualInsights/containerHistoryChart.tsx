@@ -112,8 +112,12 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
     );
   }
 
-  const { cpuLimit: cpuLimitData, cpuRequest: cpuRequestData, memLimit: memLimitData, memRequest: memRequestData } =
-    buildHistorySeries(data);
+  const {
+    cpuLimit: cpuLimitData,
+    cpuRequest: cpuRequestData,
+    memLimit: memLimitData,
+    memRequest: memRequestData,
+  } = buildHistorySeries(data);
 
   const cpuLegendData = [
     {

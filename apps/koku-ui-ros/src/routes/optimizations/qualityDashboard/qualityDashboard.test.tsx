@@ -1,9 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 
-import type { QualityRow, QualitySummary } from 'api/ros/quality';
-import { fetchQualityMetrics, fetchQualitySummary } from 'api/ros/quality';
+import type { PVCQualityRow, QualityRow, QualitySummary } from 'api/ros/quality';
+import { fetchPVCQualityMetrics, fetchQualityMetrics, fetchQualitySummary } from 'api/ros/quality';
 
 import { QualityDashboard } from './qualityDashboard';
 
@@ -162,5 +162,63 @@ describe('QualityDashboard header (#1039)', () => {
     const kpis = kpiValues();
     expect(kpis.stability).toContain('—');
     expect(kpis.adoption).toContain('0.0%');
+  });
+});
+
+const pvcRow: PVCQualityRow = {
+  measured_at: '2026-04-02T00:00:00Z',
+  cluster_uuid: 'cluster-a',
+  cluster_alias: 'cluster-a',
+  namespace: 'ns-a',
+  pvc_name: 'pvc-new',
+  engine: 'cost',
+  stability_pct: 0.5,
+  adoption_detected: true,
+  days_above_threshold: 3,
+  recommendation_age_hours: 24,
+};
+
+// A promise the test resolves by hand, so two responses can land out of order.
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(res => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};
+
+describe('QualityDashboard request ordering (#1062)', () => {
+  beforeEach(() => {
+    (fetchQualitySummary as jest.Mock).mockResolvedValue({ data: periodSummary });
+  });
+
+  // #1062: switching entity type while the previous fetch was still in flight
+  // left two requests racing, and the slower (older) one wrote its rows last.
+  // The table then showed the previous entity's page under the new selection.
+  it('keeps the newly selected entity type when the superseded fetch resolves last', async () => {
+    const containerFetch = deferred<any>();
+    const pvcFetch = deferred<any>();
+    (fetchQualityMetrics as jest.Mock).mockReturnValueOnce(containerFetch.promise);
+    (fetchPVCQualityMetrics as jest.Mock).mockReturnValueOnce(pvcFetch.promise);
+
+    renderDashboard();
+
+    fireEvent.click(screen.getByText('PVC'));
+    await waitFor(() => expect(fetchPVCQualityMetrics).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      pvcFetch.resolve({ data: { data: [pvcRow], meta: { count: 1 } } });
+    });
+    expect(await screen.findByText('pvc-new')).toBeInTheDocument();
+
+    // The container response lands after the user has moved on.
+    await act(async () => {
+      containerFetch.resolve({ data: { data: pageARows, meta: { count: 120 } } });
+    });
+
+    expect(screen.queryByText('pvc-new')?.textContent ?? 'the stale container rows overwrote the PVC page').toBe(
+      'pvc-new'
+    );
+    expect(screen.queryByText('ctr-a')).toBeNull();
   });
 });

@@ -2956,8 +2956,7 @@ export default defineMessages({
     id: 'visualInsightsVmSizingMemoryGib',
   },
   visualInsightsVmSizingSavingsPerResource: {
-    defaultMessage:
-      'Estimated monthly savings: {amount} ({vcpuPercent}% vCPU, {memoryPercent}% memory reduction)',
+    defaultMessage: 'Estimated monthly savings: {amount} ({vcpuPercent}% vCPU, {memoryPercent}% memory reduction)',
     description:
       'Savings callout below the VM resource sizing chart; the reductions are stated per resource because vCPU and GiB cannot be summed into one percentage',
     id: 'visualInsightsVmSizingSavingsPerResource',

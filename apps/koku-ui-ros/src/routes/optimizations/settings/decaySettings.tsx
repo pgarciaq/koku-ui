@@ -29,6 +29,7 @@ import {
   resetRecommendationTermSettings,
   updateRecommendationTermSettings,
 } from 'api/ros/termSettings';
+import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -86,29 +87,46 @@ const DecaySettings: React.FC = () => {
   const [validation, setValidation] = useState<Record<string, TermValidation>>({});
   const [alert, setAlert] = useState<{ variant: 'success' | 'danger'; message: string } | null>(null);
 
-  const loadSettings = useCallback(async (type: RecommendationTermSettingsType) => {
-    setIsLoading(true);
-    setAlert(null);
-    try {
-      const response = await fetchRecommendationTermSettings(type);
-      const data = response.data;
-      setSettingsLocked(data.settings_locked ?? false);
-      setTerms(data.terms);
-      const newFormState: Record<string, TermFormState> = {};
-      for (const term of data.terms) {
-        newFormState[term.name] = {
-          window_days: term.window_days,
-          decay_halflife_hours: term.decay_halflife_hours ?? 0,
-        };
+  // The previous tab's response could land after the new tab was already
+  // showing, filling the form with another plugin's terms (#1062). Only the
+  // newest load may write, including the reload that follows a save.
+  const latestSettingsRequest = useLatestRequest();
+
+  const loadSettings = useCallback(
+    async (type: RecommendationTermSettingsType) => {
+      const isCurrent = latestSettingsRequest.begin();
+      setIsLoading(true);
+      setAlert(null);
+      try {
+        const response = await fetchRecommendationTermSettings(type);
+        if (!isCurrent()) {
+          return;
+        }
+        const data = response.data;
+        setSettingsLocked(data.settings_locked ?? false);
+        setTerms(data.terms);
+        const newFormState: Record<string, TermFormState> = {};
+        for (const term of data.terms) {
+          newFormState[term.name] = {
+            window_days: term.window_days,
+            decay_halflife_hours: term.decay_halflife_hours ?? 0,
+          };
+        }
+        setFormState(newFormState);
+        setValidation({});
+      } catch {
+        if (!isCurrent()) {
+          return;
+        }
+        setTerms([]);
+        setFormState({});
       }
-      setFormState(newFormState);
-      setValidation({});
-    } catch {
-      setTerms([]);
-      setFormState({});
-    }
-    setIsLoading(false);
-  }, []);
+      if (isCurrent()) {
+        setIsLoading(false);
+      }
+    },
+    [latestSettingsRequest]
+  );
 
   useEffect(() => {
     loadSettings(activeTab);

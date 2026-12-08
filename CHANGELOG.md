@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **ROS request construction and local state drifted from the wire:**
+  ten P3 defects, each visible in the UI
+  ([#1062](https://github.com/pgarciaq/ros-ocp-backend/issues/1062)). The
+  history row's savings amount is typed as the string the API sends, and a
+  legitimate `0` request amount renders `0` instead of an em dash. The HCP table
+  asked `/settings/terms` for `recommendation_type=hcp`, which the backend
+  rejects with 400 on every render; it now reads the container terms its own
+  breakdown card uses. The VM sizing callout stated one percentage for vCPU plus
+  GiB and now states each resource's reduction. A PVC page no longer shows the
+  default term's numbers when the requested term has no entry, and the container
+  history chart draws a gap where a row has no recommendation instead of a drop
+  to zero. Breakdown links carry `term`/`engine`, so a new tab, a restored
+  history entry or a pasted link reproduces the sender's projection. List,
+  settings-tab and quota-trend fetches share a request-ordering guard, so a slow
+  earlier response cannot overwrite the view the user has already moved to. Each
+  fix has a test that fails only under its own mutation (the falsy-`0` check, the
+  mixed-unit total, `?? 0` points, the cross-term fallback, the stale response,
+  and `tsc` on the removed `'hcp'` member).
+  ([Issue #1062](https://github.com/pgarciaq/ros-ocp-backend/issues/1062))
+
 - **Quality dashboard KPIs and trend lines described one page, not the period:**
   the three header cards reduced whichever 50-row page the table showed
   (stability mean, adoption share, OOM sum) and the charts bucketed those same

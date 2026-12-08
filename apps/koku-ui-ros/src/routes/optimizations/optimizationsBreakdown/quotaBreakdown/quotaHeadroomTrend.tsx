@@ -11,6 +11,7 @@ import { Card, CardBody, CardTitle, Title } from '@patternfly/react-core';
 import { EmptyState, EmptyStateBody, EmptyStateVariant, Spinner } from '@patternfly/react-core';
 import type { QuotaTrendEntry } from 'api/ros/recommendations';
 import { fetchQuotaTrend } from 'api/ros/recommendations';
+import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -42,25 +43,37 @@ const QuotaHeadroomTrend: React.FC<QuotaHeadroomTrendProps> = ({ quotaId }) => {
   const [data, setData] = useState<QuotaTrendEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const latestTrendRequest = useLatestRequest();
 
   useEffect(() => {
     if (!quotaId) {
       setIsLoading(false);
       return;
     }
+    // Moving to another quota while this one was still loading let the old
+    // chart resolve last and paint another quota's headroom (#1062).
+    const isCurrent = latestTrendRequest.begin();
     setIsLoading(true);
     setHasError(false);
     fetchQuotaTrend(quotaId)
       .then(response => {
+        if (!isCurrent()) {
+          return;
+        }
         setData(response?.data?.data ?? []);
       })
       .catch(() => {
+        if (!isCurrent()) {
+          return;
+        }
         setHasError(true);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (isCurrent()) {
+          setIsLoading(false);
+        }
       });
-  }, [quotaId]);
+  }, [quotaId, latestTrendRequest]);
 
   useEffect(() => {
     if (containerRef.current) {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { fetchRecommendationTermSettings, updateRecommendationTermSettings } from 'api/ros/termSettings';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
@@ -172,5 +172,59 @@ describe('DecaySettings save payload (#1038, #1040)', () => {
       expect(screen.getAllByText('Auto-derived from window').length).toBeGreaterThan(0);
     });
     expect(getNumberInput('mindata-short').value).toBe('3');
+  });
+});
+
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(res => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};
+
+const termsFor = (windowDays: number[]) => ({
+  data: {
+    recommendation_type: 'container',
+    settings_locked: false,
+    terms: ['short', 'medium', 'long'].map((name, i) => ({
+      name,
+      window_days: windowDays[i],
+      min_data_days: 1,
+      decay_halflife_hours: 0,
+      locked: false,
+      is_default: true,
+    })),
+  },
+});
+
+describe('DecaySettings request ordering (#1062)', () => {
+  const getNumberInput = (id: string) => document.querySelector(`#${id} input`) as HTMLInputElement;
+
+  // #1062: switching plugin tabs while the previous tab was still loading let
+  // that response land last, so the new tab's form was filled with the old
+  // plugin's terms.
+  it('keeps the selected tab when the previous tab’s response resolves last', async () => {
+    const containerFetch = deferred<any>();
+    const nodeFetch = deferred<any>();
+    mockFetch.mockReturnValueOnce(containerFetch.promise);
+    mockFetch.mockReturnValueOnce(nodeFetch.promise);
+
+    render(<DecaySettings />, { wrapper });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Node' }));
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('node'));
+
+    await act(async () => {
+      nodeFetch.resolve(termsFor([3, 10, 30]) as any);
+    });
+    await waitFor(() => expect(getNumberInput('window-short').value).toBe('3'));
+
+    // The container response lands after the user has moved to Node.
+    await act(async () => {
+      containerFetch.resolve(termsFor([1, 7, 15]) as any);
+    });
+
+    expect(getNumberInput('window-short').value).toBe('3');
   });
 });
