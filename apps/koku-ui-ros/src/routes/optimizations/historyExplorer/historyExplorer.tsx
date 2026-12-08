@@ -11,6 +11,7 @@ import { SearchIcon } from '@patternfly/react-icons';
 import { axiosInstance } from 'api';
 import type { HistoryListResponse, RecommendationHistoryParams } from 'api/ros/recommendationHistory';
 import { fetchRecommendationHistory } from 'api/ros/recommendationHistory';
+import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -50,8 +51,12 @@ const HistoryExplorer: React.FC = () => {
   const [data, setData] = useState<HistoryListResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const latestRequest = useLatestRequest();
 
   const fetchData = useCallback(async () => {
+    // Paging, sorting and filtering all start a new request from this effect;
+    // the slower, older response must not repaint the newer view (#1062).
+    const isCurrent = latestRequest.begin();
     setIsLoading(true);
     setError(null);
     try {
@@ -70,14 +75,22 @@ const HistoryExplorer: React.FC = () => {
         engine: filters.engine,
       };
       const response = await fetchRecommendationHistory(params);
+      if (!isCurrent()) {
+        return;
+      }
       setData(response.data);
     } catch (err: any) {
+      if (!isCurrent()) {
+        return;
+      }
       setError(err?.message || 'Failed to fetch history data');
       setData(null);
     } finally {
-      setIsLoading(false);
+      if (isCurrent()) {
+        setIsLoading(false);
+      }
     }
-  }, [filters, orderBy, orderHow, limit, offset]);
+  }, [filters, orderBy, orderHow, limit, offset, latestRequest]);
 
   useEffect(() => {
     fetchData();
