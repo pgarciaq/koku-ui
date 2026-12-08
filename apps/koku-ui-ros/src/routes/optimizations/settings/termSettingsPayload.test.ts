@@ -72,7 +72,7 @@ describe('buildTermUpdates', () => {
     expect(updates.map(u => u.name)).toEqual(['medium', 'long']);
   });
 
-  it('sends every editable term, changed or not, because the endpoint replaces the set', () => {
+  it('sends every editable term, changed or not, so one save covers the page', () => {
     const updates = buildTermUpdates(
       [
         term({ name: 'short' }),

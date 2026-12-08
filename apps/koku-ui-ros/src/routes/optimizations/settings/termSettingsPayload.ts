@@ -28,15 +28,14 @@ export const effectiveMinDataDays = (
 /**
  * PUT body for the term settings page.
  *
- * The endpoint replaces the org's entire term set for the recommendation type:
- * it deletes every row and inserts the submitted ones. Two consequences shape
- * this function:
- *
- * - every editable term is sent, changed or not, or the delete would drop it;
- * - an administrator-locked term is omitted, because the handler rejects any
- *   payload that names one with 422 — which used to fail every save on the page
- *   (#1038). The resolver ignores a locked term's stored row entirely (admin env
- *   wins), so omitting it cannot change its effective value.
+ * The endpoint upserts the terms it is given: a term omitted from the body
+ * keeps its stored row, and DELETE is the reset verb (ros-ocp-backend #1145).
+ * This function still sends every editable term so one save covers the page,
+ * and it omits an administrator-locked term because the handler rejects any
+ * payload that names one with 422 — the shape that used to fail every save on
+ * the page (#1038). The resolver ignores a locked term's stored row entirely
+ * (admin env wins), so omitting it cannot change its effective value, and its
+ * stored row now survives until the lock is removed.
  */
 export const buildTermUpdates = (
   terms: RecommendationTermSetting[],

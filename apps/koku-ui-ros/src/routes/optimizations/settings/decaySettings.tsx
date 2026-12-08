@@ -164,8 +164,10 @@ const DecaySettings: React.FC = () => {
     if (hasValidationErrors || settingsLocked) {
       return;
     }
-    // Every editable term, changed or not: the endpoint replaces the org's whole
-    // term set, and admin-locked terms would 422 the request (#1038, #1040).
+    // Every editable term, changed or not: one save covers the page's set, and
+    // admin-locked terms would 422 the request (#1038, #1040). The endpoint
+    // upserts only what it is given (ros-ocp-backend #1145), so sending the
+    // unchanged terms keeps the page and the stored rows in step.
     const updates = buildTermUpdates(terms, formState);
     if (updates.length === 0) {
       return;
