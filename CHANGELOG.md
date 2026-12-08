@@ -8,6 +8,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Unlabelled filters, a run-on tooltip, unit-less values and unreferenced
+  message ids:** the Optimizations containers, namespaces and nodes toolbars
+  offer a **category** filter and the HCP toolbar a **hosted cluster** filter,
+  but `filterByValues` had no `category` or `hosted_cluster_id` branch, so each
+  row's label formatted to `""` — a blank dropdown entry and a blank chip group.
+  The same two keys were missing from `filterByPlaceholder` and
+  `filterByInputAriaLabel`, so those SearchInputs also had no placeholder and no
+  accessible name; `filterByValues`/`filterByPlaceholder`/
+  `filterByInputAriaLabel` were missing branches for other keys already in use
+  (`classification`, `container`, `gpu_model`, `namespace`, `storage_class`,
+  `vm_name`, `workload`, `workload_type`), and `optimizationsNames` had no
+  `storage_class`, so the PVC breakdown labelled its StorageClass value with an
+  empty term. The heatmap cell tooltip is now three elements instead of an
+  authored `\n` message that ICU compiled to single spaces, and
+  `optimizationsValue`'s `other` branch gained the separator its `=1` branch and
+  its own description already had (`8GiB` → `8 GiB`). `check:translations`
+  gained the missing direction: `checkMessages.js` fails on an id in
+  `src/locales/messages.ts` that no `src/` code path references, on an id
+  referenced only from tests, and on an entry whose declared `id` differs from
+  its object key (code looks up by key, formatjs extracts by id — four HCCM
+  entries disagreed, hiding live strings from the check). It replaces the
+  always-passing `unused-messages.sh`, resolved 33 unreferenced ROS ids and 16
+  HCCM ones, and a jest test asserts every `formatMessage(messages.<select>,
+  { value: '<literal>' })` call site names a branch that exists.
+  ([Issue #1042](https://github.com/pgarciaq/ros-ocp-backend/issues/1042),
+  [Issue #1064](https://github.com/pgarciaq/ros-ocp-backend/issues/1064))
+
 - **Optimizations detail pages show an error instead of a blank shell when the
   fetch fails:** `rosReducer` marks a rejected request `complete` and leaves the
   stored report undefined, so every detail route treated "not loading" as

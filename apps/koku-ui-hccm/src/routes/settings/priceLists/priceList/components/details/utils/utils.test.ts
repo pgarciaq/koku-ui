@@ -34,7 +34,7 @@ describe('details/utils', () => {
     test('returns error when end is before start', () => {
       const start = new Date('2024-06-01');
       const end = new Date('2024-03-01');
-      expect(validateEndDate(end, start)).toBe(messages.validityPeriodEndMonthError);
+      expect(validateEndDate(end, start)).toBe(messages.validityPeriodEndDateError);
     });
 
     test('returns null when end is on or after start', () => {
@@ -48,7 +48,7 @@ describe('details/utils', () => {
     test('returns error when start is after end', () => {
       const end = new Date('2024-06-30');
       const start = new Date('2024-08-01');
-      expect(validateStartDate(start, end)).toBe(messages.validityPeriodStartMonthError);
+      expect(validateStartDate(start, end)).toBe(messages.validityPeriodStartDateError);
     });
 
     test('returns null when start is on or before end', () => {

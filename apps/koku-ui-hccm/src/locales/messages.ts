@@ -1386,11 +1386,6 @@ export default defineMessages({
     description: 'Cloud data',
     id: 'dataDetailsCloudData',
   },
-  dataDetailsCloudIntegration: {
-    defaultMessage: 'Cloud integration data',
-    description: 'Cloud integration data',
-    id: 'dataDetailsCloudIntegration',
-  },
   dataDetailsCloudIntegrationStatus: {
     defaultMessage: 'Cloud integration status',
     description: 'Cloud integration status',
@@ -1425,16 +1420,6 @@ export default defineMessages({
     defaultMessage: 'Data retrieval',
     description: 'Data retrieval',
     id: 'dataDetailsRetrieval',
-  },
-  dataRetentionErrorDesc: {
-    defaultMessage: '{value, select, ' + 'update {Failed to update data retention period} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionErrorDesc',
-  },
-  dataRetentionErrorTitle: {
-    defaultMessage: '{value, select, ' + 'update {Unable to update data retention period} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionErrorTitle',
   },
   dataRetentionInputAriaLabel: {
     defaultMessage: 'Data retention period number input',
@@ -1472,16 +1457,6 @@ export default defineMessages({
     defaultMessage: 'Data retention period plus button',
     description: 'Data retention period plus button',
     id: 'dataRetentionPlusBtnAriaLabel',
-  },
-  dataRetentionSuccess: {
-    defaultMessage: '{value, select, ' + 'update {Data retention period updated} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionSuccess',
-  },
-  dataRetentionSuccessChanges: {
-    defaultMessage: 'Changes will be reflected in report summarizations within 24 hours',
-    description: 'Changes will be reflected in report summarizations within 24 hours',
-    id: 'dataRetentionSuccessChanges',
   },
   dataTableAriaLabel: {
     defaultMessage: 'Details table',
@@ -1833,16 +1808,6 @@ export default defineMessages({
     defaultMessage: 'Display currency',
     description: 'Display currency',
     id: 'displayCurrency',
-  },
-  displayCurrencyDesc: {
-    defaultMessage: 'Uses static rates from the table when they apply; otherwise, dynamic rates',
-    description: 'Uses static rates from the table when they apply; otherwise, dynamic rates',
-    id: 'displayCurrencyDesc',
-  },
-  distribute: {
-    defaultMessage: 'Distribute',
-    description: 'Distribute',
-    id: 'distribute',
   },
   distributeCosts: {
     defaultMessage:
@@ -2744,28 +2709,6 @@ export default defineMessages({
     description: 'Selected items for export',
     id: 'groupByValueNames',
   },
-  groupByValues: {
-    defaultMessage:
-      '{value, select, ' +
-      'account {{count, plural, one {account} other {accounts}}} ' +
-      'aws_category {{count, plural, one {cost category} other {cost categories}}} ' +
-      'cluster {{count, plural, one {cluster} other {clusters}}} ' +
-      'gcp_project {{count, plural, one {Google Cloud project} other {Google Cloud projects}}} ' +
-      'node {{count, plural, one {node} other {node}}} ' +
-      'org_unit_id {{count, plural, one {organizational unit} other {organizational units}}} ' +
-      'payer_tenant_id {{count, plural, one {account} other {accounts}}} ' +
-      'product_service {{count, plural, one {service} other {services}}} ' +
-      'project {{count, plural, one {project} other {projects}}} ' +
-      'region {{count, plural, one {region} other {regions}}} ' +
-      'resource_location {{count, plural, one {region} other {regions}}} ' +
-      'service {{count, plural, one {service} other {services}}} ' +
-      'service_name {{count, plural, one {service} other {services}}} ' +
-      'subscription_guid {{count, plural, one {account} other {accounts}}} ' +
-      'tag {{count, plural, one {tag} other {tags}}} ' +
-      'other {}}',
-    description: 'Group by values',
-    id: 'groupByValues',
-  },
   groupByValuesTitleCase: {
     defaultMessage:
       '{value, select, ' +
@@ -3102,11 +3045,6 @@ export default defineMessages({
     defaultMessage: 'Namespace',
     description: 'Namespace',
     id: 'namespace',
-  },
-  namespaceRecommendations: {
-    defaultMessage: 'Namespace recommendations',
-    description: 'Namespace recommendations',
-    id: 'namespaceRecommendations',
   },
   networkUnattributedDistributed: {
     defaultMessage: 'Network unattributed',
@@ -3721,11 +3659,6 @@ export default defineMessages({
     description: 'This price list is assigned to:',
     id: 'priceListAssignedTo',
   },
-  priceListCreateRate: {
-    defaultMessage: 'Create rate',
-    description: 'Create rate',
-    id: 'priceListCreateRate',
-  },
   priceListCurrencyReadOnly: {
     defaultMessage: 'Currency is read only. You must create a new price list to change it.',
     description: 'Currency is read only. You must create a new price list to change it.',
@@ -3981,11 +3914,6 @@ export default defineMessages({
     description: 'Select metric',
     id: 'priceListSelectMetric',
   },
-  priceListSelectMeasurement: {
-    defaultMessage: 'Select measurement',
-    description: 'Select measurement',
-    id: 'priceListSelectMeasurement',
-  },
   priceListSuccess: {
     defaultMessage:
       '{value, select, ' +
@@ -4001,11 +3929,6 @@ export default defineMessages({
     defaultMessage: 'Changes will be reflected in report summarizations within 24 hours',
     description: 'Changes will be reflected in report summarizations within 24 hours',
     id: 'priceListSuccessChanges',
-  },
-  priceListTagKey: {
-    defaultMessage: 'Tag key',
-    description: 'Tag key',
-    id: 'priceListTagKey',
   },
   priceListTagValue: {
     defaultMessage: 'Tag value',
@@ -4025,7 +3948,7 @@ export default defineMessages({
   priceListTimelineStartDate: {
     defaultMessage: 'Start date: {startDate}',
     description: 'Start date: {startDate}',
-    id: 'priceListTimelineTooltip',
+    id: 'priceListTimelineStartDate',
   },
   projectKoku: {
     defaultMessage: 'Upstream project Koku',
@@ -4510,7 +4433,7 @@ export default defineMessages({
     description: 'Map tags and labels',
     id: 'tagLabelsMap',
   },
-  tagLabelsTitle: {
+  tagLabels: {
     defaultMessage: 'Tags and labels',
     description: 'Tags and labels',
     id: 'tagLabels',
@@ -4822,12 +4745,12 @@ export default defineMessages({
     description: 'Validity period',
     id: 'validityPeriod',
   },
-  validityPeriodEndMonthError: {
+  validityPeriodEndDateError: {
     defaultMessage: 'End period must be >= start period',
     description: 'End period must be >= start period',
     id: 'validityPeriodEndDateError',
   },
-  validityPeriodStartMonthError: {
+  validityPeriodStartDateError: {
     defaultMessage: 'Start period must be <= end period',
     description: 'Start periodmust be <= end period',
     id: 'validityPeriodStartDateError',

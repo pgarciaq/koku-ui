@@ -655,7 +655,7 @@
   "priceListTagValue": "Tag value",
   "priceListTimeline": "Coverage timeline",
   "priceListTimelineEndDate": "End date: {endDate}",
-  "priceListTimelineTooltip": "Start date: {startDate}",
+  "priceListTimelineStartDate": "Start date: {startDate}",
   "projectKoku": "Upstream project Koku",
   "pvcTitle": "Persistent Volume Claims",
   "rate": "Rate",

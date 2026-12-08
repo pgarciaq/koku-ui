@@ -1,11 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
-  actualUsage: {
-    defaultMessage: 'Actual usage ({dateRange})',
-    description: 'Actual usage (Jan 1-31)',
-    id: 'actualUsage',
-  },
   breakdownBackToOptimizations: {
     defaultMessage: 'Back to optimizations',
     description: 'Back to optimizations',
@@ -224,9 +219,15 @@ export default defineMessages({
       '{value, select, ' +
       'account {Input for account name} ' +
       'aws_category {Input for cost category name} ' +
+      'category {Input for category name} ' +
+      'classification {Input for classification} ' +
       'cluster {Input for cluster name} ' +
+      'container {Input for container name} ' +
       'gcp_project {Input for GCP project name} ' +
+      'gpu_model {Input for GPU model} ' +
+      'hosted_cluster_id {Input for hosted cluster name} ' +
       'name {Input for name} ' +
+      'namespace {Input for namespace name} ' +
       'node {Input for node name} ' +
       'org_unit_id {Input for organizational unit name} ' +
       'payer_tenant_id {Input for account name} ' +
@@ -238,7 +239,11 @@ export default defineMessages({
       'service_name {Input for service_name} ' +
       'subscription_guid {Input for account name} ' +
       'status {Input for status value} ' +
+      'storage_class {Input for StorageClass} ' +
       'tag {Input for tag name} ' +
+      'vm_name {Input for VM name} ' +
+      'workload {Input for workload name} ' +
+      'workload_type {Input for workload type} ' +
       'other {}}',
     description: 'Input for {value} name',
     id: 'filterByInputAriaLabel',
@@ -248,12 +253,17 @@ export default defineMessages({
       '{value, select, ' +
       'account {Filter by account} ' +
       'aws_category {Filter by cost category} ' +
+      'category {Filter by category} ' +
+      'classification {Filter by classification} ' +
       'cluster {Filter by cluster} ' +
       'container {Filter by container} ' +
       'description {Filter by description} ' +
       'gcp_project {Filter by GCP project} ' +
+      'gpu_model {Filter by GPU model} ' +
       'group {Filter by group} ' +
+      'hosted_cluster_id {Filter by hosted cluster} ' +
       'name {Filter by name} ' +
+      'namespace {Filter by namespace} ' +
       'node {Filter by node} ' +
       'org_unit_id {Filter by organizational unit} ' +
       'payer_tenant_id {Filter by account} ' +
@@ -272,6 +282,7 @@ export default defineMessages({
       'workload_type {Filter by workload type} ' +
       'tag {Filter by tag} ' +
       'tag_key_value {Filter by tag (key=value)} ' +
+      'vm_name {Filter by VM name} ' +
       'other {}}',
     description: 'Filter by "value"',
     id: 'filterByPlaceholder',
@@ -281,12 +292,14 @@ export default defineMessages({
       '{value, select, ' +
       'account {Account} ' +
       'aws_category {Cost category} ' +
+      'category {Category} ' +
       'classification {Classification} ' +
       'cluster {Cluster} ' +
       'container {Container} ' +
       'gcp_project {GCP project} ' +
       'gpu_model {GPU model} ' +
       'group {Group} ' +
+      'hosted_cluster_id {Hosted cluster} ' +
       'idle_state {Idle state} ' +
       'name {Name} ' +
       'node {Node} ' +
@@ -347,11 +360,6 @@ export default defineMessages({
     description: 'Fleet summary card title for idle containers',
     id: 'fleetSummaryIdleContainers',
   },
-  fleetSummaryNoData: {
-    defaultMessage: 'No fleet data available',
-    description: 'Fleet summary empty state message',
-    id: 'fleetSummaryNoData',
-  },
   fleetSummaryPercentOfTotal: {
     defaultMessage: '{percent}% of total',
     description: 'Percentage of total containers',
@@ -361,11 +369,6 @@ export default defineMessages({
     defaultMessage: 'Potential monthly savings',
     description: 'Fleet summary card title for potential savings',
     id: 'fleetSummaryPotentialSavings',
-  },
-  fleetSummaryTitle: {
-    defaultMessage: 'Fleet overview',
-    description: 'Fleet summary section title',
-    id: 'fleetSummaryTitle',
   },
   fleetSummaryTotalContainers: {
     defaultMessage: 'Total containers',
@@ -417,10 +420,20 @@ export default defineMessages({
     description: 'Aria label for the metric toggle group',
     id: 'fleetHeatmapMetricToggleLabel',
   },
-  fleetHeatmapTooltip: {
-    defaultMessage: '{node} — {utilization} ({band})\nMachineSet: {machineSet}\nInstance: {instanceType}',
-    description: 'Tooltip content for a heatmap cell',
-    id: 'fleetHeatmapTooltip',
+  fleetHeatmapTooltipHeader: {
+    defaultMessage: '{node} — {utilization} ({band})',
+    description: 'First tooltip line for a heatmap cell',
+    id: 'fleetHeatmapTooltipHeader',
+  },
+  fleetHeatmapTooltipInstance: {
+    defaultMessage: 'Instance: {instanceType}',
+    description: 'Third tooltip line for a heatmap cell',
+    id: 'fleetHeatmapTooltipInstance',
+  },
+  fleetHeatmapTooltipMachineSet: {
+    defaultMessage: 'MachineSet: {machineSet}',
+    description: 'Second tooltip line for a heatmap cell',
+    id: 'fleetHeatmapTooltipMachineSet',
   },
   fleetHeatmapUngrouped: {
     defaultMessage: 'Ungrouped',
@@ -542,16 +555,6 @@ export default defineMessages({
     defaultMessage: 'Cluster',
     description: 'GPU timeslicing table cluster column',
     id: 'gpuTimeslicingColumnCluster',
-  },
-  gpuTimeslicingColumnCurrentReplicas: {
-    defaultMessage: 'Current replicas',
-    description: 'GPU timeslicing table current replicas column',
-    id: 'gpuTimeslicingColumnCurrentReplicas',
-  },
-  gpuTimeslicingColumnGpuCount: {
-    defaultMessage: 'GPU count',
-    description: 'GPU timeslicing table GPU count column',
-    id: 'gpuTimeslicingColumnGpuCount',
   },
   gpuTimeslicingColumnGpuModel: {
     defaultMessage: 'GPU model',
@@ -676,11 +679,6 @@ export default defineMessages({
       'Container recommendations are computed independently from aggregated container-level data, not derived from the namespace-level recommendation above. Values may differ because each uses a different data source and methodology.',
     description: 'Helper text explaining namespace vs container recommendation independence',
     id: 'namespaceContainerInventoryHelperText',
-  },
-  namespaceContainerInventoryEmpty: {
-    defaultMessage: 'No container recommendations are available for this namespace.',
-    description: 'Empty state when no container recommendations exist in the namespace',
-    id: 'namespaceContainerInventoryEmpty',
   },
   no: {
     defaultMessage: 'No',
@@ -1185,11 +1183,6 @@ export default defineMessages({
     description: 'Optimizations',
     id: 'optimizations',
   },
-  optimizationsCost: {
-    defaultMessage: 'Cost optimizations',
-    description: 'Cost optimizations',
-    id: 'optimizationsCost',
-  },
   optimizationsDetails: {
     defaultMessage: '{count, plural, =0 {No optimizations} =1 {{count} optimization} other {{count} optimizations}}',
     description: 'Optimization details',
@@ -1382,11 +1375,6 @@ export default defineMessages({
     description: 'Quota risk level low',
     id: 'quotaRiskLevelLow',
   },
-  quotaRiskLevelNone: {
-    defaultMessage: 'None',
-    description: 'Quota risk level none',
-    id: 'quotaRiskLevelNone',
-  },
   quotaRecommendationTypeTighten: {
     defaultMessage: 'Tighten',
     description: 'Quota recommendation type tighten — reduce over-provisioned quota',
@@ -1402,11 +1390,6 @@ export default defineMessages({
     description: 'Quota recommendation type optimal',
     id: 'quotaRecommendationTypeOptimal',
   },
-  quotaRecommendationTypeNone: {
-    defaultMessage: 'None',
-    description: 'Quota recommendation type none',
-    id: 'quotaRecommendationTypeNone',
-  },
   quotaNamespaces: {
     defaultMessage: 'Namespaces',
     description: 'ClusterResourceQuota matched namespace list column',
@@ -1417,16 +1400,6 @@ export default defineMessages({
     description: 'Summary when CRQ matches more namespaces than shown inline',
     id: 'quotaNamespaceCount',
   },
-  quotaDetailTitle: {
-    defaultMessage: 'ResourceQuota recommendation',
-    description: 'Detail modal title fallback for namespace quota',
-    id: 'quotaDetailTitle',
-  },
-  clusterQuotaDetailTitle: {
-    defaultMessage: 'ClusterResourceQuota recommendation',
-    description: 'Detail modal title fallback for cluster quota',
-    id: 'clusterQuotaDetailTitle',
-  },
   quotaDetailLoadError: {
     defaultMessage: 'Unable to load quota recommendation details.',
     description: 'Error when quota detail API fetch fails',
@@ -1436,11 +1409,6 @@ export default defineMessages({
     defaultMessage: 'Quota resources',
     description: 'Section title for hard/used/recommended quota breakdown',
     id: 'quotaResourceBreakdown',
-  },
-  quotaResourceDimension: {
-    defaultMessage: 'Resource',
-    description: 'Quota resource dimension column header',
-    id: 'quotaResourceDimension',
   },
   quotaHardLimit: {
     defaultMessage: 'Hard limit',
@@ -1760,26 +1728,6 @@ export default defineMessages({
     description: 'Storage list group-by toolbar label',
     id: 'storageGroupBy',
   },
-  hcpGroupBy: {
-    defaultMessage: 'Group by',
-    description: 'HCP list group-by toolbar label',
-    id: 'hcpGroupBy',
-  },
-  hcpGroupByNone: {
-    defaultMessage: 'None',
-    description: 'HCP list group-by option for ungrouped rows',
-    id: 'hcpGroupByNone',
-  },
-  hcpGroupByHostedCluster: {
-    defaultMessage: 'Hosted cluster',
-    description: 'HCP list group-by hosted-cluster option',
-    id: 'hcpGroupByHostedCluster',
-  },
-  hostedControlPlane: {
-    defaultMessage: 'Hosted control plane',
-    description: 'HCP recommendations tab title',
-    id: 'hostedControlPlane',
-  },
   hcpIncomplete: {
     defaultMessage: 'Incomplete',
     description: 'HCP row state for unassociated control-plane namespaces',
@@ -1799,16 +1747,6 @@ export default defineMessages({
     defaultMessage: 'Project',
     description: 'Storage list group-by namespace/project option',
     id: 'storageGroupByProject',
-  },
-  storageGroupByNamespace: {
-    defaultMessage: 'Namespace',
-    description: 'Group-by namespace option',
-    id: 'storageGroupByNamespace',
-  },
-  storageGroupByNode: {
-    defaultMessage: 'Node',
-    description: 'Group-by node option',
-    id: 'storageGroupByNode',
   },
   storageRecommendationCount: {
     defaultMessage: 'Recommendations',
@@ -2085,6 +2023,7 @@ export default defineMessages({
       'snapshot_name {Snapshot name} ' +
       'classification {Classification} ' +
       'state {State} ' +
+      'storage_class {Storage class} ' +
       'tags {Tags} ' +
       'vm_name {VM name} ' +
       'vm_guest_os {Guest OS} ' +
@@ -2107,11 +2046,6 @@ export default defineMessages({
     description: 'Message when no recommendation data is available for the selected term',
     id: 'optimizationsNoRecommendations',
   },
-  optimizationsPerformance: {
-    defaultMessage: 'Performance optimizations',
-    description: 'Performance optimizations',
-    id: 'optimizationsPerformance',
-  },
   optimizationsShortTerm: {
     defaultMessage: 'Last 24 hrs (24h)',
     description: 'Last 24 hrs (24h)',
@@ -2128,7 +2062,7 @@ export default defineMessages({
     id: 'optimizationsType',
   },
   optimizationsValue: {
-    defaultMessage: '{count, plural, =1 {{value} {units}} other {{value}{units}}}',
+    defaultMessage: '{count, plural, =1 {{value} {units}} other {{value} {units}}}',
     description: '2 GiB',
     id: 'optimizationsValue',
   },
@@ -2480,11 +2414,6 @@ export default defineMessages({
     description: 'Label indicating the workload was classified as idle',
     id: 'explanationIdle',
   },
-  explanationNotAvailable: {
-    defaultMessage: 'Explanation data will be available after the next data ingestion.',
-    description: 'Message shown when explanation factors are not yet populated',
-    id: 'explanationNotAvailable',
-  },
   explanationYes: {
     defaultMessage: 'Yes',
     description: 'Boolean true value for explanation factors',
@@ -2576,11 +2505,6 @@ export default defineMessages({
     description: 'Label for monitoring end time date',
     id: 'dataThrough',
   },
-  durationHours: {
-    defaultMessage: '{value}h',
-    description: 'Duration in hours suffix',
-    id: 'durationHours',
-  },
   categoryOptimized: {
     defaultMessage: 'Optimized',
     description: 'Optimized category badge label',
@@ -2615,11 +2539,6 @@ export default defineMessages({
     defaultMessage: 'Zombie',
     description: 'Zombie idle state filter label',
     id: 'idleStateZombie',
-  },
-  wasteEstimatedMonthly: {
-    defaultMessage: 'Estimated monthly waste',
-    description: 'Label for estimated monthly waste column',
-    id: 'wasteEstimatedMonthly',
   },
   idleCalloutTitle: {
     defaultMessage: 'Idle workload detected',
@@ -2670,11 +2589,6 @@ export default defineMessages({
     defaultMessage: 'Stranded memory',
     description: 'Node classification filter option for stranded memory',
     id: 'nodeClassificationStrandedMemory',
-  },
-  nodeClassificationStrandedResource: {
-    defaultMessage: 'Stranded {resource}',
-    description: 'Node classification badge for stranded resource',
-    id: 'nodeClassificationStrandedResource',
   },
   nodeClassificationUnderutilized: {
     defaultMessage: 'Underutilized',
@@ -2811,40 +2725,15 @@ export default defineMessages({
     description: 'VM status badge for optimally sized VMs',
     id: 'vmStatusOptimized',
   },
-  vmStatusOk: {
-    defaultMessage: 'OK',
-    description: 'VM status badge for healthy VMs (deprecated, use vmStatusOptimized)',
-    id: 'vmStatusOk',
-  },
   vmFilterCategory: {
     defaultMessage: 'Category',
     description: 'VM filter label for the category multi-select dropdown',
     id: 'vmFilterCategory',
   },
-  vmFilterIsIdle: {
-    defaultMessage: 'Is idle',
-    description: 'VM filter label for is_idle boolean',
-    id: 'vmFilterIsIdle',
-  },
-  vmFilterIsAbandoned: {
-    defaultMessage: 'Is abandoned',
-    description: 'VM filter label for is_abandoned boolean',
-    id: 'vmFilterIsAbandoned',
-  },
-  vmFilterIsOversized: {
-    defaultMessage: 'Is oversized',
-    description: 'VM filter label for is_oversized boolean',
-    id: 'vmFilterIsOversized',
-  },
   vmFilterIsNetworkBound: {
     defaultMessage: 'Is network bound',
     description: 'VM filter label for is_network_bound boolean',
     id: 'vmFilterIsNetworkBound',
-  },
-  vmFilterIsPowerOffCandidate: {
-    defaultMessage: 'Power-off candidate',
-    description: 'VM filter label for is_power_off_candidate boolean',
-    id: 'vmFilterIsPowerOffCandidate',
   },
   vmFilterGuestOs: {
     defaultMessage: 'Guest OS',
@@ -3066,11 +2955,6 @@ export default defineMessages({
     description: 'X-axis group label for memory in the VM sizing chart',
     id: 'visualInsightsVmSizingMemoryGib',
   },
-  visualInsightsVmSizingResourceMetric: {
-    defaultMessage: 'Resource Metric',
-    description: 'X-axis label for the VM resource sizing chart',
-    id: 'visualInsightsVmSizingResourceMetric',
-  },
   visualInsightsVmSizingSavings: {
     defaultMessage: 'Estimated monthly savings: {amount} ({percent}% reduction)',
     description: 'Savings callout below the VM resource sizing chart',
@@ -3242,11 +3126,6 @@ export default defineMessages({
     defaultMessage: 'P95 usage',
     description: 'Legend label for the P95 usage line in node request gap charts',
     id: 'visualInsightsNodeRequestGapUsage',
-  },
-  visualInsightsNodeRequestGapAllocatable: {
-    defaultMessage: 'Allocatable',
-    description: 'Legend label for the allocatable capacity line in node request gap charts',
-    id: 'visualInsightsNodeRequestGapAllocatable',
   },
   visualInsightsVmUtilizationTrends: {
     defaultMessage: 'Utilization Trends',
@@ -3722,11 +3601,6 @@ export default defineMessages({
     description: 'Description of half-life in the inline decay info card',
     id: 'decayInfoCardHalfLifeDesc',
   },
-  decayInfoCardViewSettings: {
-    defaultMessage: 'View full settings',
-    description: 'Link to the decay settings page from inline card',
-    id: 'decayInfoCardViewSettings',
-  },
   decaySettingsPluginContainer: {
     defaultMessage: 'Container',
     description: 'Tab label for container recommendation type settings',
@@ -3856,11 +3730,6 @@ export default defineMessages({
     defaultMessage: 'Memory Limit',
     description: 'Legend label for memory limit recommendation line',
     id: 'historyChartMemLimit',
-  },
-  historyExplorerTitle: {
-    defaultMessage: 'Recommendation History',
-    description: 'Title for the history explorer page',
-    id: 'historyExplorerTitle',
   },
   historyFilterCluster: {
     defaultMessage: 'Cluster',
@@ -4081,11 +3950,6 @@ export default defineMessages({
     defaultMessage: 'Show advanced columns',
     description: 'Label for toggle to show/hide advanced explanation columns',
     id: 'historyShowAdvancedColumns',
-  },
-  historyTab: {
-    defaultMessage: 'History',
-    description: 'History tab title in optimizations page',
-    id: 'historyTab',
   },
   detailsColumnManagementTitle: {
     defaultMessage: 'Manage columns',

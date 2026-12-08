@@ -264,7 +264,7 @@ const Settings: React.FC<SettingsProps> = () => {
     } else if (tab === SettingsTab.priceList) {
       return intl.formatMessage(messages.priceList, { count: 1 });
     } else if (tab === SettingsTab.tags) {
-      return intl.formatMessage(messages.tagLabelsTitle);
+      return intl.formatMessage(messages.tagLabels);
     } else if (tab === SettingsTab.sources) {
       return intl.formatMessage(messages.sourcesTabTitle);
     }

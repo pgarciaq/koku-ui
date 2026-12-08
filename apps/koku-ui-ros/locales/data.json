@@ -1,19 +1,5 @@
 {
   "en": {
-    "actualUsage": [
-      {
-        "type": 0,
-        "value": "Actual usage ("
-      },
-      {
-        "type": 1,
-        "value": "dateRange"
-      },
-      {
-        "type": 0,
-        "value": ")"
-      }
-    ],
     "breakdownBackToOptimizations": [
       {
         "type": 0,
@@ -256,12 +242,6 @@
       {
         "type": 0,
         "value": "This view failed to load"
-      }
-    ],
-    "clusterQuotaDetailTitle": [
-      {
-        "type": 0,
-        "value": "ClusterResourceQuota recommendation"
       }
     ],
     "clusterQuotaGaugeAriaDesc": [
@@ -562,12 +542,6 @@
         "value": "Decay weighting"
       }
     ],
-    "decayInfoCardViewSettings": [
-      {
-        "type": 0,
-        "value": "View full settings"
-      }
-    ],
     "decaySettingsDefault": [
       {
         "type": 0,
@@ -744,16 +718,6 @@
       {
         "type": 0,
         "value": "https://docs.redhat.com/en/documentation/cost_management_service/1-latest/html/getting_started_with_resource_optimization_for_openshift/optimizations-ros"
-      }
-    ],
-    "durationHours": [
-      {
-        "type": 1,
-        "value": "value"
-      },
-      {
-        "type": 0,
-        "value": "h"
       }
     ],
     "emptyFilterStateSubtitle": [
@@ -959,12 +923,6 @@
         "value": "No"
       }
     ],
-    "explanationNotAvailable": [
-      {
-        "type": 0,
-        "value": "Explanation data will be available after the next data ingestion."
-      }
-    ],
     "explanationOomBump": [
       {
         "type": 0,
@@ -1022,11 +980,35 @@
               }
             ]
           },
+          "category": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for category name"
+              }
+            ]
+          },
+          "classification": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for classification"
+              }
+            ]
+          },
           "cluster": {
             "value": [
               {
                 "type": 0,
                 "value": "Input for cluster name"
+              }
+            ]
+          },
+          "container": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for container name"
               }
             ]
           },
@@ -1038,11 +1020,35 @@
               }
             ]
           },
+          "gpu_model": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for GPU model"
+              }
+            ]
+          },
+          "hosted_cluster_id": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for hosted cluster name"
+              }
+            ]
+          },
           "name": {
             "value": [
               {
                 "type": 0,
                 "value": "Input for name"
+              }
+            ]
+          },
+          "namespace": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for namespace name"
               }
             ]
           },
@@ -1134,11 +1140,43 @@
               }
             ]
           },
+          "storage_class": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for StorageClass"
+              }
+            ]
+          },
           "tag": {
             "value": [
               {
                 "type": 0,
                 "value": "Input for tag name"
+              }
+            ]
+          },
+          "vm_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for VM name"
+              }
+            ]
+          },
+          "workload": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for workload name"
+              }
+            ]
+          },
+          "workload_type": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Input for workload type"
               }
             ]
           },
@@ -1166,6 +1204,22 @@
               {
                 "type": 0,
                 "value": "Filter by cost category"
+              }
+            ]
+          },
+          "category": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by category"
+              }
+            ]
+          },
+          "classification": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by classification"
               }
             ]
           },
@@ -1201,6 +1255,14 @@
               }
             ]
           },
+          "gpu_model": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by GPU model"
+              }
+            ]
+          },
           "group": {
             "value": [
               {
@@ -1209,11 +1271,27 @@
               }
             ]
           },
+          "hosted_cluster_id": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by hosted cluster"
+              }
+            ]
+          },
           "name": {
             "value": [
               {
                 "type": 0,
                 "value": "Filter by name"
+              }
+            ]
+          },
+          "namespace": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by namespace"
               }
             ]
           },
@@ -1361,6 +1439,14 @@
               }
             ]
           },
+          "vm_name": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Filter by VM name"
+              }
+            ]
+          },
           "other": {
             "value": []
           }
@@ -1403,6 +1489,14 @@
               {
                 "type": 0,
                 "value": "Cost category"
+              }
+            ]
+          },
+          "category": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Category"
               }
             ]
           },
@@ -1451,6 +1545,14 @@
               {
                 "type": 0,
                 "value": "Group"
+              }
+            ]
+          },
+          "hosted_cluster_id": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Hosted cluster"
               }
             ]
           },
@@ -1740,7 +1842,7 @@
         "value": "Node fleet utilization"
       }
     ],
-    "fleetHeatmapTooltip": [
+    "fleetHeatmapTooltipHeader": [
       {
         "type": 1,
         "value": "node"
@@ -1763,19 +1865,27 @@
       },
       {
         "type": 0,
-        "value": ") MachineSet: "
-      },
-      {
-        "type": 1,
-        "value": "machineSet"
-      },
+        "value": ")"
+      }
+    ],
+    "fleetHeatmapTooltipInstance": [
       {
         "type": 0,
-        "value": " Instance: "
+        "value": "Instance: "
       },
       {
         "type": 1,
         "value": "instanceType"
+      }
+    ],
+    "fleetHeatmapTooltipMachineSet": [
+      {
+        "type": 0,
+        "value": "MachineSet: "
+      },
+      {
+        "type": 1,
+        "value": "machineSet"
       }
     ],
     "fleetHeatmapUngrouped": [
@@ -1802,12 +1912,6 @@
         "value": "Idle containers"
       }
     ],
-    "fleetSummaryNoData": [
-      {
-        "type": 0,
-        "value": "No fleet data available"
-      }
-    ],
     "fleetSummaryPercentOfTotal": [
       {
         "type": 1,
@@ -1822,12 +1926,6 @@
       {
         "type": 0,
         "value": "Potential monthly savings"
-      }
-    ],
-    "fleetSummaryTitle": [
-      {
-        "type": 0,
-        "value": "Fleet overview"
       }
     ],
     "fleetSummaryTotalContainers": [
@@ -1956,18 +2054,6 @@
       {
         "type": 0,
         "value": "Cluster"
-      }
-    ],
-    "gpuTimeslicingColumnCurrentReplicas": [
-      {
-        "type": 0,
-        "value": "Current replicas"
-      }
-    ],
-    "gpuTimeslicingColumnGpuCount": [
-      {
-        "type": 0,
-        "value": "GPU count"
       }
     ],
     "gpuTimeslicingColumnGpuModel": [
@@ -2106,24 +2192,6 @@
       {
         "type": 0,
         "value": "Snapshot is stale"
-      }
-    ],
-    "hcpGroupBy": [
-      {
-        "type": 0,
-        "value": "Group by"
-      }
-    ],
-    "hcpGroupByHostedCluster": [
-      {
-        "type": 0,
-        "value": "Hosted cluster"
-      }
-    ],
-    "hcpGroupByNone": [
-      {
-        "type": 0,
-        "value": "None"
       }
     ],
     "hcpIncomplete": [
@@ -2384,12 +2452,6 @@
         "value": "Unable to load history"
       }
     ],
-    "historyExplorerTitle": [
-      {
-        "type": 0,
-        "value": "Recommendation History"
-      }
-    ],
     "historyExport": [
       {
         "type": 0,
@@ -2488,12 +2550,6 @@
         "value": "Start date"
       }
     ],
-    "historyTab": [
-      {
-        "type": 0,
-        "value": "History"
-      }
-    ],
     "historyTableAriaLabel": [
       {
         "type": 0,
@@ -2516,12 +2572,6 @@
       {
         "type": 0,
         "value": "Short term"
-      }
-    ],
-    "hostedControlPlane": [
-      {
-        "type": 0,
-        "value": "Hosted control plane"
       }
     ],
     "idleCalloutAction": [
@@ -2715,12 +2765,6 @@
         "pluralType": "cardinal"
       }
     ],
-    "namespaceContainerInventoryEmpty": [
-      {
-        "type": 0,
-        "value": "No container recommendations are available for this namespace."
-      }
-    ],
     "namespaceContainerInventoryHelperText": [
       {
         "type": 0,
@@ -2795,16 +2839,6 @@
       {
         "type": 0,
         "value": "Stranded memory"
-      }
-    ],
-    "nodeClassificationStrandedResource": [
-      {
-        "type": 0,
-        "value": "Stranded "
-      },
-      {
-        "type": 1,
-        "value": "resource"
       }
     ],
     "nodeClassificationUnderutilized": [
@@ -3591,12 +3625,6 @@
         "value": "Optimizations"
       }
     ],
-    "optimizationsCost": [
-      {
-        "type": 0,
-        "value": "Cost optimizations"
-      }
-    ],
     "optimizationsDesc": [
       {
         "type": 0,
@@ -3910,6 +3938,14 @@
               }
             ]
           },
+          "storage_class": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Storage class"
+              }
+            ]
+          },
           "tags": {
             "value": [
               {
@@ -4024,12 +4060,6 @@
       {
         "type": 0,
         "value": "No recommendations available for this term."
-      }
-    ],
-    "optimizationsPerformance": [
-      {
-        "type": 0,
-        "value": "Performance optimizations"
       }
     ],
     "optimizationsProject": [
@@ -4322,6 +4352,10 @@
               {
                 "type": 1,
                 "value": "value"
+              },
+              {
+                "type": 0,
+                "value": " "
               },
               {
                 "type": 1,
@@ -5048,12 +5082,6 @@
         "value": "Unable to load quota recommendation details."
       }
     ],
-    "quotaDetailTitle": [
-      {
-        "type": 0,
-        "value": "ResourceQuota recommendation"
-      }
-    ],
     "quotaExplanationBaseCpu": [
       {
         "type": 0,
@@ -5222,12 +5250,6 @@
         "value": "Namespaces"
       }
     ],
-    "quotaRecommendationTypeNone": [
-      {
-        "type": 0,
-        "value": "None"
-      }
-    ],
     "quotaRecommendationTypeOptimal": [
       {
         "type": 0,
@@ -5262,12 +5284,6 @@
       {
         "type": 0,
         "value": "CPU request"
-      }
-    ],
-    "quotaResourceDimension": [
-      {
-        "type": 0,
-        "value": "Resource"
       }
     ],
     "quotaResourceMemoryRequest": [
@@ -5310,12 +5326,6 @@
       {
         "type": 0,
         "value": "Medium"
-      }
-    ],
-    "quotaRiskLevelNone": [
-      {
-        "type": 0,
-        "value": "None"
       }
     ],
     "quotaSubCluster": [
@@ -5973,18 +5983,6 @@
       {
         "type": 0,
         "value": "Cluster"
-      }
-    ],
-    "storageGroupByNamespace": [
-      {
-        "type": 0,
-        "value": "Namespace"
-      }
-    ],
-    "storageGroupByNode": [
-      {
-        "type": 0,
-        "value": "Node"
       }
     ],
     "storageGroupByNone": [
@@ -6730,12 +6728,6 @@
         "value": "Pod Scheduling Headroom"
       }
     ],
-    "visualInsightsNodeRequestGapAllocatable": [
-      {
-        "type": 0,
-        "value": "Allocatable"
-      }
-    ],
     "visualInsightsNodeRequestGapCpuTitle": [
       {
         "type": 0,
@@ -7226,12 +7218,6 @@
         "value": "Memory GiB"
       }
     ],
-    "visualInsightsVmSizingResourceMetric": [
-      {
-        "type": 0,
-        "value": "Resource Metric"
-      }
-    ],
     "visualInsightsVmSizingSavings": [
       {
         "type": 0,
@@ -7348,34 +7334,10 @@
         "value": "Guest OS"
       }
     ],
-    "vmFilterIsAbandoned": [
-      {
-        "type": 0,
-        "value": "Is abandoned"
-      }
-    ],
-    "vmFilterIsIdle": [
-      {
-        "type": 0,
-        "value": "Is idle"
-      }
-    ],
     "vmFilterIsNetworkBound": [
       {
         "type": 0,
         "value": "Is network bound"
-      }
-    ],
-    "vmFilterIsOversized": [
-      {
-        "type": 0,
-        "value": "Is oversized"
-      }
-    ],
-    "vmFilterIsPowerOffCandidate": [
-      {
-        "type": 0,
-        "value": "Power-off candidate"
       }
     ],
     "vmMetadataFlagsTitle": [
@@ -7394,12 +7356,6 @@
       {
         "type": 0,
         "value": "Idle"
-      }
-    ],
-    "vmStatusOk": [
-      {
-        "type": 0,
-        "value": "OK"
       }
     ],
     "vmStatusOptimized": [
@@ -7424,12 +7380,6 @@
       {
         "type": 0,
         "value": "Undersized"
-      }
-    ],
-    "wasteEstimatedMonthly": [
-      {
-        "type": 0,
-        "value": "Estimated monthly waste"
       }
     ],
     "welcomeInfo": [

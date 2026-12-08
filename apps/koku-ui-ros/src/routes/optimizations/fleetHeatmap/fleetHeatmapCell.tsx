@@ -19,13 +19,30 @@ export const FleetHeatmapCell: React.FC<FleetHeatmapCellProps> = ({ node, metric
   const band = node.utilization_band as UtilizationBand;
   const utilValue = metric === 'cpu' ? node.cpu_util_p95 : node.mem_util_p95;
 
-  const tooltipContent = intl.formatMessage(messages.fleetHeatmapTooltip, {
-    node: node.node,
-    utilization: formatPercent(utilValue),
-    band: intl.formatMessage(messages[`fleetHeatmapBand${band.charAt(0).toUpperCase() + band.slice(1)}`]),
-    machineSet: node.machineset_name || intl.formatMessage(messages.fleetHeatmapUngrouped),
-    instanceType: node.instance_type || '—',
-  });
+  // One element per line: ICU collapses the newlines an authored message would
+  // carry into single spaces, so the tooltip cannot rely on `\n` (#1064).
+  const bandLabel = intl.formatMessage(messages[`fleetHeatmapBand${band.charAt(0).toUpperCase() + band.slice(1)}`]);
+  const tooltipContent = (
+    <div>
+      <div>
+        {intl.formatMessage(messages.fleetHeatmapTooltipHeader, {
+          node: node.node,
+          utilization: formatPercent(utilValue),
+          band: bandLabel,
+        })}
+      </div>
+      <div>
+        {intl.formatMessage(messages.fleetHeatmapTooltipMachineSet, {
+          machineSet: node.machineset_name || intl.formatMessage(messages.fleetHeatmapUngrouped),
+        })}
+      </div>
+      <div>
+        {intl.formatMessage(messages.fleetHeatmapTooltipInstance, {
+          instanceType: node.instance_type || '—',
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <Tooltip content={tooltipContent}>

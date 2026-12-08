@@ -1159,6 +1159,12 @@
         "value": "Clusters"
       }
     ],
+    "container": [
+      {
+        "type": 0,
+        "value": "Container"
+      }
+    ],
     "continue": [
       {
         "type": 0,
@@ -2958,12 +2964,6 @@
         "value": "Cloud data"
       }
     ],
-    "dataDetailsCloudIntegration": [
-      {
-        "type": 0,
-        "value": "Cloud integration data"
-      }
-    ],
     "dataDetailsCloudIntegrationStatus": [
       {
         "type": 0,
@@ -3006,44 +3006,6 @@
         "value": "Data retrieval"
       }
     ],
-    "dataRetentionErrorDesc": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Failed to update data retention period"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
-    "dataRetentionErrorTitle": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Unable to update data retention period"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
     "dataRetentionInputAriaLabel": [
       {
         "type": 0,
@@ -3084,31 +3046,6 @@
       {
         "type": 0,
         "value": "Data retention period plus button"
-      }
-    ],
-    "dataRetentionSuccess": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Data retention period updated"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
-    "dataRetentionSuccessChanges": [
-      {
-        "type": 0,
-        "value": "Changes will be reflected in report summarizations within 24 hours"
       }
     ],
     "dataTableAriaLabel": [
@@ -4538,18 +4475,6 @@
       {
         "type": 0,
         "value": "Display currency"
-      }
-    ],
-    "displayCurrencyDesc": [
-      {
-        "type": 0,
-        "value": "Uses static rates from the table when they apply; otherwise, dynamic rates"
-      }
-    ],
-    "distribute": [
-      {
-        "type": 0,
-        "value": "Distribute"
       }
     ],
     "distributeCosts": [
@@ -8879,6 +8804,12 @@
         "value": "Finalization"
       }
     ],
+    "fleetSummaryTab": [
+      {
+        "type": 0,
+        "value": "Fleet Summary"
+      }
+    ],
     "forDate": [
       {
         "type": 1,
@@ -10057,437 +9988,6 @@
         }
       }
     ],
-    "groupByValues": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "account": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "aws_category": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cost category"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cost categories"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "cluster": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cluster"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "clusters"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "gcp_project": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "Google Cloud project"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "Google Cloud projects"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "node": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "node"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "node"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "org_unit_id": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "organizational unit"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "organizational units"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "payer_tenant_id": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "product_service": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "project": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "project"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "projects"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "region": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "region"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "regions"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "resource_location": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "region"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "regions"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "service": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "service_name": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "subscription_guid": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "tag": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "tag"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "tags"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
     "groupByValuesTitleCase": [
       {
         "type": 5,
@@ -11043,6 +10543,18 @@
             "value": []
           }
         }
+      }
+    ],
+    "historyTab": [
+      {
+        "type": 0,
+        "value": "History"
+      }
+    ],
+    "hostedControlPlane": [
+      {
+        "type": 0,
+        "value": "Hosted control plane"
       }
     ],
     "inactiveSourcesGoTo": [
@@ -11640,6 +11152,12 @@
         "pluralType": "cardinal"
       }
     ],
+    "namespace": [
+      {
+        "type": 0,
+        "value": "Namespace"
+      }
+    ],
     "networkUnattributedDistributed": [
       {
         "type": 0,
@@ -11986,6 +11504,12 @@
         "value": "No virtual machines detected"
       }
     ],
+    "node": [
+      {
+        "type": 0,
+        "value": "Node"
+      }
+    ],
     "notAuthorizedStateAws": [
       {
         "type": 0,
@@ -12228,6 +11752,24 @@
       {
         "type": 0,
         "value": "Optimizations"
+      }
+    ],
+    "optimizationsDecaySettings": [
+      {
+        "type": 0,
+        "value": "Decay weighting settings"
+      }
+    ],
+    "optimizationsSettings": [
+      {
+        "type": 0,
+        "value": "Optimization settings"
+      }
+    ],
+    "optimizationsSnapshotSettings": [
+      {
+        "type": 0,
+        "value": "Snapshot settings"
       }
     ],
     "orderPriceLists": [
@@ -12583,12 +12125,6 @@
       {
         "type": 0,
         "value": "This price list is assigned to:"
-      }
-    ],
-    "priceListCreateRate": [
-      {
-        "type": 0,
-        "value": "Create rate"
       }
     ],
     "priceListCurrencyReadOnly": [
@@ -13019,12 +12555,6 @@
         "value": "Select calculation type"
       }
     ],
-    "priceListSelectMeasurement": [
-      {
-        "type": 0,
-        "value": "Select measurement"
-      }
-    ],
     "priceListSelectMetric": [
       {
         "type": 0,
@@ -13080,12 +12610,6 @@
         "value": "Changes will be reflected in report summarizations within 24 hours"
       }
     ],
-    "priceListTagKey": [
-      {
-        "type": 0,
-        "value": "Tag key"
-      }
-    ],
     "priceListTagValue": [
       {
         "type": 0,
@@ -13108,7 +12632,7 @@
         "value": "endDate"
       }
     ],
-    "priceListTimelineTooltip": [
+    "priceListTimelineStartDate": [
       {
         "type": 0,
         "value": "Start date: "
@@ -13128,6 +12652,18 @@
       {
         "type": 0,
         "value": "Persistent Volume Claims"
+      }
+    ],
+    "qualityTab": [
+      {
+        "type": 0,
+        "value": "Quality"
+      }
+    ],
+    "quota": [
+      {
+        "type": 0,
+        "value": "Quota"
       }
     ],
     "rate": [
@@ -15064,12 +14600,6 @@
       {
         "type": 0,
         "value": "Yes"
-      }
-    ],
-    "hostedControlPlane": [
-      {
-        "type": 0,
-        "value": "Hosted control plane"
       }
     ]
   }
