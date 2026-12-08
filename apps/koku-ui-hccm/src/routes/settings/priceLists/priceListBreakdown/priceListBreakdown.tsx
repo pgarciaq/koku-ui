@@ -6,7 +6,7 @@ import { getQuery } from 'api/queries/query';
 import { getUserAccessQuery } from 'api/queries/userAccessQuery';
 import { type UserAccess, UserAccessType } from 'api/userAccess';
 import type { AxiosError } from 'axios';
-import { useIsPriceListToggleEnabled } from 'components/featureToggle';
+import { useIsPriceListRatesToggleEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
 import React, { type RefObject, useCallback, useState } from 'react';
 import { useEffect } from 'react';
@@ -297,7 +297,10 @@ const useMapToProps = ({ query }: PriceListBreakdownMapProps): PriceListBreakdow
   usePriceListNotifications();
 
   return {
-    isPriceListRatesToggleEnabled: useIsPriceListToggleEnabled(),
+    // The Rates tab gate is the price-list-rates flag (COST-7786), not the
+    // price-list one: feeding it from the parent flag switched every build to
+    // RateApi while the rates flag was off (#1044).
+    isPriceListRatesToggleEnabled: useIsPriceListRatesToggleEnabled(),
     priceList,
     priceListError,
     priceListFetchStatus,

@@ -15,10 +15,17 @@ const ONPREM_DEFAULT_FLAGS = [
 ];
 
 const readUnleashFlagsEnv = (): string => {
-  if (typeof process === 'undefined') {
+  try {
+    // DefinePlugin replaces this exact expression with a string literal at build
+    // time, so `try`/`catch` is the only safe guard: do NOT gate on
+    // `typeof process === 'undefined'`. The browser has no `process`, so such a
+    // guard returns before the replaced expression is evaluated and silently
+    // drops every ONPREM_UNLEASH_FLAGS value (#1043).
+    return process.env.ONPREM_UNLEASH_FLAGS ?? '';
+  } catch {
+    // A bundle built without DefinePlugin (or a test harness) has no `process`.
     return '';
   }
-  return process.env.ONPREM_UNLEASH_FLAGS ?? '';
 };
 
 const parseEnabledFlags = (): Set<string> => {

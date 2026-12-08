@@ -8,6 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **`ONPREM_UNLEASH_FLAGS` was ignored in every on-prem bundle:** the shim
+  guarded the replaced expression with `typeof process === 'undefined'`, which
+  is true in every browser, so it returned `''` before webpack's DefinePlugin
+  literal was ever read — only the hard-coded defaults applied, and the flag
+  lists injected by all four on-prem configs were dead. It reads the expression
+  inside `try`/`catch` now, so a bundle built without DefinePlugin still falls
+  back to the defaults. A test evaluates the real shim source the way a bundle
+  runs it (the literal pasted in, no global `process`) and fails on a `typeof
+  process` guard; it also asserts each of the four on-prem configs still defines
+  the key.
+  ([Issue #1043](https://github.com/pgarciaq/ros-ocp-backend/issues/1043))
+
+- **Price list Rates tab ignored the `price-list-rates` flag:** the breakdown fed
+  the prop named `isPriceListRatesToggleEnabled` from the **price-list** flag, so
+  every build where price list was on and the rates flag was off — including
+  every on-prem build — rendered the new `RateApi` component while the dedicated
+  hook kept the rollout switch value. It now reads
+  `useIsPriceListRatesToggleEnabled()`, so the rendered component follows the flag
+  that names it; the legacy `Rate` component is what renders while the flag is
+  off. Both states are asserted in `priceListBreakdown.test.tsx`.
+  ([Issue #1044](https://github.com/pgarciaq/ros-ocp-backend/issues/1044))
+
 - **Unlabelled filters, a run-on tooltip, unit-less values and unreferenced
   message ids:** the Optimizations containers, namespaces and nodes toolbars
   offer a **category** filter and the HCP toolbar a **hosted cluster** filter,

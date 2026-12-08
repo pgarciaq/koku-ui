@@ -24,9 +24,23 @@ jest.mock('./rates', () => ({
   Rate: ({ canWrite }: { canWrite?: boolean }) => (
     <div data-testid="rates-panel">{canWrite ? 'write' : 'read'}</div>
   ),
+  RateApi: ({ canWrite }: { canWrite?: boolean }) => (
+    <div data-testid="rates-api-panel">{canWrite ? 'write' : 'read'}</div>
+  ),
   RateDeprecated: ({ canWrite }: { canWrite?: boolean }) => (
     <div data-testid="rates-panel">{canWrite ? 'write' : 'read'}</div>
   ),
+}));
+
+// #1044: the Rates tab used to take its gate from the price-list flag, so
+// RateApi rendered whenever price list was on — the state of every on-prem
+// build, where `price-list-rates` is absent from the shim's defaults.
+const mockToggles = { priceList: true, priceListRates: false };
+
+jest.mock('components/featureToggle', () => ({
+  ...jest.requireActual('components/featureToggle'),
+  useIsPriceListRatesToggleEnabled: () => mockToggles.priceListRates,
+  useIsPriceListToggleEnabled: () => mockToggles.priceList,
 }));
 
 jest.mock('./costModels', () => ({
@@ -129,6 +143,46 @@ describe('priceListBreakdown', () => {
 
     await waitFor(() => expect(screen.getByTestId('cost-models-panel')).toBeInTheDocument());
     expect(screen.queryByTestId('rates-panel')).not.toBeInTheDocument();
+  });
+
+  test('renders the legacy Rate component while price-list-rates is off', async () => {
+    mockToggles.priceListRates = false;
+
+    render(
+      <Provider store={configureStore(buildPreloadedState())}>
+        <IntlProvider defaultLocale="en" locale="en">
+          <MemoryRouter initialEntries={['/settings/price-list/pl-1']}>
+            <Routes>
+              <Route path="/settings/price-list/:uuid" element={<PriceListBreakdown />} />
+            </Routes>
+          </MemoryRouter>
+        </IntlProvider>
+      </Provider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId('rates-panel')).toBeInTheDocument());
+    expect(screen.queryByTestId('rates-api-panel')).not.toBeInTheDocument();
+  });
+
+  test('renders the rates API component when price-list-rates is on', async () => {
+    mockToggles.priceListRates = true;
+
+    render(
+      <Provider store={configureStore(buildPreloadedState())}>
+        <IntlProvider defaultLocale="en" locale="en">
+          <MemoryRouter initialEntries={['/settings/price-list/pl-1']}>
+            <Routes>
+              <Route path="/settings/price-list/:uuid" element={<PriceListBreakdown />} />
+            </Routes>
+          </MemoryRouter>
+        </IntlProvider>
+      </Provider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId('rates-api-panel')).toBeInTheDocument());
+    expect(screen.queryByTestId('rates-panel')).not.toBeInTheDocument();
+
+    mockToggles.priceListRates = false;
   });
 
   test('shows unavailable state when price list fetch fails', async () => {
