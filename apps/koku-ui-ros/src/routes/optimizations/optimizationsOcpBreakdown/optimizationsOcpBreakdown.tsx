@@ -9,7 +9,7 @@ import {
   useGenericRecommendationsReport,
 } from 'routes/optimizations/optimizationsTable/useGenericRecommendationsReport';
 import { getQueryState } from 'routes/utils/queryState';
-import { Interval, OptimizationType } from 'utils/commonTypes';
+import type { Interval, OptimizationType } from 'utils/commonTypes';
 
 import { styles } from './optimizationsOcpBreakdown.styles';
 import { OptimizationsOcpBreakdownToolbar } from './optimizationsOcpBreakdownToolbar';
@@ -39,8 +39,6 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
 }) => {
   const intl = useIntl();
   const location = useLocation();
-  const [, setCurrentInterval] = useState(Interval.short_term);
-  const [, setOptimizationType] = useState(OptimizationType.performance);
   const queryState = getQueryState(location, queryStateName);
   const [query, setQuery] = useState({ ...genericRecommendationsBaseQuery, ...(queryState && queryState) });
   const { report, reportError, reportFetchStatus, reportQueryString } = useGenericRecommendationsReport({
@@ -58,22 +56,24 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
     reportQueryString,
   };
 
+  // Both cards share this query, so writing the selection here refetches each
+  // table and keeps the toolbar in sync (#1035).
   const handleOnIntervalSelect = (value: Interval) => {
-    setCurrentInterval(value);
+    setQuery({ ...query, offset: 0, term: value });
   };
 
   const handleOnOptimizationTypeSelect = (value: OptimizationType) => {
-    setOptimizationType(value);
+    setQuery({ ...query, engine: value, offset: 0 });
   };
 
   return (
     <>
       <div style={styles.toolbarContainer}>
         <OptimizationsOcpBreakdownToolbar
-          currentInterval={query?.interval}
+          currentInterval={query?.term}
           onIntervalSelect={handleOnIntervalSelect}
           onOptimizationTypeSelect={handleOnOptimizationTypeSelect}
-          optimizationType={query?.optimizationType}
+          optimizationType={query?.engine}
         />
       </div>
       <Divider style={styles.divider} />

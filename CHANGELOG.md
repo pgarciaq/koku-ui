@@ -8,6 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Optimizations projection, wildcard filters, and the PVC back link:** the OCP
+  breakdown's page-level **Optimize for** / **Type** selects were fed
+  `query.interval` / `query.optimizationType`, keys the shared query never has,
+  so they always showed their first option while their handlers wrote to state
+  nothing read; they now read and write `query.term` / `query.engine`, so a
+  selection refetches both cards with `offset` reset. The projects table passed
+  no term/engine to `getRequestProps`, so its **Current** and **Change** columns
+  showed the `short_term`/`cost` variation while the request honoured the linked
+  projection; it now passes the page's values, as the containers table already
+  did. `addQueryFilter` read `newQuery.group_by[filterType]` without optional
+  chaining, so typing `*` into any toolbar filter threw
+  `Cannot read properties of undefined` and applied nothing. And the HCCM PVC
+  breakdown hard-coded `activeTabKey: 4` (Node) with a breadcrumb carrying the
+  PVC's `id`/`cluster_uuid`/`namespace`, so "Back to optimizations" landed on
+  Node instead of Storage; it now maps through `TAB_KEY_TO_INDEX` (as do the
+  quota wrappers, which had the same stale literal) and returns to
+  `?tab=storage&sub=pvc`.
+  ([Issue #1035](https://github.com/pgarciaq/ros-ocp-backend/issues/1035),
+  [Issue #1036](https://github.com/pgarciaq/ros-ocp-backend/issues/1036),
+  [Issue #1041](https://github.com/pgarciaq/ros-ocp-backend/issues/1041),
+  [Issue #1045](https://github.com/pgarciaq/ros-ocp-backend/issues/1045))
+
 - **koku-ui tooling and federated-module lifecycle:** eleven defects from the
   V20 delta review. `cypress.yml` now derives its path filter from
   `package.json` `workspaces`, so a ROS-only or HCCM-only change stops skipping

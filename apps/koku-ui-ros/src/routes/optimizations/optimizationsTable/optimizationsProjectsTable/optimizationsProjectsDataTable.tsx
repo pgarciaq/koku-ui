@@ -16,6 +16,7 @@ import { getRequestProps } from '../utils';
 
 interface OptimizationsProjectTableOwnProps {
   breadcrumbLabel?: string;
+  engine?: string; // Engine whose variation populates the Change columns
   filterBy?: any;
   isClusterHidden?: boolean;
   isLoading?: boolean;
@@ -26,12 +27,14 @@ interface OptimizationsProjectTableOwnProps {
   projectPath?: string; // Project path (i.e., OCP details breakdown path)
   report: RecommendationReport;
   reportQueryString: string;
+  term?: string; // Term whose variation populates the Change columns
 }
 
 type OptimizationsProjectTableProps = OptimizationsProjectTableOwnProps;
 
 const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> = ({
   breadcrumbLabel,
+  engine,
   filterBy,
   isClusterHidden,
   isLoading,
@@ -40,6 +43,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
   onSort,
   orderBy,
   report,
+  term,
 }) => {
   const intl = useIntl();
 
@@ -134,7 +138,9 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
         title: container,
       });
 
-      const requestProps = getRequestProps(item);
+      // The fetch honours the page's term/engine; the Current and Change
+      // columns must read the same variation (#1036).
+      const requestProps = getRequestProps(item, term, engine);
 
       newRows.push({
         cells: [

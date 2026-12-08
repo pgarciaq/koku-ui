@@ -28,8 +28,10 @@ export const addQueryFilter = (query: Query, filterType: string, filterValue: st
     newQuery[type] = {};
   }
 
-  // Filter by * won't generate a new request if group_by * already exists
-  if (filterValue === '*' && newQuery.group_by[filterType] === '*') {
+  // Filter by * won't generate a new request if group_by * already exists.
+  // Most list queries have no `group_by` at all (#1041), so this must not read
+  // through undefined.
+  if (filterValue === '*' && newQuery.group_by?.[filterType] === '*') {
     return;
   }
 

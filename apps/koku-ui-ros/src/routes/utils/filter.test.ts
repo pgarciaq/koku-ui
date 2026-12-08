@@ -1,4 +1,4 @@
-import { expandTagFilters } from './filter';
+import { addQueryFilter, expandTagFilters } from './filter';
 import { handleOnFilterAdded } from './query';
 
 describe('expandTagFilters', () => {
@@ -92,5 +92,26 @@ describe('handleOnFilterAdded (#653)', () => {
   it('applies hosted_cluster_id cell filters to filter_by', () => {
     const next = handleOnFilterAdded({ limit: 10 }, { type: 'hosted_cluster_id', value: 'hc-1' } as any);
     expect(next.filter_by).toEqual({ hosted_cluster_id: ['hc-1'] });
+  });
+});
+
+describe('addQueryFilter wildcard (#1041)', () => {
+  // Every URL-state list query derives from a `*BaseQuery` constant with no
+  // `group_by`, so reading `newQuery.group_by[filterType]` threw inside the
+  // toolbar handler and the `*` filter was silently dropped.
+  it('adds a * filter when the query has no group_by', () => {
+    const next = addQueryFilter({ limit: 10, offset: 0, term: 'short_term' } as any, 'project', '*', 'filter_by');
+    expect(next.filter_by).toEqual({ project: ['*'] });
+    expect(next.limit).toBe(10);
+  });
+
+  it('still skips a * filter that duplicates an existing group_by *', () => {
+    const next = addQueryFilter({ group_by: { project: '*' } } as any, 'project', '*', 'filter_by');
+    expect(next).toBeUndefined();
+  });
+
+  it('keeps a * filter when group_by is a different key', () => {
+    const next = addQueryFilter({ group_by: { cluster: '*' } } as any, 'project', '*', 'filter_by');
+    expect(next.filter_by).toEqual({ project: ['*'] });
   });
 });

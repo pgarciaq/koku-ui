@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import { routePaths } from 'routePaths';
 import { formatPath } from 'utils/paths';
 
+import { TAB_KEY_TO_INDEX } from '../useOptimizationsTabUrl';
+
 const QuotaBreakdown: React.FC = () => {
   const location = useLocation();
 
@@ -16,7 +18,7 @@ const QuotaBreakdown: React.FC = () => {
         ...(location?.state || {}),
         efficiencyState: {
           ...(location?.state?.efficiencyState || {}),
-          activeTabKey: 5,
+          activeTabKey: TAB_KEY_TO_INDEX.quota,
         },
         quotaDetailsState: {
           ...(location?.state?.quotaDetailsState || {}),

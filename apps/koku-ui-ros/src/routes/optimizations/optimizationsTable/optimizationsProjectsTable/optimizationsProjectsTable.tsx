@@ -132,6 +132,7 @@ const OptimizationsProjectsTable: React.FC<OptimizationsProjectsTableProps> = ({
     return (
       <OptimizationsProjectsDataTable
         breadcrumbLabel={breadcrumbLabel}
+        engine={query.engine}
         filterBy={query.filter_by}
         isClusterHidden={isClusterHidden}
         isLoading={reportFetchStatus === FetchStatus.inProgress}
@@ -141,6 +142,7 @@ const OptimizationsProjectsTable: React.FC<OptimizationsProjectsTableProps> = ({
         orderBy={query.order_by}
         report={report}
         reportQueryString={reportQueryString}
+        term={query.term}
       />
     );
   };
