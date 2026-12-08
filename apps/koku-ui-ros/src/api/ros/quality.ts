@@ -77,6 +77,32 @@ export function fetchQualityMetrics(params: Record<string, string>) {
   return axiosInstance.get<QualityResponse>('recommendations/openshift/quality/containers', { params });
 }
 
+/**
+ * Fleet/period aggregate for the dashboard header (#1039). Every field
+ * describes the filtered population, not one page, so the KPI cards and trend
+ * lines stay put when the table pages or re-sorts. Rates use the same 0.0-1.0
+ * scale as the row fields; `null` means the population has nothing to average.
+ */
+export interface QualitySummaryBucket {
+  date: string;
+  recommendation_count: number;
+  stability_pct: number | null;
+  adoption_pct: number | null;
+  oom_events_total: number;
+}
+
+export interface QualitySummary {
+  recommendation_count: number;
+  stability_pct: number | null;
+  adoption_pct: number | null;
+  oom_events_total: number;
+  buckets: QualitySummaryBucket[];
+}
+
+export function fetchQualitySummary(params: Record<string, string>) {
+  return axiosInstance.get<QualitySummary>('recommendations/openshift/quality/summary', { params });
+}
+
 export function fetchPVCQualityMetrics(params: Record<string, string>) {
   return axiosInstance.get<PVCQualityResponse>('recommendations/openshift/quality/pvcs', { params });
 }

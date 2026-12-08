@@ -17,10 +17,12 @@ import type {
   SnapshotQualityRow,
   VMQualityRow,
 } from 'api/ros/quality';
+import type { QualitySummary } from 'api/ros/quality';
 import {
   fetchGPUMIGQualityMetrics,
   fetchPVCQualityMetrics,
   fetchQualityMetrics,
+  fetchQualitySummary,
   fetchSnapshotQualityMetrics,
   fetchVMQualityMetrics,
 } from 'api/ros/quality';
@@ -34,6 +36,21 @@ import type { QualityFilters } from './qualityToolbar';
 import { QualityToolbar } from './qualityToolbar';
 
 const DEFAULT_LIMIT = 50;
+
+/**
+ * Filter-only params. The summary endpoint (#1039) describes the whole filtered
+ * population, so pagination and ordering must not be sent: they are the page,
+ * which is exactly what used to define the KPI cards.
+ */
+const buildFilterParams = (filters: QualityFilters): Record<string, string> => {
+  const params: Record<string, string> = {};
+  for (const [key, val] of Object.entries(filters)) {
+    if (val) {
+      params[key] = val;
+    }
+  }
+  return params;
+};
 
 type AnyQualityRow = QualityRow | PVCQualityRow | VMQualityRow | GPUMIGQualityRow | SnapshotQualityRow;
 
@@ -89,6 +106,8 @@ const QualityDashboard: React.FC = () => {
   const intl = useIntl();
   const [entityType, setEntityType] = useState<QualityEntityType>('container');
   const [data, setData] = useState<AnyQualityRow[]>([]);
+  const [summary, setSummary] = useState<QualitySummary>();
+  const [summaryError, setSummaryError] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -115,16 +134,12 @@ const QualityDashboard: React.FC = () => {
     setHasError(false);
     try {
       const params: Record<string, string> = {
+        ...buildFilterParams(filters),
         limit: String(DEFAULT_LIMIT),
         offset: String(offset),
         order_by: sortColumns[sortBy.index] || 'measured_at',
         order_how: sortBy.direction,
       };
-      for (const [key, val] of Object.entries(filters)) {
-        if (val) {
-          params[key] = val;
-        }
-      }
       let responseData: AnyQualityRow[] = [];
       let count = 0;
       if (entityType === 'pvc') {
@@ -160,6 +175,27 @@ const QualityDashboard: React.FC = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Deliberately keyed on the entity type and filters only: paging or re-sorting
+  // must not refetch, and must not be able to change what the header shows.
+  const fetchSummary = useCallback(async () => {
+    if (entityType !== 'container') {
+      setSummary(undefined);
+      setSummaryError(false);
+      return;
+    }
+    setSummaryError(false);
+    try {
+      const response = await fetchQualitySummary(buildFilterParams(filters));
+      setSummary(response.data);
+    } catch {
+      setSummaryError(true);
+    }
+  }, [entityType, filters]);
+
+  useEffect(() => {
+    fetchSummary();
+  }, [fetchSummary]);
 
   const handleEntityTypeChange = (type: QualityEntityType) => {
     setEntityType(type);
@@ -353,7 +389,7 @@ const QualityDashboard: React.FC = () => {
     );
   }
 
-  if (hasError) {
+  if (hasError || summaryError) {
     return (
       <PageSection>
         {entityToggle}
@@ -389,10 +425,10 @@ const QualityDashboard: React.FC = () => {
     <>
       {entityToggle}
       <QualityToolbar entityType={entityType} filters={filters} onFiltersChange={handleFiltersChange} />
-      {entityType === 'container' && (
+      {entityType === 'container' && summary && (
         <>
-          <QualityKpis data={data as QualityRow[]} />
-          <QualityCharts data={data as QualityRow[]} />
+          <QualityKpis summary={summary} />
+          <QualityCharts buckets={summary.buckets} />
         </>
       )}
       <InnerScrollContainer>

@@ -9,25 +9,18 @@ import {
   createContainer,
 } from '@patternfly/react-charts/victory';
 import { Grid, GridItem, Title } from '@patternfly/react-core';
-import type { QualityRow } from 'api/ros/quality';
+import type { QualitySummaryBucket } from 'api/ros/quality';
 import messages from 'locales/messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { getResizeObserver } from 'routes/components/charts/common/chartUtils';
 import ChartTheme from 'routes/components/charts/theme';
 
-interface QualityChartsProps {
-  data: QualityRow[];
-}
+import { buildQualitySeries } from './qualitySeries';
 
-interface DayBucket {
-  date: string;
-  label: string;
-  stabilitySum: number;
-  stabilityCount: number;
-  adoptedCount: number;
-  totalCount: number;
-  oomSum: number;
+interface QualityChartsProps {
+  /** Daily buckets from GET /quality/summary (#1039), not the current page. */
+  buckets: QualitySummaryBucket[];
 }
 
 const STABILITY_COLOR = '#06C';
@@ -37,7 +30,7 @@ const CHART_HEIGHT = 250;
 
 const CursorVoronoiContainer: any = createContainer('voronoi', 'cursor');
 
-const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
+const QualityCharts: React.FC<QualityChartsProps> = ({ buckets }) => {
   const intl = useIntl();
   const stabilityRef = useRef<HTMLDivElement>(null);
   const adoptionRef = useRef<HTMLDivElement>(null);
@@ -78,53 +71,11 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
     return () => observers.forEach(fn => fn?.());
   }, []);
 
-  const buckets = useMemo(() => {
-    const map = new Map<string, DayBucket>();
-    for (const row of data) {
-      const dateStr = row.measured_at.slice(0, 10);
-      let bucket = map.get(dateStr);
-      if (!bucket) {
-        bucket = {
-          date: dateStr,
-          label: new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          stabilitySum: 0,
-          stabilityCount: 0,
-          adoptedCount: 0,
-          totalCount: 0,
-          oomSum: 0,
-        };
-        map.set(dateStr, bucket);
-      }
-      if (row.stability_pct != null) {
-        bucket.stabilitySum += row.stability_pct;
-        bucket.stabilityCount++;
-      }
-      if (row.adoption_detected) {
-        bucket.adoptedCount++;
-      }
-      bucket.totalCount++;
-      bucket.oomSum += row.oom_events_after_rec ?? 0;
-    }
-    return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
-  }, [data]);
+  const series = useMemo(() => buildQualitySeries(buckets), [buckets]);
 
-  const stabilityData = buckets.map(b => ({
-    x: b.label,
-    y: b.stabilityCount > 0 ? parseFloat(((b.stabilitySum / b.stabilityCount) * 100).toFixed(1)) : 0,
-    name: 'stability',
-  }));
-
-  const adoptionData = buckets.map(b => ({
-    x: b.label,
-    y: b.totalCount > 0 ? parseFloat(((b.adoptedCount / b.totalCount) * 100).toFixed(1)) : 0,
-    name: 'adoption',
-  }));
-
-  const oomData = buckets.map(b => ({
-    x: b.label,
-    y: b.oomSum,
-    name: 'oom',
-  }));
+  const stabilityData = series.stability;
+  const adoptionData = series.adoption;
+  const oomData = series.oom;
 
   const stabilityLegend = [
     {
@@ -165,7 +116,7 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
               containerComponent={
                 <CursorVoronoiContainer
                   cursorDimension="x"
-                  labels={({ datum }) => `${datum.y.toFixed(1)}%`}
+                  labels={({ datum }) => (datum.y == null ? '—' : `${datum.y.toFixed(1)}%`)}
                   mouseFollowTooltips
                   voronoiDimension="x"
                   labelComponent={<ChartLegendTooltip legendData={stabilityLegend} title={datum => datum.x} />}
@@ -202,7 +153,7 @@ const QualityCharts: React.FC<QualityChartsProps> = ({ data }) => {
               containerComponent={
                 <CursorVoronoiContainer
                   cursorDimension="x"
-                  labels={({ datum }) => `${datum.y.toFixed(1)}%`}
+                  labels={({ datum }) => (datum.y == null ? '—' : `${datum.y.toFixed(1)}%`)}
                   mouseFollowTooltips
                   voronoiDimension="x"
                   labelComponent={<ChartLegendTooltip legendData={adoptionLegend} title={datum => datum.x} />}

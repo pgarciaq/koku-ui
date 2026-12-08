@@ -1,33 +1,25 @@
 import { Card, CardBody, CardTitle, Flex, FlexItem, Title } from '@patternfly/react-core';
-import type { QualityRow } from 'api/ros/quality';
+import type { QualitySummary } from 'api/ros/quality';
 import messages from 'locales/messages';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useIntl } from 'react-intl';
 
+import { formatRate } from './qualitySeries';
+
 interface QualityKpisProps {
-  data: QualityRow[];
+  summary: QualitySummary;
 }
 
-const QualityKpis: React.FC<QualityKpisProps> = ({ data }) => {
+/**
+ * KPI cards for the container quality dashboard.
+ *
+ * Every value comes from the server-side period aggregate (#1039). Before that,
+ * these cards reduced the current page of at most 50 rows, so paging or
+ * re-sorting rewrote them. A null rate means the population had nothing to
+ * average and renders as an em dash instead of a fake 0.0%.
+ */
+const QualityKpis: React.FC<QualityKpisProps> = ({ summary }) => {
   const intl = useIntl();
-
-  const kpis = useMemo(() => {
-    if (!data.length) {
-      return { stabilityPct: 0, adoptionPct: 0, oomTotal: 0 };
-    }
-
-    const withStability = data.filter(r => r.stability_pct != null);
-    const stabilityPct =
-      withStability.length > 0
-        ? (withStability.reduce((sum, r) => sum + (r.stability_pct ?? 0), 0) / withStability.length) * 100
-        : 0;
-
-    const adoptionPct = (data.filter(r => r.adoption_detected).length / data.length) * 100;
-
-    const oomTotal = data.reduce((sum, r) => sum + (r.oom_events_after_rec ?? 0), 0);
-
-    return { stabilityPct, adoptionPct, oomTotal };
-  }, [data]);
 
   return (
     <Flex spaceItems={{ default: 'spaceItemsMd' }} style={{ marginBottom: 16 }}>
@@ -36,7 +28,7 @@ const QualityKpis: React.FC<QualityKpisProps> = ({ data }) => {
           <CardTitle>{intl.formatMessage(messages.qualityKpiStability)}</CardTitle>
           <CardBody>
             <Title headingLevel="h2" size="2xl">
-              {kpis.stabilityPct.toFixed(1)}%
+              {formatRate(summary.stability_pct)}
             </Title>
           </CardBody>
         </Card>
@@ -46,7 +38,7 @@ const QualityKpis: React.FC<QualityKpisProps> = ({ data }) => {
           <CardTitle>{intl.formatMessage(messages.qualityKpiAdoption)}</CardTitle>
           <CardBody>
             <Title headingLevel="h2" size="2xl">
-              {kpis.adoptionPct.toFixed(1)}%
+              {formatRate(summary.adoption_pct)}
             </Title>
           </CardBody>
         </Card>
@@ -56,7 +48,7 @@ const QualityKpis: React.FC<QualityKpisProps> = ({ data }) => {
           <CardTitle>{intl.formatMessage(messages.qualityKpiOom)}</CardTitle>
           <CardBody>
             <Title headingLevel="h2" size="2xl">
-              {kpis.oomTotal}
+              {summary.oom_events_total}
             </Title>
           </CardBody>
         </Card>

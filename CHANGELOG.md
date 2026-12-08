@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Quality dashboard KPIs and trend lines described one page, not the period:**
+  the three header cards reduced whichever 50-row page the table showed
+  (stability mean, adoption share, OOM sum) and the charts bucketed those same
+  rows by day, so every page change and every re-sort rewrote the header. They
+  now render `GET /recommendations/openshift/quality/summary`
+  ([#1039](https://github.com/pgarciaq/ros-ocp-backend/issues/1039)), which
+  aggregates the filtered population server-side and returns one daily bucket
+  per UTC day; the summary request carries filters only — never `limit`,
+  `offset`, `order_by` — and is not refetched when only the page changes. A rate
+  the population cannot produce renders as an em dash instead of a fake `0.0%`.
+  Tests render two pages with deliberately different rows and assert the cards
+  and the chart buckets stay put, that the summary is fetched once, and that its
+  request never carries pagination; the series mapping is pinned separately
+  (UTC day labels, null breaks the line, a real zero stays zero).
+  ([Issue #1039](https://github.com/pgarciaq/ros-ocp-backend/issues/1039))
+
 - **`ONPREM_UNLEASH_FLAGS` was ignored in every on-prem bundle:** the shim
   guarded the replaced expression with `typeof process === 'undefined'`, which
   is true in every browser, so it returned `''` before webpack's DefinePlugin
