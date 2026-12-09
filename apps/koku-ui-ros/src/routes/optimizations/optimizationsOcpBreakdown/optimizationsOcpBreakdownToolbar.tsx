@@ -1,9 +1,16 @@
 import { Flex, FlexItem } from '@patternfly/react-core';
 import type { Query } from 'api/queries/query';
+import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useIntl } from 'react-intl';
 import { PerspectiveSelect } from 'routes/components/perspective/perspectiveSelect';
-import { Interval, OptimizationType } from 'utils/commonTypes';
+import {
+  buildTermWindowOptions,
+  CONTAINER_TERM_OPTIONS,
+} from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
+import type { Interval } from 'utils/commonTypes';
+import { OptimizationType } from 'utils/commonTypes';
 
 interface optimizationsOcpBreakdownToolbarOwnProps {
   currentInterval?: Interval;
@@ -21,6 +28,12 @@ const OptimizationsOcpBreakdownToolbar: React.FC<optimizationsOcpBreakdownToolba
   onOptimizationTypeSelect,
   optimizationType,
 }) => {
+  const intl = useIntl();
+  // This breakdown lists the container family's optimizations, so its term
+  // labels come from the same settings the container list toolbar reads — one
+  // label per term, even after an org override (#1153).
+  const { termSettings } = useRecommendationTermOptions('container');
+
   const getOptimizationTypeOptions = () => {
     return [
       {
@@ -34,24 +47,11 @@ const OptimizationsOcpBreakdownToolbar: React.FC<optimizationsOcpBreakdownToolba
     ];
   };
 
-  const getIntervalOptions = () => {
-    return [
-      {
-        label: messages.optimizationsShortTerm,
-        value: Interval.short_term,
-      },
-      {
-        label: messages.optimizationsMediumTerm,
-        value: Interval.medium_term,
-      },
-      {
-        label: messages.optimizationsLongTerm,
-        value: Interval.long_term,
-      },
-    ];
-  };
+  const intervalOptions = useMemo(() => {
+    const fromSettings = buildTermWindowOptions(intl, termSettings);
+    return fromSettings.length > 0 ? fromSettings : CONTAINER_TERM_OPTIONS;
+  }, [intl, termSettings]);
 
-  const intervalOptions = getIntervalOptions();
   const optimizationTypeOptions = getOptimizationTypeOptions();
 
   return (

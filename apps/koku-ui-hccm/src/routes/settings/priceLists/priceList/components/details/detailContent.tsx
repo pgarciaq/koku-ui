@@ -244,7 +244,7 @@ const DetailContent = forwardRef<DetailContentHandle, DetailContentProps>(
                 {startDateError && (
                   <HelperText>
                     <HelperTextItem variant="error">
-                      {intl.formatMessage(messages.validityPeriodStartMonthError)}
+                      {intl.formatMessage(messages.validityPeriodStartDateError)}
                     </HelperTextItem>
                   </HelperText>
                 )}
@@ -254,7 +254,7 @@ const DetailContent = forwardRef<DetailContentHandle, DetailContentProps>(
                 {endDateError && (
                   <HelperText>
                     <HelperTextItem variant="error">
-                      {intl.formatMessage(messages.validityPeriodEndMonthError)}
+                      {intl.formatMessage(messages.validityPeriodEndDateError)}
                     </HelperTextItem>
                   </HelperText>
                 )}

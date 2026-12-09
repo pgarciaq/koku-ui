@@ -23,16 +23,27 @@ jobs:
 
       - name: Detect onprem-related changes
         id: changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          PATHS='^(apps/koku-ui-onprem/|apps/koku-ui-sources/|libs/onprem-cloud-deps/|libs/token-refresher/|libs/ui-lib/|\.github/workflows/cypress\.yml)'
-
-          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
-
-          if echo "$CHANGED" | grep -qE "$PATHS"; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
+          # The suite loads the onprem shell, which consumes the build:onprem
+          # output of every workspace (`npm run build:onprem`), so the filter
+          # follows package.json `workspaces` instead of a hand-kept list. The
+          # literal list omitted apps/koku-ui-ros/ and apps/koku-ui-hccm/ —
+          # the two federated remotes the shell renders (#1063).
+          node - <<'NODE' >> "$GITHUB_OUTPUT"
+          const { execSync } = require('child_process');
+          const { workspaces } = require('./package.json');
+          const always = ['.github/workflows/cypress.yml'];
+          const prefixes = workspaces.map(w => w.replace(/^\.\//, '').replace(/\*$/, ''));
+          const changed = execSync(`git diff --name-only "origin/${process.env.BASE_REF}...HEAD"`, {
+            encoding: 'utf8',
+          })
+            .split('\n')
+            .filter(Boolean);
+          const run = changed.some(file => always.includes(file) || prefixes.some(prefix => file.startsWith(prefix)));
+          console.log(`run=${run}`);
+          NODE
 
       - name: Skip Cypress (no onprem-related changes)
         if: steps.changes.outputs.run != 'true'

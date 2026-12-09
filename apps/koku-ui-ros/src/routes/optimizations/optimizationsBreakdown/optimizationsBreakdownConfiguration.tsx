@@ -13,8 +13,10 @@ import {
   Icon,
   Title,
   TitleSizes,
+  Tooltip,
 } from '@patternfly/react-core';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
+import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons/dist/esm/icons/outlined-question-circle-icon';
 import type { RecommendationTerm } from 'api/ros/recommendations';
 import type { Recommendations } from 'api/ros/recommendations';
 import type { RecommendationValues } from 'api/ros/recommendations';
@@ -96,7 +98,7 @@ const OptimizationsBreakdownConfiguration: React.FC<OptimizationsBreakdownConfig
   const getCurrentConfig = (isFormatted = true) => {
     const values = recommendations?.current;
 
-    return getConfiguration(values, isFormatted, false);
+    return getConfiguration(values, isFormatted, true);
   };
 
   const getCurrentYaml = () => {
@@ -336,19 +338,55 @@ const OptimizationsBreakdownConfiguration: React.FC<OptimizationsBreakdownConfig
 
   const isOptimized = isIntervalOptimized(recommendations, currentInterval, optimizationType);
 
-  return (
-    <Grid hasGutter>
-      <GridItem xl={6}>
+  const getBusinessHoursCard = () => {
+    const term = getRecommendationTerm();
+    const engine = term?.recommendation_engines?.[optimizationType];
+    const bh = engine?.business_hours;
+    if (!bh) {
+      return null;
+    }
+    const bhConfig = getConfiguration(bh, true, true);
+    const bhYaml = bhConfig ? YAML.stringify(bhConfig).replace(/"/g, '') : undefined;
+    return (
+      <GridItem xl={4}>
         <Card>
           <CardTitle>
             <Title headingLevel="h2" size={TitleSizes.lg}>
-              {intl.formatMessage(messages.currentConfiguration)}
+              {intl.formatMessage(messages.peakHoursSizing)}{' '}
+              <Tooltip content={intl.formatMessage(messages.peakHoursSizingTooltip)}>
+                <OutlinedQuestionCircleIcon />
+              </Tooltip>
+            </Title>
+          </CardTitle>
+          <CardBody>
+            <CodeBlock actions={getEmptyActions()}>
+              <CodeBlockCode>{bhYaml}</CodeBlockCode>
+            </CodeBlock>
+          </CardBody>
+        </Card>
+      </GridItem>
+    );
+  };
+
+  const businessHoursCard = getBusinessHoursCard();
+  const gridSpan = businessHoursCard ? 4 : 6;
+
+  return (
+    <Grid hasGutter>
+      <GridItem xl={gridSpan as any}>
+        <Card>
+          <CardTitle>
+            <Title headingLevel="h2" size={TitleSizes.lg}>
+              {intl.formatMessage(messages.currentConfiguration)}{' '}
+              <Tooltip content={intl.formatMessage(messages.currentConfigurationTooltip)}>
+                <OutlinedQuestionCircleIcon />
+              </Tooltip>
             </Title>
           </CardTitle>
           <CardBody>{getCurrentConfigCodeBlock()}</CardBody>
         </Card>
       </GridItem>
-      <GridItem xl={6}>
+      <GridItem xl={gridSpan as any}>
         <Card>
           {isOptimized ? (
             <CardBody style={styles.optimizedState}>
@@ -358,7 +396,10 @@ const OptimizationsBreakdownConfiguration: React.FC<OptimizationsBreakdownConfig
             <>
               <CardTitle>
                 <Title headingLevel="h2" size={TitleSizes.lg}>
-                  {intl.formatMessage(messages.recommendedConfiguration)}
+                  {intl.formatMessage(messages.recommendedConfiguration)}{' '}
+                  <Tooltip content={intl.formatMessage(messages.recommendedConfigurationTooltip)}>
+                    <OutlinedQuestionCircleIcon />
+                  </Tooltip>
                 </Title>
               </CardTitle>
               <CardBody>{getRecommendedConfigCodeBlock()}</CardBody>
@@ -366,6 +407,7 @@ const OptimizationsBreakdownConfiguration: React.FC<OptimizationsBreakdownConfig
           )}
         </Card>
       </GridItem>
+      {businessHoursCard}
     </Grid>
   );
 };

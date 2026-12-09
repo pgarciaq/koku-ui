@@ -20,6 +20,9 @@ const ErrorStateBase: React.FC<ErrorStateProps> = ({ error, icon = ErrorCircleOI
     icon = LockIcon;
     title = intl.formatMessage(messages.errorStateNotAuthorizedTitle);
     subTitle = intl.formatMessage(messages.errorStateNotAuthorizedDesc);
+  } else if (error && error.response && error.response.status === 404) {
+    title = intl.formatMessage(messages.errorStateNotFoundTitle);
+    subTitle = intl.formatMessage(messages.errorStateNotFoundDesc);
   }
 
   return (

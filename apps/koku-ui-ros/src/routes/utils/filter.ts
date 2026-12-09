@@ -1,6 +1,7 @@
 import type { Query } from 'api/queries/query';
 
 export interface Filter {
+  excludeType?: string;
   isExcludes?: boolean;
   toString?: () => string;
   type?: string;
@@ -27,8 +28,10 @@ export const addQueryFilter = (query: Query, filterType: string, filterValue: st
     newQuery[type] = {};
   }
 
-  // Filter by * won't generate a new request if group_by * already exists
-  if (filterValue === '*' && newQuery.group_by[filterType] === '*') {
+  // Filter by * won't generate a new request if group_by * already exists.
+  // Most list queries have no `group_by` at all (#1041), so this must not read
+  // through undefined.
+  if (filterValue === '*' && newQuery.group_by?.[filterType] === '*') {
     return;
   }
 
@@ -71,6 +74,57 @@ export const removeFilterFromQuery = (query: Query, filter: Filter) => {
       filter.isExcludes ? QueryFilterType.exclude : QueryFilterType.filter
     );
   }
+};
+
+/**
+ * Converts toolbar tag filter entries into the filter[tag:key]=value query
+ * parameter format expected by the ROS API.
+ *
+ * Handles two formats:
+ * 1. Legacy free-text: filter_by.tag = "key=value" or ["key=value", ...]
+ * 2. Dropdown-selected: filter_by["tag:keyName"] = "value" or ["value", ...]
+ *
+ * Both are normalized to: { "filter[tag:key]": "value" }
+ */
+export const expandTagFilters = (filterBy: Record<string, any> | undefined): Record<string, any> => {
+  if (!filterBy) {
+    return {};
+  }
+  const result: Record<string, any> = {};
+  for (const [key, val] of Object.entries(filterBy)) {
+    if (key === 'tag') {
+      // Legacy free-text format: tag = "key=value"
+      const values = Array.isArray(val) ? val : [val];
+      for (const entry of values) {
+        const eqIdx = String(entry).indexOf('=');
+        if (eqIdx > 0) {
+          const tagKey = String(entry).substring(0, eqIdx);
+          const tagVal = String(entry).substring(eqIdx + 1);
+          const paramKey = `filter[tag:${tagKey}]`;
+          if (result[paramKey]) {
+            result[paramKey] = Array.isArray(result[paramKey])
+              ? [...result[paramKey], tagVal]
+              : [result[paramKey], tagVal];
+          } else {
+            result[paramKey] = tagVal;
+          }
+        }
+      }
+    } else if (key.startsWith('tag:')) {
+      // Dropdown-selected format: "tag:keyName" = "value"
+      const paramKey = `filter[${key}]`;
+      if (result[paramKey]) {
+        const existing = Array.isArray(result[paramKey]) ? result[paramKey] : [result[paramKey]];
+        const newValues = Array.isArray(val) ? val : [val];
+        result[paramKey] = [...existing, ...newValues];
+      } else {
+        result[paramKey] = val;
+      }
+    } else {
+      result[key] = val;
+    }
+  }
+  return result;
 };
 
 export const removeQueryFilter = (query: Query, filterType: string, filterValue: string, type: QueryFilterType) => {

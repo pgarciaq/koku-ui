@@ -1,7 +1,7 @@
 import AsyncComponent from '@redhat-cloud-services/frontend-components/AsyncComponent';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { routes } from 'routes';
+import { routePaths } from 'routePaths';
 import { formatPath } from 'utils/paths';
 
 interface OptimizationsBreakdownOwnProps {
@@ -18,19 +18,17 @@ const OptimizationsBreakdown: React.FC<OptimizationsBreakdownProps> = () => {
       scope="costManagementRos"
       appName="cost-management-ros"
       module="./OptimizationsBreakdown"
+      type="container"
       linkState={{
         ...(location?.state || {}),
-        // When user clicks the optimizations breakdown "project" link, the user navigates to the OCP breakdown page
-        // The properties below are overridden to initialize the optimizations tab and breadcrumb path for that page
         detailsState: {
           ...(location?.state?.detailsState || {}),
-          // Breadcrumb should return to optimizations breakdown
-          breadcrumbPath: formatPath(`${routes.optimizationsBreakdown.path}${location.search}`),
+          breadcrumbPath: formatPath(`${routePaths.optimizationsBreakdown.path}${location.search}`),
         },
-        ocpOptimizationsState: undefined, // Clear state to initialize optimizations tab
+        ocpOptimizationsState: undefined,
       }}
-      projectPath={formatPath(routes.ocpBreakdown.path)} // Path for "project" link
-      queryStateName="optimizationsDetailsState"
+      projectPath={formatPath(routePaths.ocpBreakdown.path)}
+      queryStateName="containerDetailsState"
     />
   );
 };

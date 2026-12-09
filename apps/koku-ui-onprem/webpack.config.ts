@@ -1,13 +1,16 @@
-import { createDevServerProxy, createKeycloakFetcher, TokenRefresher } from '@koku-ui/token-refresher';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
-import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+// @ts-expect-error - pac-proxy-agent types may not resolve depending on moduleResolution settings
+import { PacProxyAgent } from 'pac-proxy-agent';
 import path from 'path';
-import TerserJSPlugin from 'terser-webpack-plugin';
 import type { Configuration } from 'webpack';
 import { container, DefinePlugin } from 'webpack';
 import type { Configuration as WebpackDevServerConfiguration } from 'webpack-dev-server';
+
+const pacAgent = process.env.PAC_URL
+  ? new PacProxyAgent(process.env.PAC_URL, { rejectUnauthorized: false })
+  : undefined;
 
 const isOauth2ProxyMode = process.env.OAUTH2_PROXY_MODE === 'true';
 
@@ -19,16 +22,30 @@ let proxyHeaders: Record<string, string> | undefined;
 // In headless mode the headers are absent and fixed dev-user stubs are returned.
 const setupMiddlewares: WebpackDevServerConfiguration['setupMiddlewares'] = (middlewares, devServer) => {
   devServer.app?.get('/api/me', (req, res) => {
+    // x-auth-request-preferred-username mirrors nginx $http_x_auth_request_preferred_username.
+    // Fall back to x-auth-request-user when preferred_username is absent from the OIDC token
+    // (e.g. older oauth2-proxy images or Keycloak clients without the profile scope mapper).
     const username = isOauth2ProxyMode
-      ? ((req.headers['x-auth-request-preferred-username'] as string | undefined) ?? 'dev-user')
+      ? ((req.headers['x-auth-request-preferred-username'] as string | undefined) ??
+        (req.headers['x-auth-request-user'] as string | undefined) ??
+        'dev-user')
       : 'dev-user';
     const email = isOauth2ProxyMode
-      ? ((req.headers['x-forwarded-email'] as string | undefined) ?? 'dev@example.com')
+      ? ((req.headers['x-forwarded-email'] as string | undefined) ??
+        (req.headers['x-auth-request-email'] as string | undefined) ??
+        'dev@example.com')
       : 'dev@example.com';
-    if (isOauth2ProxyMode && !req.headers['x-auth-request-preferred-username']) {
+    // Only warn when no auth headers are present at all — a true proxy bypass.
+    const isProxied = !!(
+      req.headers['x-auth-request-preferred-username'] ||
+      req.headers['x-auth-request-user'] ||
+      req.headers['x-auth-request-email'] ||
+      req.headers['x-forwarded-email']
+    );
+    if (isOauth2ProxyMode && !isProxied) {
       // eslint-disable-next-line no-console
       console.warn(
-        '[koku-ui-onprem] OAUTH2_PROXY_MODE=true but x-auth-request-preferred-username is missing' +
+        '[koku-ui-onprem] OAUTH2_PROXY_MODE=true but no oauth2-proxy auth headers received' +
           ' — oauth2-proxy may be misconfigured or the request bypassed the proxy'
       );
     }
@@ -61,7 +78,10 @@ const rbacProxyTarget = (() => {
   return match ? match[1] : proxyUrl;
 })();
 
-let refresher: TokenRefresher | undefined;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let refresher: any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let createDevServerProxy: any;
 
 if (NODE_ENV !== 'production' && !process.env.CI) {
   if (!process.env.API_PROXY_URL) {
@@ -88,8 +108,12 @@ if (NODE_ENV !== 'production' && !process.env.CI) {
     }
 
     if (hasKeycloak) {
-      refresher = new TokenRefresher({
-        fetchToken: createKeycloakFetcher({
+      // Dev-only: lazy-load token refresher to avoid TS resolution issues in production container builds
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const tr = require('@koku-ui/token-refresher');
+      createDevServerProxy = tr.createDevServerProxy;
+      refresher = new tr.TokenRefresher({
+        fetchToken: tr.createKeycloakFetcher({
           tokenUrl: process.env.KEYCLOAK_TOKEN_URL!,
           clientId: process.env.KEYCLOAK_CLIENT_ID!,
           clientSecret: process.env.KEYCLOAK_CLIENT_SECRET!,
@@ -105,7 +129,7 @@ const config: Configuration & {
   devServer?: WebpackDevServerConfiguration;
 } = {
   mode: NODE_ENV,
-  devtool: 'eval-source-map',
+  devtool: 'source-map',
   devServer: {
     // In oauth2-proxy mode webpack must bind to all interfaces so the proxy
     // container can reach it via host.containers.internal / host.docker.internal.
@@ -140,7 +164,10 @@ const config: Configuration & {
       },
     ],
     client: {
-      overlay: true,
+      // Show overlay for compilation errors only; excluding warnings prevents
+      // asset-size warnings from appearing as a full-screen iframe during
+      // Cypress runs (production build routinely exceeds the 244 KiB limit).
+      overlay: { errors: true, warnings: false },
     },
     setupMiddlewares,
     proxy: [
@@ -150,6 +177,7 @@ const config: Configuration & {
             target: process.env.API_PROXY_URL!,
             pathRewrite: { '^/api/cost-management/v1': '' },
             secure: false,
+            ...(pacAgent && { agent: pacAgent }),
           })
         : {
             context: ['/api/cost-management/v1'],
@@ -157,6 +185,8 @@ const config: Configuration & {
             changeOrigin: true,
             secure: false,
             pathRewrite: { '^/api/cost-management/v1': '' },
+            // Pass both HTTP and HTTPS traffic through the PAC agent
+            ...(pacAgent && { agent: pacAgent }),
             // In oauth2-proxy mode proxyHeaders is undefined — the Authorization
             // header injected by oauth2-proxy is forwarded as-is to the gateway.
             ...(proxyHeaders && { headers: proxyHeaders }),
@@ -168,12 +198,14 @@ const config: Configuration & {
                   context: ['/api/rbac'],
                   target: rbacProxyTarget,
                   secure: false,
+                  ...(pacAgent && { agent: pacAgent }),
                 })
               : {
                   context: ['/api/rbac'],
                   target: rbacProxyTarget,
                   changeOrigin: true,
                   secure: false,
+                  ...(pacAgent && { agent: pacAgent }),
                   ...(proxyHeaders && { headers: proxyHeaders }),
                 },
           ]
@@ -250,13 +282,12 @@ const config: Configuration & {
     new container.ModuleFederationPlugin({
       name: 'onprem',
       shared: {
-        react: { singleton: true, requiredVersion: '*' },
-        'react-dom': { singleton: true, requiredVersion: '*' },
-        'react-redux': { singleton: true, requiredVersion: '*' },
-        'react-router-dom': { singleton: true, requiredVersion: '*' },
-        '@openshift/dynamic-plugin-sdk': { singleton: true, requiredVersion: '*' },
-        '@scalprum/react-core': { singleton: true, requiredVersion: '*' },
-        '@koku-ui/ui-lib/': { singleton: true, requiredVersion: '*' },
+        react: { singleton: true, requiredVersion: '*', eager: true },
+        'react-dom': { singleton: true, requiredVersion: '*', eager: true },
+        'react-redux': { singleton: true, requiredVersion: '*', eager: true },
+        'react-router-dom': { singleton: true, requiredVersion: '*', eager: true },
+        '@openshift/dynamic-plugin-sdk': { singleton: true, requiredVersion: '*', eager: true },
+        '@scalprum/react-core': { singleton: true, requiredVersion: '*', eager: true },
       },
     }),
     new HtmlWebpackPlugin({
@@ -269,6 +300,7 @@ const config: Configuration & {
     modules: [path.resolve(__dirname, 'src'), 'node_modules'],
     cacheWithContext: false,
     alias: {
+      '#': path.resolve(__dirname, 'src'),
       '@koku-ui/onprem-cloud-deps': path.resolve(__dirname, '../../libs/onprem-cloud-deps/src'),
       '@unleash/proxy-client-react': path.resolve(
         __dirname,
@@ -285,14 +317,6 @@ const config: Configuration & {
 
 /* Production settings */
 if (NODE_ENV === 'production') {
-  (config.optimization || {}).minimizer = [
-    new TerserJSPlugin({}),
-    new CssMinimizerPlugin({
-      minimizerOptions: {
-        preset: ['default', { mergeLonghand: false }],
-      },
-    }),
-  ];
   config.plugins?.push(
     new MiniCssExtractPlugin({
       filename: '[name]-[contenthash].css',

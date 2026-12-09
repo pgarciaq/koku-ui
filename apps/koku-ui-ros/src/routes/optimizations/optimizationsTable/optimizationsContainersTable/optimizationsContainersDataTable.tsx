@@ -1,8 +1,8 @@
 import 'routes/components/dataTable/dataTable.scss';
 
-import { Icon } from '@patternfly/react-core';
-import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
+import { Tooltip } from '@patternfly/react-core';
 import type { RecommendationReport } from 'api/ros/recommendations';
+import { NotificationWarningIcon } from 'components/notificationWarningIcon';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -12,37 +12,45 @@ import { styles } from 'routes/components/dataTable/dataTable.styles';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import { getTimeFromNow } from 'utils/dates';
-import { hasNotificationsWarning } from 'utils/notifications';
 
+import { OptimizationStateCell } from '../optimizationStateCell';
+import { RecommendationTagsLink } from '../recommendationTagsLink';
+import { formatSavingsCellValue } from '../savingsCellUtils';
 import { getRequestProps } from '../utils';
 
 interface OptimizationsContainersDataTableOwnProps {
   breadcrumbLabel?: string;
+  engine?: string;
   filterBy?: any;
   isClusterHidden?: boolean;
   isLoading?: boolean;
   isProjectHidden?: boolean;
-  linkPath?: string; // Optimizations breakdown link path
-  linkState?: any; // Optimizations breakdown link state
+  linkPath?: string;
+  linkState?: any;
+  onFilterAdded?(filter: { type: string; value: string });
   onSort(value: string, isSortAscending: boolean);
   orderBy?: any;
   report: RecommendationReport;
   reportQueryString: string;
+  term?: string;
 }
 
 type OptimizationsContainersDataTableProps = OptimizationsContainersDataTableOwnProps;
 
 const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTableProps> = ({
   breadcrumbLabel,
+  engine,
   filterBy,
   isClusterHidden,
   isLoading,
   isProjectHidden,
   linkPath,
   linkState,
+  onFilterAdded,
   onSort,
   orderBy,
   report,
+  term,
 }) => {
   const intl = useIntl();
 
@@ -58,7 +66,7 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
 
     const newNestedColumns = [
       {
-        colSpan: 3 + (isClusterHidden ? 0 : 1) + (isProjectHidden ? 0 : 1),
+        colSpan: 4 + (isClusterHidden ? 0 : 1) + (isProjectHidden ? 0 : 1),
         hasRightBorder: true,
       },
       {
@@ -70,6 +78,18 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
         colSpan: 2,
         hasRightBorder: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'cpu' }),
+      },
+      {
+        isSubheader: true,
+        name: intl.formatMessage(messages.optimizationsNames, { value: 'state' }),
+        rowSpan: 2,
+      },
+      {
+        isSubheader: true,
+        name: intl.formatMessage(messages.optimizationsNames, { value: 'potential_savings' }),
+        orderBy: 'estimated_monthly_savings',
+        rowSpan: 2,
+        ...(hasData && { isSortable: true }),
       },
       {
         isSubheader: true,
@@ -114,8 +134,13 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
       },
       {
         isSubheader: true,
+        hasRightBorder: true,
+        name: intl.formatMessage(messages.optimizationsNames, { value: 'tags' }),
+      },
+      {
+        isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'memory_current_request',
+        orderBy: 'memory_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -128,7 +153,7 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'cpu_current_request',
+        orderBy: 'cpu_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -140,23 +165,44 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
       },
     ];
 
-    report?.data.map(item => {
+    report?.data?.map(item => {
       const cluster = item.cluster_alias ?? item.cluster_uuid ?? '';
       const container = item.container ?? '';
       const lastReported = getTimeFromNow(item.last_reported);
       const project = item.project ?? '';
       const workload = item.workload ?? '';
       const workloadType = item.workload_type ?? '';
-      const showWarningIcon = hasNotificationsWarning(item?.recommendations, true);
 
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
+        engine,
         id: item.id,
+        term,
         title: container,
       });
 
-      const requestProps = getRequestProps(item);
+      const requestProps = getRequestProps(item, term, engine);
+      const savings = item.recommendations?.estimated_monthly_savings;
+      const category = (item as any).category;
+      const idleDays = (item as any).idle_duration_days;
+      const waste = (item as any).estimated_monthly_waste;
+      const analyticsIncomplete = (item as any).analytics_incomplete;
+      const ingestHooksFailed = (item as any).ingest_hooks_failed;
+
+      const isIdleOrZombie = category === 'idle' || category === 'zombie';
+      const potentialSavingsSource = isIdleOrZombie ? waste : savings;
+      const potentialSavingsCell = (() => {
+        const formatted = formatSavingsCellValue(potentialSavingsSource?.value, potentialSavingsSource?.units);
+        if (formatted != null) {
+          return formatted;
+        }
+        return (
+          <Tooltip content={intl.formatMessage(messages.savingsNoDataTooltip)}>
+            <span>—</span>
+          </Tooltip>
+        );
+      })();
 
       newRows.push({
         cells: [
@@ -167,28 +213,67 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
               </Link>
             ),
           },
-          { value: project, hidden: isProjectHidden },
+          {
+            value: onFilterAdded ? (
+              <a
+                href="#"
+                onClick={e => {
+                  e.preventDefault();
+                  onFilterAdded({ type: 'project', value: project });
+                }}
+              >
+                {project}
+              </a>
+            ) : (
+              project
+            ),
+            hidden: isProjectHidden,
+          },
           { value: workload },
           { value: workloadType },
           {
             value: (
               <>
-                {cluster}
-                {showWarningIcon && (
-                  <span style={styles.warningIcon}>
-                    <Icon status="warning">
-                      <ExclamationTriangleIcon />
-                    </Icon>
-                  </span>
+                {onFilterAdded ? (
+                  <a
+                    href="#"
+                    onClick={e => {
+                      e.preventDefault();
+                      onFilterAdded({ type: 'cluster', value: cluster });
+                    }}
+                  >
+                    {cluster}
+                  </a>
+                ) : (
+                  cluster
                 )}
+                <NotificationWarningIcon
+                  recommendations={item?.recommendations}
+                  isFilterNotifications
+                  style={styles.warningIcon}
+                />
               </>
             ),
             hidden: isClusterHidden,
+          },
+          {
+            value: <RecommendationTagsLink tags={(item as any).tags} />,
           },
           { value: requestProps?.memoryRequestCurrent },
           { value: requestProps?.memoryVariation },
           { value: requestProps?.cpuRequestCurrent },
           { value: requestProps?.cpuVariation },
+          {
+            value: (
+              <OptimizationStateCell
+                analyticsIncomplete={analyticsIncomplete}
+                category={category}
+                idleDays={idleDays}
+                ingestHooksFailed={ingestHooksFailed}
+              />
+            ),
+          },
+          { value: potentialSavingsCell },
           { value: lastReported, style: styles.lastItem },
         ],
         optimization: {
@@ -219,7 +304,7 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
 
   useEffect(() => {
     initDatum();
-  }, [linkState, report]);
+  }, [engine, linkState, report, term]);
 
   return (
     <DataTable

@@ -9,7 +9,7 @@ import React from 'react';
 import type { WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
-import { routes } from 'routes';
+import { routePaths } from 'routePaths';
 import type { BreakdownStateProps } from 'routes/details/components/breakdown';
 import { BreakdownBase } from 'routes/details/components/breakdown';
 import { getGroupById, getGroupByValue } from 'routes/utils/groupBy';
@@ -20,7 +20,7 @@ import { createMapStateToProps } from 'store/common';
 import { providersQuery, providersSelectors } from 'store/providers';
 import { reportActions, reportSelectors } from 'store/reports';
 import { formatPath } from 'utils/paths';
-import { breakdownDescKey, breakdownTitleKey } from 'utils/props';
+import { breadcrumbPathKey, breakdownDescKey, breakdownTitleKey } from 'utils/props';
 import type { RouterComponentProps } from 'utils/router';
 import { withRouter } from 'utils/router';
 import { getCurrency } from 'utils/sessionStorage';
@@ -34,7 +34,7 @@ interface AzureBreakdownDispatchProps {
 
 type AzureBreakdownOwnProps = RouterComponentProps & WrappedComponentProps;
 
-const detailsURL = formatPath(routes.azureDetails.path);
+const detailsURL = formatPath(routePaths.azureDetails.path);
 const reportType = ReportType.cost;
 const reportPathsType = ReportPathsType.azure;
 
@@ -98,7 +98,7 @@ const mapStateToProps = createMapStateToProps<AzureBreakdownOwnProps, BreakdownS
     const title = queryFromRoute[breakdownTitleKey] ? queryFromRoute[breakdownTitleKey] : groupByValue;
 
     return {
-      breadcrumbPath: formatPath(routes.azureDetails.path),
+      breadcrumbPath: queryFromRoute?.[breadcrumbPathKey] || formatPath(routePaths.azureDetails.path),
       costOverviewComponent: (
         <CostOverview currency={currency} groupBy={groupBy} queryStateName={queryStateName} report={report} />
       ),
@@ -134,4 +134,11 @@ const mapDispatchToProps: AzureBreakdownDispatchProps = {
   fetchReport: reportActions.fetchReport,
 };
 
-export default injectIntl(withRouter(connect(mapStateToProps, mapDispatchToProps)(BreakdownBase)));
+export default injectIntl(
+  withRouter(
+    connect(
+      mapStateToProps,
+      mapDispatchToProps
+    )(BreakdownBase) as unknown as React.ComponentType<AzureBreakdownOwnProps>
+  )
+);
