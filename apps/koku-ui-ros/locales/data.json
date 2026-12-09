@@ -238,6 +238,12 @@
         "value": "Reload page"
       }
     ],
+    "chunkErrorRetry": [
+      {
+        "type": 0,
+        "value": "Try again"
+      }
+    ],
     "chunkErrorTitle": [
       {
         "type": 0,

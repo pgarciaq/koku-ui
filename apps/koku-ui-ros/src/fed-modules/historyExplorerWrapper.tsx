@@ -1,15 +1,14 @@
-import React, { Suspense } from 'react';
+import { asyncComponent } from 'components/async';
+import React from 'react';
 
 import { OptimizationsWrapper } from './optimizationsWrapper';
 
-const HistoryExplorer = React.lazy(() => import('routes/optimizations/historyExplorer/historyExplorer'));
+const HistoryExplorer = asyncComponent(() => import('routes/optimizations/historyExplorer/historyExplorer'));
 
 const HistoryExplorerWrapper: React.FC = () => {
   return (
     <OptimizationsWrapper>
-      <Suspense fallback={null}>
-        <HistoryExplorer />
-      </Suspense>
+      <HistoryExplorer />
     </OptimizationsWrapper>
   );
 };

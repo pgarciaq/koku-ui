@@ -1123,6 +1123,30 @@
         "value": "Choose value"
       }
     ],
+    "chunkErrorDesc": [
+      {
+        "type": 0,
+        "value": "A new version may have been deployed. Reload the page to get the latest version."
+      }
+    ],
+    "chunkErrorReload": [
+      {
+        "type": 0,
+        "value": "Reload page"
+      }
+    ],
+    "chunkErrorRetry": [
+      {
+        "type": 0,
+        "value": "Try again"
+      }
+    ],
+    "chunkErrorTitle": [
+      {
+        "type": 0,
+        "value": "This view failed to load"
+      }
+    ],
     "close": [
       {
         "type": 0,

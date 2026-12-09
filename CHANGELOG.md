@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **A federated chunk that fails or hangs shows a reload card instead of a
+  blank page ([#1148](https://github.com/pgarciaq/ros-ocp-backend/issues/1148)):**
+  `components/async/asyncComponent.tsx` — the wrapper behind the `userAccess`
+  route and every ROS table and breakdown — rendered `null` while its `import()`
+  was pending and had no `.catch` and no timeout, so a chunk request that was
+  aborted or never answered left an empty page with no spinner, no error and no
+  way to recover. It now renders a spinner while pending and, on rejection or
+  after 15s, an empty state with **Try again** (re-runs the loader; `React.lazy`
+  caches a rejection, so this needed the loader-based wrapper) and **Reload
+  page**. The ROS federated wrappers move off `React.lazy` +
+  `<Suspense fallback={null}>` onto the same wrapper, and a source guard keeps a
+  new wrapper from reintroducing a null fallback. Cost: one 15s timer per lazy
+  mount, cleared when the module resolves or the wrapper unmounts — no
+  measurable runtime change; the loading path renders a spinner where it
+  rendered nothing.
+
 - **The OCP breakdown labels its terms from settings, and its empty axis spans
   the term's real window
   ([#1153](https://github.com/pgarciaq/ros-ocp-backend/issues/1153)):** the OCP

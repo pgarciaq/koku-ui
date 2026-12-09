@@ -18,6 +18,7 @@
   "chooseValuePlaceholder": "Choose value",
   "chunkErrorDesc": "A new version may have been deployed. Reload the page to get the latest version.",
   "chunkErrorReload": "Reload page",
+  "chunkErrorRetry": "Try again",
   "chunkErrorTitle": "This view failed to load",
   "clusterQuotaGaugeAriaDesc": "{resource} utilization as a percentage of the cluster quota hard limit",
   "clusterQuotaGaugeAriaTitle": "{resource} Utilization",

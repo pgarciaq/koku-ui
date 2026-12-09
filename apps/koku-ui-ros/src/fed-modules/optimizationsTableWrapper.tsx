@@ -1,27 +1,28 @@
-import React, { Suspense } from 'react';
+import { asyncComponent } from 'components/async';
+import React from 'react';
 
 import { OptimizationsWrapper } from './optimizationsWrapper';
 
-const ContainersTable = React.lazy(
+const ContainersTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsContainersTable/optimizationsContainersTable')
 );
-const HcpTable = React.lazy(
+const HcpTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsHcpTable/optimizationsHcpTable')
 );
-const NamespacesTable = React.lazy(
+const NamespacesTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsNamespacesTable/optimizationsNamespacesTable')
 );
-const NodesTable = React.lazy(
+const NodesTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsNodesTable/optimizationsNodesTable')
 );
-const ProjectsTable = React.lazy(
+const ProjectsTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsProjectsTable/optimizationsProjectsTable')
 );
-const VmsTable = React.lazy(
+const VmsTable = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsTable/optimizationsVmsTable/optimizationsVmsTable')
 );
 
-const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
+const componentMap: Record<string, React.ComponentType<any>> = {
   containers: ContainersTable,
   hcp: HcpTable,
   namespaces: NamespacesTable,
@@ -44,9 +45,7 @@ const OptimizationsTableWrapper: React.FC<OptimizationsTableWrapperProps> = ({ t
 
   return (
     <OptimizationsWrapper>
-      <Suspense fallback={null}>
-        <Component {...rest} />
-      </Suspense>
+      <Component {...rest} />
     </OptimizationsWrapper>
   );
 };

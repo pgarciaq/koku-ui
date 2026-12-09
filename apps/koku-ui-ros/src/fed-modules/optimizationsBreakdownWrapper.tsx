@@ -1,36 +1,43 @@
-import React, { Suspense } from 'react';
+import { asyncComponent } from 'components/async';
+import React from 'react';
 
 import { OptimizationsWrapper } from './optimizationsWrapper';
 
-const ContainerBreakdown = React.lazy(
+const ContainerBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/optimizationsBreakdown')
 );
-const ClusterQuotaBreakdown = React.lazy(
+const ClusterQuotaBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/clusterQuotaBreakdown/clusterQuotaBreakdown')
 );
-const GpuMigBreakdown = React.lazy(
+const GpuMigBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/gpuMigBreakdown/gpuMigBreakdown')
 );
-const GpuTimeslicingBreakdown = React.lazy(
+const GpuTimeslicingBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/gpuTimeslicingBreakdown/gpuTimeslicingBreakdown')
 );
-const NamespaceBreakdown = React.lazy(
+const NamespaceBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/namespaceBreakdown/namespaceBreakdown')
 );
-const HcpBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/hcpBreakdown/hcpBreakdown'));
-const NodeBreakdown = React.lazy(
+const HcpBreakdown = asyncComponent<any>(
+  () => import('routes/optimizations/optimizationsBreakdown/hcpBreakdown/hcpBreakdown')
+);
+const NodeBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/nodeBreakdown/nodeBreakdown')
 );
-const OcpBreakdown = React.lazy(
+const OcpBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsOcpBreakdown/optimizationsOcpBreakdown')
 );
-const PvcBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/pvcBreakdown/pvcBreakdown'));
-const QuotaBreakdown = React.lazy(
+const PvcBreakdown = asyncComponent<any>(
+  () => import('routes/optimizations/optimizationsBreakdown/pvcBreakdown/pvcBreakdown')
+);
+const QuotaBreakdown = asyncComponent<any>(
   () => import('routes/optimizations/optimizationsBreakdown/quotaBreakdown/quotaBreakdown')
 );
-const VmBreakdown = React.lazy(() => import('routes/optimizations/optimizationsBreakdown/vmBreakdown/vmBreakdown'));
+const VmBreakdown = asyncComponent<any>(
+  () => import('routes/optimizations/optimizationsBreakdown/vmBreakdown/vmBreakdown')
+);
 
-const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
+const componentMap: Record<string, React.ComponentType<any>> = {
   container: ContainerBreakdown,
   'cluster-quota': ClusterQuotaBreakdown,
   'gpu-mig': GpuMigBreakdown,
@@ -61,9 +68,7 @@ const OptimizationsBreakdownWrapper: React.FC<OptimizationsBreakdownWrapperProps
 
   return (
     <OptimizationsWrapper>
-      <Suspense fallback={null}>
-        <Component {...rest} />
-      </Suspense>
+      <Component {...rest} />
     </OptimizationsWrapper>
   );
 };

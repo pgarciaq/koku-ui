@@ -435,6 +435,26 @@ export default defineMessages({
     description: 'Choose value',
     id: 'chooseValuePlaceholder',
   },
+  chunkErrorDesc: {
+    defaultMessage: 'A new version may have been deployed. Reload the page to get the latest version.',
+    description: 'Shown when a federated module fails to load, usually after a redeploy',
+    id: 'chunkErrorDesc',
+  },
+  chunkErrorReload: {
+    defaultMessage: 'Reload page',
+    description: 'Button that reloads the page after a federated module failed to load',
+    id: 'chunkErrorReload',
+  },
+  chunkErrorRetry: {
+    defaultMessage: 'Try again',
+    description: 'Button that retries loading a federated module chunk',
+    id: 'chunkErrorRetry',
+  },
+  chunkErrorTitle: {
+    defaultMessage: 'This view failed to load',
+    description: 'Title shown when a federated module fails to load',
+    id: 'chunkErrorTitle',
+  },
   close: {
     defaultMessage: 'Close',
     description: 'Close',

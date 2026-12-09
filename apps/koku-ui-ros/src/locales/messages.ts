@@ -169,6 +169,11 @@ export default defineMessages({
     description: 'Button that reloads the page after a federated module failed to load',
     id: 'chunkErrorReload',
   },
+  chunkErrorRetry: {
+    defaultMessage: 'Try again',
+    description: 'Button that retries loading a federated module chunk',
+    id: 'chunkErrorRetry',
+  },
   chunkErrorTitle: {
     defaultMessage: 'This view failed to load',
     description: 'Title shown when a federated module fails to load',
