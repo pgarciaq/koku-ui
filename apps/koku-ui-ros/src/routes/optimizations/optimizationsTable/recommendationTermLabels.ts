@@ -1,3 +1,4 @@
+import { ROS_LIST_TERM } from 'api/ros/rosListParams';
 import type { RecommendationTermSetting } from 'api/ros/termSettings';
 import messages from 'locales/messages';
 import type { IntlShape } from 'react-intl';
@@ -26,6 +27,43 @@ export const INTERVAL_TO_TERM_NAME: Record<string, RecommendationTermName> = {
  */
 export function termNameToInterval(name: string): Interval | undefined {
   return TERM_NAME_TO_INTERVAL[name.replace(/_term$/, '') as RecommendationTermName];
+}
+
+/** The settings row for a term ordinal, whichever spelling the family serves. */
+export function findTermSetting(
+  termSettings: RecommendationTermSetting[],
+  interval: string | undefined
+): RecommendationTermSetting | undefined {
+  return termSettings.find(term => termNameToInterval(term.name) === interval);
+}
+
+/**
+ * The conservative gate the tables wait for when a term's own minimum is
+ * unknown: the container family's short-term minimum, as shipped.
+ */
+export const COLD_START_FALLBACK_MIN_DATA_DAYS = 3;
+
+/**
+ * How many observation days a table's cold-start gate waits for, for the term
+ * the list is showing.
+ *
+ * The backend reports `meta.min_data_days` for the projected term (#997), and
+ * that value wins. When a partial or older response omits it, the term's own
+ * `min_data_days` from `/settings/<family>/terms` answers — through
+ * `findTermSetting`, because the VM family serves `short_term` /
+ * `medium_term` / `long_term` while the container family serves `short` /
+ * `medium` / `long`, and a bare-name comparison silently missed every VM term
+ * and waited 3 days instead of 7 or 15 (#1151).
+ */
+export function resolveColdStartMinDataDays(
+  reportMinDataDays: number | undefined,
+  activeTerm: string | undefined,
+  termSettings: RecommendationTermSetting[]
+): number {
+  if (reportMinDataDays != null) {
+    return reportMinDataDays;
+  }
+  return findTermSetting(termSettings, activeTerm ?? ROS_LIST_TERM)?.min_data_days ?? COLD_START_FALLBACK_MIN_DATA_DAYS;
 }
 
 /** PVC plugin defaults from ros-ocp-backend/internal/plugins/pvc/plugin.go */

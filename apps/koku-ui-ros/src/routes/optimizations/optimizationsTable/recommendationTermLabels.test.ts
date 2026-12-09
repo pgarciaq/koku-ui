@@ -7,6 +7,7 @@ import {
   getRecommendationTermLabel,
   PVC_DEFAULT_TERM_MIN_DATA,
   PVC_DEFAULT_TERM_WINDOWS,
+  resolveColdStartMinDataDays,
 } from './recommendationTermLabels';
 import { Interval } from 'utils/commonTypes';
 
@@ -97,5 +98,33 @@ describe('recommendationTermLabels', () => {
       { value: Interval.medium_term, label: 'Last 15 days (360h)' },
       { value: Interval.long_term, label: 'Last 30 days' },
     ]);
+  });
+
+  // #1151: the table cold-start gates looked the active term up by bare name, so
+  // every VM term missed and the gate always waited the container short term's
+  // 3 days (`librobne/vm/vm_terms.go` is 3 / 7 / 15).
+  const vmTerms = [
+    { name: 'short_term', window_days: 7, min_data_days: 3 },
+    { name: 'medium_term', window_days: 15, min_data_days: 7 },
+    { name: 'long_term', window_days: 30, min_data_days: 15 },
+  ];
+
+  it('reads the cold-start minimum for the active term from `_term` settings', () => {
+    expect(resolveColdStartMinDataDays(undefined, Interval.medium_term, vmTerms)).toBe(7);
+    expect(resolveColdStartMinDataDays(undefined, Interval.long_term, vmTerms)).toBe(15);
+  });
+
+  it('defaults the cold-start term to the list default and keeps terse fallbacks', () => {
+    const containerTerms = [{ name: 'short', window_days: 1, min_data_days: 1 }];
+    // No term in the query: the list default is short_term, and its minimum is 1.
+    expect(resolveColdStartMinDataDays(undefined, undefined, containerTerms)).toBe(1);
+    // Term absent from the settings: the conservative 3-day gate, as shipped.
+    expect(resolveColdStartMinDataDays(undefined, Interval.medium_term, containerTerms)).toBe(3);
+    expect(resolveColdStartMinDataDays(undefined, Interval.medium_term, [])).toBe(3);
+  });
+
+  it('prefers the backend-reported minimum over the settings lookup', () => {
+    expect(resolveColdStartMinDataDays(4, Interval.short_term, vmTerms)).toBe(4);
+    expect(resolveColdStartMinDataDays(0, Interval.medium_term, vmTerms)).toBe(0);
   });
 });

@@ -1,7 +1,6 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
 import type { RosQuery } from 'api/queries/rosQuery';
 import type { RosReport } from 'api/ros/ros';
-import { ROS_LIST_TERM } from 'api/ros/rosListParams';
 import type { AxiosError } from 'axios';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
@@ -18,7 +17,7 @@ import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
-import { INTERVAL_TO_TERM_NAME } from '../recommendationTermLabels';
+import { resolveColdStartMinDataDays } from '../recommendationTermLabels';
 import { genericRecommendationsBaseQuery, useGenericRecommendationsReport } from '../useGenericRecommendationsReport';
 import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
 import { useWorkloadTypes, workloadTypesToSelectOptions } from '../useWorkloadTypes';
@@ -255,14 +254,7 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   }
   if (!query.filter_by && !hasOptimizations && reportFetchStatus === FetchStatus.complete) {
     const dataDaysAvailable = report?.meta?.data_days_available ?? 0;
-    const minDataDays =
-      report?.meta?.min_data_days ??
-      (() => {
-        const activeTerm = query.term ?? ROS_LIST_TERM;
-        const termName = INTERVAL_TO_TERM_NAME[activeTerm];
-        const matchedTerm = termSettings.find(t => t.name === termName);
-        return matchedTerm?.min_data_days ?? 3;
-      })();
+    const minDataDays = resolveColdStartMinDataDays(report?.meta?.min_data_days, query.term, termSettings);
     if (dataDaysAvailable < minDataDays) {
       return <ColdStartState currentDays={dataDaysAvailable} minDays={minDataDays} />;
     }

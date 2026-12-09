@@ -14,7 +14,7 @@ import * as queryUtils from 'routes/utils/query';
 import { useUrlState } from 'routes/utils/useUrlState';
 import { FetchStatus } from 'store/common';
 
-import { INTERVAL_TO_TERM_NAME } from '../recommendationTermLabels';
+import { resolveColdStartMinDataDays } from '../recommendationTermLabels';
 import { getStorageGroupBy, type StorageGroupBy } from '../storageTableUtils';
 import {
   gpuTimeslicingRecommendationsBaseQuery,
@@ -188,14 +188,7 @@ const OptimizationsGpuTimeslicingTable: React.FC<OptimizationsGpuTimeslicingTabl
   }
   if (!query.filter_by && !hasOptimizations && reportFetchStatus === FetchStatus.complete) {
     const dataDaysAvailable = report?.meta?.data_days_available ?? 0;
-    const minDataDays =
-      report?.meta?.min_data_days ??
-      (() => {
-        const activeTerm = query.term ?? ROS_LIST_TERM;
-        const termName = INTERVAL_TO_TERM_NAME[activeTerm];
-        const matchedTerm = termSettings.find(t => t.name === termName);
-        return matchedTerm?.min_data_days ?? 3;
-      })();
+    const minDataDays = resolveColdStartMinDataDays(report?.meta?.min_data_days, query.term, termSettings);
     if (dataDaysAvailable < minDataDays) {
       return <ColdStartState currentDays={dataDaysAvailable} minDays={minDataDays} />;
     }

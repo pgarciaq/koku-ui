@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The VM cold-start gate waits for the VM term's own minimum
+  ([#1151](https://github.com/pgarciaq/ros-ocp-backend/issues/1151)):** all
+  eight recommendation tables looked the active term up by bare name
+  (`termSettings.find(t => t.name === termName)` with `termName` from
+  `INTERVAL_TO_TERM_NAME`), but the VM family serves `short_term` /
+  `medium_term` / `long_term` while the others serve `short` / `medium` /
+  `long`. Every VM term therefore missed, and a cluster still collecting
+  evidence showed the container short term's 3-day minimum — "3 of 3 days
+  collected" on `medium_term`, whose real minimum is 7 — instead of the cold
+  start it was actually in. The lookup now lives in one
+  `resolveColdStartMinDataDays` helper that matches either spelling and is used
+  by all eight tables, so a future `_term`-named family cannot miss silently;
+  `meta.min_data_days` from the backend still wins when present, and a term
+  missing from the settings keeps the shipped 3-day fallback. A source scan
+  fails if the bare-name copy reappears. Cost: none at runtime — the same
+  single array lookup over at most three rows, now normalizing one string.
+
 - **Term dropdown labels read the family's own `window_days`
   ([#1149](https://github.com/pgarciaq/ros-ocp-backend/issues/1149)):** the
   optimizations toolbars rendered Krüize's fixed `Last 24 hrs (24h)` / `Last 7
