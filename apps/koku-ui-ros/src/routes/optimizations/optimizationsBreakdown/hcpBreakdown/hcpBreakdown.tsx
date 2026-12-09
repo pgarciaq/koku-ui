@@ -140,6 +140,7 @@ const HcpBreakdown: React.FC<HcpBreakdownProps> = ({ linkState, queryStateName }
             <OptimizationsBreakdownUtilization
               currentInterval={term}
               optimizationType={engine}
+              recommendationType="container"
               recommendations={report?.recommendations}
             />
           </div>

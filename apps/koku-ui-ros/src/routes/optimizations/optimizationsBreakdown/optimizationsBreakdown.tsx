@@ -170,6 +170,7 @@ const OptimizationsBreakdown: React.FC<OptimizationsBreakdownProps> = ({ linkSta
             <OptimizationsBreakdownUtilization
               currentInterval={term}
               optimizationType={engine}
+              recommendationType="container"
               recommendations={report?.recommendations}
             />
           </div>

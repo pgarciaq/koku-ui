@@ -1,7 +1,7 @@
 import { ROS_LIST_TERM } from 'api/ros/rosListParams';
 import type { RecommendationTermSetting } from 'api/ros/termSettings';
 import messages from 'locales/messages';
-import type { IntlShape } from 'react-intl';
+import type { IntlShape, MessageDescriptor } from 'react-intl';
 import { Interval } from 'utils/commonTypes';
 
 export const TERM_NAME_ORDER = ['short', 'medium', 'long'] as const;
@@ -83,6 +83,32 @@ export interface RecommendationTermSelectOption {
   label: string;
   value: string;
 }
+
+/** A term dropdown option whose label may still be a pre-formatted message. */
+export interface TermWindowOption {
+  label: string | MessageDescriptor;
+  value: Interval;
+}
+
+/**
+ * The container family's shipped window strings — 1 / 7 / 15 days. They are the
+ * fallback only, while a family's settings are loading or unreadable; every
+ * loaded family labels its options from `window_days` (#1149, #1153).
+ */
+export const CONTAINER_TERM_OPTIONS: TermWindowOption[] = [
+  {
+    label: messages.optimizationsShortTerm,
+    value: Interval.short_term,
+  },
+  {
+    label: messages.optimizationsMediumTerm,
+    value: Interval.medium_term,
+  },
+  {
+    label: messages.optimizationsLongTerm,
+    value: Interval.long_term,
+  },
+];
 
 export function formatRecommendationTermWindowLabel(intl: IntlShape, windowDays: number): string {
   return intl.formatMessage(messages.recommendationTermWindowDays, { windowDays });

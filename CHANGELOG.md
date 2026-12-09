@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The OCP breakdown labels its terms from settings, and its empty axis spans
+  the term's real window
+  ([#1153](https://github.com/pgarciaq/ros-ocp-backend/issues/1153)):** the OCP
+  breakdown term dropdown was the last live copy of the container family's
+  fixed 24h / 7d / 15d strings, so after an org override the list toolbar on the
+  same page family showed the override's label and this dropdown showed the
+  shipped one for the same `filter[term]`. It now reads
+  `/settings/container/terms` through the same helper as the list toolbars (the
+  fixed strings remain the loading/failure fallback). The utilization chart's
+  placeholder axis — drawn only when the response carries no `plots_data` —
+  used `for (let day = long_term ? 15 : 7; …)`; it now spans the term's own
+  `window_days`, with the response's `duration_in_hours` and finally the shipped
+  1 / 7 / 15 as fallbacks, and takes its family from a new
+  `recommendationType` prop instead of assuming containers. Shipped labels and
+  axes are unchanged (short stays hourly, medium 7 slots, long 15). Cost: one
+  settings request per family per five minutes on a direct breakdown load —
+  free when the page was opened from a list that already fetched that family.
+
 - **The VM cold-start gate waits for the VM term's own minimum
   ([#1151](https://github.com/pgarciaq/ros-ocp-backend/issues/1151)):** all
   eight recommendation tables looked the active term up by bare name

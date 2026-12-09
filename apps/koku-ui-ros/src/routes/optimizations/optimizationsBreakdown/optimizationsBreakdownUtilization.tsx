@@ -2,10 +2,13 @@ import './optimizationsBreakdown.scss';
 
 import { Card, CardBody, CardTitle, Divider, Grid, GridItem, Title, TitleSizes } from '@patternfly/react-core';
 import type { Recommendations } from 'api/ros/recommendations';
+import type { RecommendationTermSettingsType } from 'api/ros/termSettings';
 import { format } from 'date-fns';
+import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
+import { findTermSetting } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
 import type { OptimizationType } from 'utils/commonTypes';
 import { Interval, RecommendationType, ResourceType, UsageType } from 'utils/commonTypes';
 import { getRecommendationTerm, hasRecommendation } from 'utils/recomendations';
@@ -18,6 +21,13 @@ interface OptimizationsBreakdownUtilizationOwnProps {
   currentInterval?: Interval.short_term | Interval.medium_term | Interval.long_term;
   optimizationType?: OptimizationType;
   recommendations?: Recommendations;
+  /**
+   * Term family whose `window_days` the empty-axis skeleton spans. This
+   * component serves containers, namespaces and HCP, all of which read the
+   * container family's numbers today; the prop keeps the assumption at the
+   * caller rather than inside the chart (#1153).
+   */
+  recommendationType?: RecommendationTermSettingsType;
 }
 
 type OptimizationsBreakdownUtilizationProps = OptimizationsBreakdownUtilizationOwnProps;
@@ -28,11 +38,37 @@ const OptimizationsBreakdownUtilization: React.FC<OptimizationsBreakdownUtilizat
   currentInterval,
   optimizationType,
   recommendations,
+  recommendationType = 'container',
 }) => {
   const intl = useIntl();
+  const { termSettings } = useRecommendationTermOptions(recommendationType);
+
+  /**
+   * The window the selected term actually covers, in days, for the placeholder
+   * axis the chart draws when the response carries no `plots_data`.
+   *
+   * The settings answer first (they follow an org override). While they load,
+   * the term's own `duration_in_hours` stands in; only a response that carries
+   * neither falls back to the container family's fixed 1 / 7 / 15 — the axis
+   * the chart used for every family before #1153, which drew 7 day slots for a
+   * term an org had widened.
+   */
+  const getTermWindowDays = (durationInHours?: number): number => {
+    const fromSettings = findTermSetting(termSettings, currentInterval)?.window_days;
+    if (fromSettings != null) {
+      return fromSettings;
+    }
+    if (durationInHours != null && durationInHours > 0) {
+      return Math.max(1, Math.round(durationInHours / 24));
+    }
+    if (currentInterval === Interval.short_term) {
+      return 1;
+    }
+    return currentInterval === Interval.long_term ? 15 : 7;
+  };
 
   const createRecommendationDatum = (
-    recommendationType: RecommendationType,
+    resourceRecommendationType: RecommendationType,
     resourceType: ResourceType,
     usageDatum,
     recSource: RecSource
@@ -40,7 +76,7 @@ const OptimizationsBreakdownUtilization: React.FC<OptimizationsBreakdownUtilizat
     const term = getRecommendationTerm(recommendations, currentInterval);
     const engine = term?.recommendation_engines?.[optimizationType];
     const rec = recSource === 'business_hours' ? engine?.business_hours : engine?.config;
-    const values = rec?.[resourceType]?.[recommendationType];
+    const values = rec?.[resourceType]?.[resourceRecommendationType];
 
     const datum = [];
     usageDatum.forEach(data => {
@@ -97,7 +133,8 @@ const OptimizationsBreakdownUtilization: React.FC<OptimizationsBreakdownUtilizat
     const datum = buildPlotDatum(term?.plots?.plots_data, usageType);
 
     if (datum.length === 0 && recommendations?.monitoring_end_time) {
-      if (currentInterval === Interval.short_term) {
+      const windowDays = getTermWindowDays(term?.duration_in_hours);
+      if (windowDays <= 1) {
         const today = new Date(recommendations?.monitoring_end_time);
         for (let hour = 24; hour > 0; hour -= 6) {
           today.setHours(today.getHours() - hour);
@@ -109,7 +146,7 @@ const OptimizationsBreakdownUtilization: React.FC<OptimizationsBreakdownUtilizat
           });
         }
       } else {
-        for (let day = currentInterval === Interval.long_term ? 15 : 7; day > 0; day--) {
+        for (let day = windowDays; day > 0; day--) {
           const today = new Date(recommendations?.monitoring_end_time);
           today.setDate(today.getDate() - day);
           datum.push({
@@ -139,27 +176,33 @@ const OptimizationsBreakdownUtilization: React.FC<OptimizationsBreakdownUtilizat
   const renderChart = (
     name: string,
     usageType: UsageType,
-    recommendationType: RecommendationType,
+    resourceRecommendationType: RecommendationType,
     usageDatum,
     recSource: RecSource
   ) => (
     <OptimizationsBreakdownChart
       baseHeight={chartStyles.chartHeight}
-      limitData={createRecommendationDatum(recommendationType, ResourceType.limits, usageDatum, recSource)}
+      limitData={createRecommendationDatum(resourceRecommendationType, ResourceType.limits, usageDatum, recSource)}
       name={name}
-      requestData={createRecommendationDatum(recommendationType, ResourceType.requests, usageDatum, recSource)}
+      requestData={createRecommendationDatum(resourceRecommendationType, ResourceType.requests, usageDatum, recSource)}
       usageData={usageDatum}
     />
   );
 
-  const getAllHoursChart = (usageType: UsageType, recommendationType: RecommendationType) =>
-    renderChart(`utilization-${usageType}`, usageType, recommendationType, createUsageDatum(usageType), 'config');
+  const getAllHoursChart = (usageType: UsageType, resourceRecommendationType: RecommendationType) =>
+    renderChart(
+      `utilization-${usageType}`,
+      usageType,
+      resourceRecommendationType,
+      createUsageDatum(usageType),
+      'config'
+    );
 
-  const getPeakHoursChart = (usageType: UsageType, recommendationType: RecommendationType) =>
+  const getPeakHoursChart = (usageType: UsageType, resourceRecommendationType: RecommendationType) =>
     renderChart(
       `utilization-peak-hours-${usageType}`,
       usageType,
-      recommendationType,
+      resourceRecommendationType,
       createBusinessHoursUsageDatum(usageType),
       'business_hours'
     );

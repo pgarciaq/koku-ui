@@ -7,34 +7,14 @@ import React, { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import type { PerspectiveSelectOptionLabel } from 'routes/components/perspective/perspectiveSelect';
 import { PerspectiveSelect } from 'routes/components/perspective/perspectiveSelect';
-import { Interval, OptimizationType } from 'utils/commonTypes';
+import { OptimizationType } from 'utils/commonTypes';
 
-import { buildTermWindowOptions } from './recommendationTermLabels';
+import { buildTermWindowOptions, CONTAINER_TERM_OPTIONS } from './recommendationTermLabels';
 
 export interface OptimizationsProjectionTermOption {
   label: PerspectiveSelectOptionLabel;
   value: string;
 }
-
-/**
- * The container family's own window strings. They stay the fallback while the
- * family's settings are loading or unreadable; every loaded family labels its
- * options from `window_days` (#1149).
- */
-const CONTAINER_TERM_OPTIONS: OptimizationsProjectionTermOption[] = [
-  {
-    label: messages.optimizationsShortTerm,
-    value: Interval.short_term,
-  },
-  {
-    label: messages.optimizationsMediumTerm,
-    value: Interval.medium_term,
-  },
-  {
-    label: messages.optimizationsLongTerm,
-    value: Interval.long_term,
-  },
-];
 
 interface OptimizationsProjectionToolbarOwnProps {
   engine?: string;

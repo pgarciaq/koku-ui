@@ -154,6 +154,7 @@ const NamespaceBreakdown: React.FC<NamespaceBreakdownProps> = ({
             <OptimizationsBreakdownUtilization
               currentInterval={term}
               optimizationType={engine}
+              recommendationType="namespace"
               recommendations={report?.recommendations}
             />
           </div>
