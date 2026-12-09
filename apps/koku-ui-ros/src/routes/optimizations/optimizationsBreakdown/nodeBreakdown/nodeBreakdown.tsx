@@ -142,6 +142,7 @@ const NodeBreakdown: React.FC<NodeBreakdownProps> = ({ linkState, queryStateName
               podCount={report?.pod_count ?? 0}
               showPeakHoursCharts={hasNodeBhSizing(recommendationEngine?.business_hours)}
               targetUtilizationBP={recommendationEngine?.explanation?.target_utilization_basis_points}
+              term={term}
             />
           </div>
         )}

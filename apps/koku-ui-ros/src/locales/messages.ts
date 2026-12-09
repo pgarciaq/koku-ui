@@ -3249,6 +3249,17 @@ export default defineMessages({
     description: 'Empty state when no quota trend data exists',
     id: 'visualInsightsQuotaTrendEmpty',
   },
+  visualInsightsHourlyActivityError: {
+    defaultMessage: 'Unable to load hourly activity data',
+    description: 'Error state when the hourly heatmap API call fails',
+    id: 'visualInsightsHourlyActivityError',
+  },
+  visualInsightsHourlyStaleWindow: {
+    defaultMessage:
+      'Hourly data stopped on the last day shown ({end}); this window starts {start}. The cluster has not reported newer hourly metrics.',
+    description: 'Caption when the hourly heatmap window was re-anchored to the newest data instead of today',
+    id: 'visualInsightsHourlyStaleWindow',
+  },
   visualInsightsQuotaTrendError: {
     defaultMessage: 'Unable to load quota trend data',
     description: 'Error state when the quota trend API call fails',

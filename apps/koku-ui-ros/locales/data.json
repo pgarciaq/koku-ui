@@ -6636,6 +6636,34 @@
         "value": "unit"
       }
     ],
+    "visualInsightsHourlyActivityError": [
+      {
+        "type": 0,
+        "value": "Unable to load hourly activity data"
+      }
+    ],
+    "visualInsightsHourlyStaleWindow": [
+      {
+        "type": 0,
+        "value": "Hourly data stopped on the last day shown ("
+      },
+      {
+        "type": 1,
+        "value": "end"
+      },
+      {
+        "type": 0,
+        "value": "); this window starts "
+      },
+      {
+        "type": 1,
+        "value": "start"
+      },
+      {
+        "type": 0,
+        "value": ". The cluster has not reported newer hourly metrics."
+      }
+    ],
     "visualInsightsNodeActivityHeatmap": [
       {
         "type": 0,

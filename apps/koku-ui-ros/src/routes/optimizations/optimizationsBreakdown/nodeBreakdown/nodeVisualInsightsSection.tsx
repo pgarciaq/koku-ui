@@ -1,4 +1,15 @@
-import { Card, CardBody, CardTitle, Grid, GridItem, Spinner, Stack, StackItem, Title } from '@patternfly/react-core';
+import {
+  Alert,
+  Card,
+  CardBody,
+  CardTitle,
+  Grid,
+  GridItem,
+  Spinner,
+  Stack,
+  StackItem,
+  Title,
+} from '@patternfly/react-core';
 import type { NodeDailyDigestItem } from 'api/ros/recommendations';
 import { useNodeHourlyUtilization } from 'hooks/useNodeHourlyUtilization';
 import messages from 'locales/messages';
@@ -24,6 +35,7 @@ interface NodeVisualInsightsSectionOwnProps {
   podCount: number;
   showPeakHoursCharts?: boolean;
   targetUtilizationBP?: number;
+  term?: string;
 }
 
 const NodeVisualInsightsSection: React.FC<NodeVisualInsightsSectionOwnProps> = ({
@@ -38,17 +50,26 @@ const NodeVisualInsightsSection: React.FC<NodeVisualInsightsSectionOwnProps> = (
   podCount,
   showPeakHoursCharts,
   targetUtilizationBP,
+  term,
 }) => {
   const intl = useIntl();
 
+  // The window width comes from the backend: the selected term widens it to the
+  // term's lookback and an empty window is re-anchored to the node's newest data
+  // (#1147). Sending a fixed day count here is what made every heatmap on a
+  // cluster whose hourly rows stopped render empty.
   const hourlyParams = useMemo(() => {
     if (!clusterUuid || !nodeName) {
       return null;
     }
-    return { cluster_uuid: clusterUuid, node_name: nodeName, days: 14 };
-  }, [clusterUuid, nodeName]);
+    return { cluster_uuid: clusterUuid, node_name: nodeName, term };
+  }, [clusterUuid, nodeName, term]);
 
-  const { data: hourlyData, fetchStatus: hourlyFetchStatus } = useNodeHourlyUtilization(hourlyParams);
+  const {
+    data: hourlyData,
+    fetchStatus: hourlyFetchStatus,
+    error: hourlyError,
+  } = useNodeHourlyUtilization(hourlyParams);
 
   const heatmapPoints: HeatmapDataPoint[] = useMemo(() => {
     if (!hourlyData?.data) {
@@ -177,14 +198,39 @@ const NodeVisualInsightsSection: React.FC<NodeVisualInsightsSectionOwnProps> = (
               <StackItem>
                 {hourlyFetchStatus === FetchStatus.inProgress ? (
                   <Spinner size="lg" aria-label="Loading" />
+                ) : hourlyError ? (
+                  <div data-testid="node-hourly-utilization-error">
+                    <Alert
+                      isInline
+                      variant="danger"
+                      title={intl.formatMessage(messages.visualInsightsHourlyActivityError)}
+                    />
+                  </div>
                 ) : (
-                  <UtilizationHeatmap
-                    data={heatmapPoints}
-                    maxValue={heatmapMaxValue}
-                    metricLabel="mCPU"
-                    entityLabel={nodeName ?? 'Node'}
-                    valueFormatter={(v: number) => `${v}`}
-                  />
+                  <>
+                    {hourlyData?.meta?.stale && (
+                      <div
+                        data-testid="node-hourly-utilization-stale-window"
+                        style={{
+                          fontSize: 13,
+                          marginBottom: 8,
+                          color: 'var(--pf-t--global--text--color--subtle)',
+                        }}
+                      >
+                        {intl.formatMessage(messages.visualInsightsHourlyStaleWindow, {
+                          start: hourlyData.meta.window_start,
+                          end: hourlyData.meta.window_end,
+                        })}
+                      </div>
+                    )}
+                    <UtilizationHeatmap
+                      data={heatmapPoints}
+                      maxValue={heatmapMaxValue}
+                      metricLabel="mCPU"
+                      entityLabel={nodeName ?? 'Node'}
+                      valueFormatter={(v: number) => `${v}`}
+                    />
+                  </>
                 )}
               </StackItem>
             </Stack>

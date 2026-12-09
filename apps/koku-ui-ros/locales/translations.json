@@ -654,6 +654,8 @@
   "visualInsightsHeatmapAccessHour": "Hour",
   "visualInsightsHeatmapAccessValue": "Value",
   "visualInsightsHeatmapTooltip": "{dayOfWeek} {hour}:00 – {value} {unit}",
+  "visualInsightsHourlyActivityError": "Unable to load hourly activity data",
+  "visualInsightsHourlyStaleWindow": "Hourly data stopped on the last day shown ({end}); this window starts {start}. The cluster has not reported newer hourly metrics.",
   "visualInsightsNodeActivityHeatmap": "Activity Heatmap",
   "visualInsightsNodeActivityHeatmapDesc": "Hour-of-day × day-of-week CPU utilization showing workload patterns",
   "visualInsightsNodeCpuTrendDesc": "Daily CPU utilization as a percentage of allocatable capacity over the selected date range",

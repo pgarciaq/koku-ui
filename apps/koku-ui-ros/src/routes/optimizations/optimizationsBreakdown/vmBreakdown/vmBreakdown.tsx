@@ -117,6 +117,7 @@ const VmBreakdown: React.FC<VmBreakdownProps> = ({ linkState, queryStateName }) 
             peakHoursVcpu={hasVmBhSizing(report?.business_hours) ? report.business_hours.recommended_vcpu : undefined}
             recommended={recommended}
             showPeakHoursCharts={hasVmBhSizing(report?.business_hours)}
+            term={term}
             vmName={vmName}
           />
         </div>

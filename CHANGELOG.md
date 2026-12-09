@@ -8,7 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- **ROS request construction and local state drifted from the wire:**
+- **The Visual Insights heatmaps ask for the selected term's window
+  ([#1147](https://github.com/pgarciaq/ros-ocp-backend/issues/1147)):** both
+  hourly sections sent a hard-coded `days: 14`, so a VM or node on `long_term`
+  was drawn from 14 of its 30 (VM) or 15 (node) evidence days, and a cluster
+  whose hourly rows had stopped rendered the heatmap's "no hourly data" empty
+  state for entities that had rows inside retention. The sections now pass
+  `term` and let the backend resolve the width, render a fetch failure as an
+  error instead of the empty state, and caption a window that was re-anchored to
+  the newest data (`meta.stale`, with `window_start`/`window_end`) instead of
+  presenting it as current. Each fix has a test that fails only under its own
+  mutation (the restored `days: 14`, the dropped caption, the dropped error
+  branch).
+
+
   ten P3 defects, each visible in the UI
   ([#1062](https://github.com/pgarciaq/ros-ocp-backend/issues/1062)). The
   history row's savings amount is typed as the string the API sends, and a
