@@ -74,6 +74,7 @@ const OptimizationsPvcsToolbar: React.FC<OptimizationsPvcsToolbarProps> = ({
           <OptimizationsProjectionToolbar
             isDisabled={isDisabled}
             onTermSelect={onTermSelect}
+            recommendationType="pvc"
             showEngine={false}
             term={query?.term}
           />

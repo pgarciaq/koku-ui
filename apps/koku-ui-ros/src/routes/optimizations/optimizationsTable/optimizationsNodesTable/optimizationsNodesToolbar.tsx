@@ -126,6 +126,7 @@ class OptimizationsNodesToolbarBase extends React.Component<
               projectGroupByDisabled
             />
             <OptimizationsProjectionToolbar
+              recommendationType="node"
               engine={query?.engine}
               isDisabled={isDisabled}
               onEngineSelect={onEngineSelect}

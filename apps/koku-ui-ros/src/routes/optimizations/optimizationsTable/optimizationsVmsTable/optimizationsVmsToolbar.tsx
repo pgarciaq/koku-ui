@@ -138,6 +138,7 @@ class OptimizationsVmsToolbarBase extends React.Component<OptimizationsVmsToolba
               onGroupBySelect={onGroupBySelect}
             />
             <OptimizationsProjectionToolbar
+              recommendationType="vm"
               engine={query?.engine}
               isDisabled={isDisabled}
               onEngineSelect={onEngineSelect}

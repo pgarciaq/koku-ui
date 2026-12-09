@@ -75,6 +75,7 @@ const OptimizationsQuotasToolbar: React.FC<OptimizationsQuotasToolbarProps> = ({
             onGroupBySelect={onGroupBySelect}
           />
           <OptimizationsProjectionToolbar
+            recommendationType="container"
             engine={query?.engine}
             onEngineSelect={onEngineSelect}
             onTermSelect={onTermSelect}

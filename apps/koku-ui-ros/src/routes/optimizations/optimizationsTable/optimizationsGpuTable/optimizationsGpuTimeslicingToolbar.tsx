@@ -6,7 +6,6 @@ import { injectIntl } from 'react-intl';
 import { BasicToolbar } from 'routes/components/dataToolbar';
 import type { ToolbarChipGroupExt } from 'routes/components/dataToolbar/utils/common';
 import type { Filter } from 'routes/utils/filter';
-import { Interval } from 'utils/commonTypes';
 
 import { OptimizationsProjectionToolbar } from '../optimizationsProjectionToolbar';
 import { OptimizationsStorageGroupByToolbar } from '../optimizationsStorageGroupByToolbar';
@@ -82,13 +81,9 @@ class OptimizationsGpuTimeslicingToolbarBase extends React.Component<
             <OptimizationsProjectionToolbar
               isDisabled={isDisabled}
               onTermSelect={onTermSelect}
+              recommendationType="gpu"
               showEngine={false}
               term={query?.term}
-              termOptions={[
-                { label: messages.optimizationsShortTerm, value: Interval.short_term },
-                { label: messages.optimizationsMediumTerm, value: Interval.medium_term },
-                { label: messages.optimizationsLongTerm, value: Interval.long_term },
-              ]}
             />
           </>
         }

@@ -164,6 +164,7 @@ class OptimizationsContainersToolbarBase extends React.Component<
       <BasicToolbar
         actions={
           <OptimizationsProjectionToolbar
+            recommendationType="container"
             engine={query?.engine}
             isDisabled={isDisabled}
             onEngineSelect={onEngineSelect}

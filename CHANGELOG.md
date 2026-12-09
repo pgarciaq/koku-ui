@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Term dropdown labels read the family's own `window_days`
+  ([#1149](https://github.com/pgarciaq/ros-ocp-backend/issues/1149)):** the
+  optimizations toolbars rendered Krüize's fixed `Last 24 hrs (24h)` / `Last 7
+  days (168h)` / `Last 15 days (360h)` for every family, but the backend serves
+  each plugin's term table — VMs are 7 / 15 / 30 days, so every VM option was
+  labelled one step short and "Last 24 hrs (24h)" selected a week of evidence.
+  Any org override of `window_days` was ignored on the same path. The
+  projection toolbar now takes the table's `recommendationType`, reads its terms
+  from the settings API and labels each option by its window (the three
+  canonical 1 / 7 / 15 windows keep their existing strings, so container and
+  node text is unchanged); the fixed strings remain the fallback while settings
+  load, with a retry link on failure, and the VM `short_term`/… spellings now
+  resolve through the same name normalizer as the container family's bare
+  names. Cost: one settings request per family per five minutes (most tables
+  already fetch their own), labels unchanged in bytes for containers/nodes.
+
 - **The Visual Insights heatmaps ask for the selected term's window
   ([#1147](https://github.com/pgarciaq/ros-ocp-backend/issues/1147)):** both
   hourly sections sent a hard-coded `days: 14`, so a VM or node on `long_term`

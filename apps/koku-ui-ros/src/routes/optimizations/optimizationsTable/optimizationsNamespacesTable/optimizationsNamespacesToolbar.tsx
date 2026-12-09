@@ -129,6 +129,7 @@ class OptimizationsNamespacesToolbarBase extends React.Component<
       <BasicToolbar
         actions={
           <OptimizationsProjectionToolbar
+            recommendationType="namespace"
             engine={query?.engine}
             isDisabled={isDisabled}
             onEngineSelect={onEngineSelect}

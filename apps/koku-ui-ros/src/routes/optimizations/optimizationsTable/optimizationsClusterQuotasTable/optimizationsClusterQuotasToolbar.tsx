@@ -78,6 +78,7 @@ const OptimizationsClusterQuotasToolbar: React.FC<OptimizationsClusterQuotasTool
             />
           )}
           <OptimizationsProjectionToolbar
+            recommendationType="container"
             engine={query?.engine}
             onEngineSelect={onEngineSelect}
             onTermSelect={onTermSelect}

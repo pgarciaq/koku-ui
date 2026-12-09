@@ -116,6 +116,7 @@ class OptimizationsHcpToolbarBase extends React.Component<OptimizationsHcpToolba
         actions={
           <>
             <OptimizationsProjectionToolbar
+              recommendationType="container"
               engine={query?.engine}
               isDisabled={isDisabled}
               onEngineSelect={onEngineSelect}
