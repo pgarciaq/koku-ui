@@ -1,8 +1,13 @@
+/**
+ * Old features — retired flag ids, kept so a future reader can identify them. Nothing reads these.
+ *
+ * display = 'cost-management.koku-ui-hccm.display', // https://redhat.atlassian.net/browse/COST-7396
+ */
+
 /** Feature toggles shared with useFeatureToggle and webpack-onprem.config.ts. */
 export const enum FeatureToggleType {
   awsEc2Instances = 'cost-management.koku-ui-hccm.aws-ec2-instances', // https://redhat.atlassian.net/browse/COST-4855
   debug = 'cost-management.koku-ui-hccm.debug', // Logs user data (e.g., account ID) in browser console
-  display = 'cost-management.koku-ui-hccm.display', // https://redhat.atlassian.net/browse/COST-7396
   efficiency = 'cost-management.koku-ui-hccm.efficiency', // Efficiency scores https://redhat.atlassian.net/browse/COST-7170
   exactFilter = 'cost-management.koku-ui-hccm.exact-filter', // Exact filter https://redhat.atlassian.net/browse/COST-6744
   exports = 'cost-management.koku-ui-hccm.exports', // Async exports https://redhat.atlassian.net/browse/COST-2223

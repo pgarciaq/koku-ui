@@ -23,10 +23,6 @@ export const useIsDebugToggleEnabled = () => {
   return useIsToggleEnabled(FeatureToggleType.debug);
 };
 
-export const useIsDisplayToggleEnabled = () => {
-  return useIsToggleEnabled(FeatureToggleType.display);
-};
-
 export const useIsExactFilterToggleEnabled = () => {
   return useIsToggleEnabled(FeatureToggleType.exactFilter);
 };

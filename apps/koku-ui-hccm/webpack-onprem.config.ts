@@ -115,7 +115,6 @@ const config: Configuration = {
       'process.env.ONPREM_UNLEASH_FLAGS': JSON.stringify(
         process.env.ONPREM_UNLEASH_FLAGS?.trim() ||
           [
-            FeatureToggleType.display,
             FeatureToggleType.efficiency,
             FeatureToggleType.exactFilter,
             FeatureToggleType.gpu,

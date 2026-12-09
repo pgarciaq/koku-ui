@@ -10,7 +10,6 @@ import {
   useFeatureToggle,
   useIsAwsEc2InstancesToggleEnabled,
   useIsDebugToggleEnabled,
-  useIsDisplayToggleEnabled,
   useIsEfficiencyToggleEnabled,
   useIsExactFilterToggleEnabled,
   useIsExportsToggleEnabled,
@@ -65,14 +64,16 @@ describe('featureToggle hooks', () => {
   });
 
   it('reports Unleash toggle state for each flag', () => {
-    isEnabled.mockImplementation((toggle: string) => toggle === FeatureToggleType.display);
+    // The mock answers true for exactly one toggle; the assertions below check
+    // that toggle is read as true and another is read as false, so the probe is
+    // never flipped together with the fixture.
+    isEnabled.mockImplementation((toggle: string) => toggle === FeatureToggleType.awsEc2Instances);
 
     const store = createUIStore();
     const { result } = renderHook(
       () => ({
         awsEc2: useIsAwsEc2InstancesToggleEnabled(),
         debug: useIsDebugToggleEnabled(),
-        display: useIsDisplayToggleEnabled(),
         efficiency: useIsEfficiencyToggleEnabled(),
         exactFilter: useIsExactFilterToggleEnabled(),
         exports: useIsExportsToggleEnabled(),
@@ -87,17 +88,17 @@ describe('featureToggle hooks', () => {
       { wrapper: wrapperFor(store) }
     );
 
-    expect(result.current.display).toBe(true);
+    expect(result.current.awsEc2).toBe(true);
     expect(result.current.debug).toBe(false);
-    expect(isEnabled).toHaveBeenCalledWith(FeatureToggleType.display);
     expect(isEnabled).toHaveBeenCalledWith(FeatureToggleType.awsEc2Instances);
+    expect(isEnabled).toHaveBeenCalledWith(FeatureToggleType.wastedCost);
   });
 
   it('returns false when Unleash client is missing', () => {
     (useUnleashClient as jest.Mock).mockReturnValue(undefined);
 
     const store = createUIStore();
-    const { result } = renderHook(() => useIsDisplayToggleEnabled(), {
+    const { result } = renderHook(() => useIsGpuToggleEnabled(), {
       wrapper: wrapperFor(store),
     });
 

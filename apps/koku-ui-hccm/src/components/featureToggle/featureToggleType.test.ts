@@ -4,7 +4,6 @@ describe('FeatureToggleType', () => {
   it('defines Unleash flag names used by the app and on-prem webpack', () => {
     expect(FeatureToggleType.awsEc2Instances).toBe('cost-management.koku-ui-hccm.aws-ec2-instances');
     expect(FeatureToggleType.debug).toBe('cost-management.koku-ui-hccm.debug');
-    expect(FeatureToggleType.display).toBe('cost-management.koku-ui-hccm.display');
     expect(FeatureToggleType.efficiency).toBe('cost-management.koku-ui-hccm.efficiency');
     expect(FeatureToggleType.exactFilter).toBe('cost-management.koku-ui-hccm.exact-filter');
     expect(FeatureToggleType.exports).toBe('cost-management.koku-ui-hccm.exports');
