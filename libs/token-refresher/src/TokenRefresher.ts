@@ -46,6 +46,10 @@ export class TokenRefresher {
 
   private cache: CachedToken | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  // #1213: whether the pending timer is a backoff retry (a failed refresh) as
+  // opposed to the scheduled refresh of a healthy token. The `token` getter
+  // must leave the retry to that timer.
+  private timerIsRetry = false;
   private refreshPromise: Promise<string> | null = null;
   private started = false;
   private state: TokenRefresherStatus = 'idle';
@@ -63,7 +67,13 @@ export class TokenRefresher {
     if (this.cache && !this.isExpiringSoon()) {
       return this.cache.value;
     }
-    this.triggerRefresh();
+    // #1213: while a failed refresh is in backoff, the timer owns the retry.
+    // Every proxied request reads this getter, so starting a refresh here made
+    // the advertised 1s/2s/4s backoff hold only until the next request: an
+    // unreachable Keycloak got one attempt per request.
+    if (!this.isBackingOff()) {
+      this.triggerRefresh();
+    }
     return this.cache?.value ?? this.fallbackToken;
   }
 
@@ -93,6 +103,7 @@ export class TokenRefresher {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    this.timerIsRetry = false;
     this.cache = null;
     this.refreshPromise = null;
     this.started = false;
@@ -105,6 +116,11 @@ export class TokenRefresher {
       return true;
     }
     return Math.floor(Date.now() / 1000) >= this.cache.exp - this.bufferSec;
+  }
+
+  /** A retry timer is pending: the backoff window is open. */
+  private isBackingOff(): boolean {
+    return this.timer !== null && this.timerIsRetry;
   }
 
   private triggerRefresh(): void {
@@ -155,14 +171,25 @@ export class TokenRefresher {
     if (this.timer) {
       clearTimeout(this.timer);
     }
+    this.timerIsRetry = false;
     const delay = Math.min(Math.max((exp - this.bufferSec - Math.floor(Date.now() / 1000)) * 1000, 0), MAX_TIMEOUT_MS);
-    this.timer = setTimeout(() => this.triggerRefresh(), delay);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.triggerRefresh();
+    }, delay);
   }
 
   private scheduleRetry(delayMs: number): void {
     if (this.timer) {
       clearTimeout(this.timer);
     }
-    this.timer = setTimeout(() => this.triggerRefresh(), delayMs);
+    // The flag is set while the timer is pending and cleared the moment it
+    // fires, so `token` reads are gated for exactly the backoff window.
+    this.timerIsRetry = true;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.timerIsRetry = false;
+      this.triggerRefresh();
+    }, delayMs);
   }
 }
