@@ -2,6 +2,7 @@ import type { RosQuery } from 'api/queries/rosQuery';
 import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { upgradeStoredOrderByKey } from 'routes/optimizations/optimizationsTable/storedUrlOrderByUpgrade';
 
 /**
  * Serializes a RosQuery into URLSearchParams, encoding filter_by, order_by,
@@ -93,9 +94,17 @@ export function deserializeQuery(params: URLSearchParams, prefix: string): Parti
   if (orderBy) {
     const colonIdx = orderBy.indexOf(':');
     if (colonIdx > 0) {
-      query.order_by = {
-        [orderBy.substring(0, colonIdx)]: orderBy.substring(colonIdx + 1),
-      };
+      const storedKey = orderBy.substring(0, colonIdx);
+      // #1208: a URL written before #1003 keeps the literal that release
+      // removed, and the server answers 400 `invalid order_by value` — the
+      // list renders "Not available" for a bookmark that used to work. Upgrade
+      // the key (or drop it, so the base query's default applies) instead of
+      // forwarding it verbatim. Keys with no upgrade stay untouched: the 400 is
+      // the signal that catches a genuine typo.
+      const key = upgradeStoredOrderByKey(prefix, storedKey);
+      if (key) {
+        query.order_by = { [key]: orderBy.substring(colonIdx + 1) };
+      }
     }
   }
 

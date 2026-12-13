@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { sortKeysByTable } from './sortKeyVocabulary';
+import { storedUrlOrderByUpgrades } from './storedUrlOrderByUpgrade';
 
 // A column header's orderBy is a raw backend query key, and the backend answers
 // 400 for a key outside its route allowlist. #1003 shipped five wrong keys that
@@ -63,5 +64,35 @@ describe('optimizations sort-key vocabulary', () => {
   it('has no inventory entry without a source file', () => {
     const unknown = Object.keys(sortKeysByTable).filter(rel => !sourcesWithKeys.includes(rel));
     expect(unknown).toEqual([]);
+  });
+});
+
+// #1208: `deserializeQuery` now rewrites stored `order_by` keys, which is a
+// second place a sort literal can live — and the scan above only sees the
+// writing side. Each upgrade must land on a key its target table declares, and
+// must not rewrite a spelling that table still accepts: a redirect onto a live
+// key would silently replace the sort the user chose.
+describe('stored URL order_by upgrades (#1208)', () => {
+  const entries = Object.entries(storedUrlOrderByUpgrades).flatMap(([prefix, keys]) =>
+    Object.entries(keys).map(([from, upgrade]) => ({ from, prefix, ...upgrade }))
+  );
+
+  it('inventories every legacy key', () => {
+    // Guards against a walker that silently reads nothing and greens the cases.
+    expect(entries).toHaveLength(8);
+  });
+
+  it.each(entries)('$prefix $from maps onto a declared key of $table', ({ from, table, to }) => {
+    const inventoried = sortKeysByTable[table];
+    expect(inventoried).toBeDefined();
+
+    // The stored spelling must really be the rejected one.
+    expect(inventoried).not.toContain(from);
+
+    if (to === null) {
+      // Dropped: the route has no column for it at all.
+      return;
+    }
+    expect(inventoried).toContain(to);
   });
 });

@@ -202,3 +202,77 @@ describe('setQuery extra params (atomic sub+query navigation)', () => {
     expect(params.get('hcp_limit')).toBe('25');
   });
 });
+
+// #1208 (V21-LEG5-UI-A-01-K2): #1003 fixed the order_by keys the tables write,
+// but a bookmark written by the pre-#1003 UI still carries the rejected literal
+// and the server answers 400 `invalid order_by value` — the list renders "Not
+// available" for a URL that used to work. Deserialization upgrades the key, or
+// drops it so the route default applies.
+describe('stored URL order_by upgrades (#1208)', () => {
+  const orderByOf = (search: string, urlPrefix: string) =>
+    deserializeQuery(new URLSearchParams(search), urlPrefix).order_by;
+
+  it.each([
+    ['ctr_', 'cpu_current_request', 'cpu_request_current'],
+    ['ctr_', 'memory_current_request', 'memory_request_current'],
+    ['ns_', 'cpu_current_request', 'cpu_request_current'],
+    ['ns_', 'memory_current_request', 'memory_request_current'],
+    ['hcp_', 'cpu_current_request', 'cpu_request_current'],
+    ['hcp_', 'memory_current_request', 'memory_request_current'],
+    ['vm_', 'cluster_uuid', 'cluster_alias'],
+  ])('%s %s is upgraded to %s', (urlPrefix, stored, accepted) => {
+    expect(orderByOf(`${urlPrefix}order_by=${stored}:asc`, urlPrefix)).toEqual({ [accepted]: 'asc' });
+  });
+
+  it('drops a stored key that no route accepts any more', () => {
+    // gpu_variation_short_cost was removed, not repointed (#1003): dropping the
+    // entry lets the base query's own sort apply.
+    expect(orderByOf('gpu_ts_order_by=gpu_variation_short_cost:asc', 'gpu_ts_')).toBeUndefined();
+  });
+
+  it.each([
+    // `cluster_uuid` is a valid sort on these three routes — a key-only upgrade
+    // map would silently sort the node and GPU tables by a VM alias instead.
+    ['node_', 'cluster_uuid'],
+    ['gpu_ts_', 'cluster_uuid'],
+    ['gpu_mig_', 'cluster_uuid'],
+    // The post-#1003 spelling passes through untouched.
+    ['ctr_', 'cpu_request_current'],
+    ['vm_', 'cluster_alias'],
+    // An unknown literal still reaches the server: the 400 is what catches a
+    // typo, and a permissive escape hatch would hide it.
+    ['ctr_', 'some_future_key'],
+  ])('%s %s is forwarded unchanged', (urlPrefix, key) => {
+    expect(orderByOf(`${urlPrefix}order_by=${key}:desc`, urlPrefix)).toEqual({ [key]: 'desc' });
+  });
+
+  test('a dropped key leaves the route default in place', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter initialEntries={['/optimizations?gpu_ts_order_by=gpu_variation_short_cost:asc']}>
+        {children}
+      </MemoryRouter>
+    );
+    const { result } = renderHook(
+      () =>
+        useUrlState({
+          baseQuery: { limit: 10, order_by: { node_name: 'asc' } } as RosQuery,
+          prefix: 'gpu_ts_',
+        }),
+      { wrapper }
+    );
+
+    expect(result.current.query.order_by).toEqual({ node_name: 'asc' });
+  });
+
+  test('an upgraded key reaches the hook query', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter initialEntries={['/optimizations?vm_order_by=cluster_uuid:asc']}>{children}</MemoryRouter>
+    );
+    const { result } = renderHook(
+      () => useUrlState({ baseQuery: { limit: 10 } as RosQuery, prefix: 'vm_' }),
+      { wrapper }
+    );
+
+    expect(result.current.query.order_by).toEqual({ cluster_alias: 'asc' });
+  });
+});

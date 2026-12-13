@@ -166,7 +166,14 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
     ];
 
     report?.data?.map(item => {
-      const cluster = item.cluster_alias ?? item.cluster_uuid ?? '';
+      // The cell shows the alias, the filter sends the UUID — the shape every
+      // sibling table already uses (#1208, #1003). The server resolves a
+      // non-UUID include value as an org-scoped, case-insensitive alias
+      // *substring* and unions every match (#947), so filtering by `prod`
+      // widened the table to every `prod-*` cluster rather than narrowing it
+      // to the one that was clicked.
+      const clusterLabel = item.cluster_alias ?? item.cluster_uuid ?? '';
+      const clusterUuid = item.cluster_uuid ?? '';
       const container = item.container ?? '';
       const lastReported = getTimeFromNow(item.last_reported);
       const project = item.project ?? '';
@@ -239,13 +246,13 @@ const OptimizationsContainersDataTable: React.FC<OptimizationsContainersDataTabl
                     href="#"
                     onClick={e => {
                       e.preventDefault();
-                      onFilterAdded({ type: 'cluster', value: cluster });
+                      onFilterAdded({ type: 'cluster', value: clusterUuid });
                     }}
                   >
-                    {cluster}
+                    {clusterLabel}
                   </a>
                 ) : (
-                  cluster
+                  clusterLabel
                 )}
                 <NotificationWarningIcon
                   recommendations={item?.recommendations}
