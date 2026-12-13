@@ -12,9 +12,33 @@ import path from 'path';
  * blank dropdown row, chip or definition term, not an error, and
  * `check:translations` cannot see it: an absent branch is absent from
  * messages.ts and data.json alike, so the two agree.
+ *
+ * #1211: the matcher accepts single-quoted, double-quoted and template-literal
+ * values (it only looked for single quotes), and the "did the regex still match
+ * anything" sentinel counts matches rather than files — one file can hold
+ * several call sites, so a file count stayed green while the regex matched only
+ * a fraction of them.
  */
 
 const srcDir = path.join(__dirname, '..');
+
+// A literal `value:` argument in any of the three spellings. A template with an
+// interpolation (`${…}`) carries no static value and is deliberately unmatched:
+// it cannot be validated against the catalog.
+const LITERAL_CALL_SITE = /messages\.(\w+),\s*\{\s*value:\s*(?:'([^']+)'|"([^"]+)"|`([^`$]+)`)/gs;
+
+interface ValueCallSite {
+  id: string;
+  value: string;
+}
+
+const findValueCallSites = (source: string): ValueCallSite[] => {
+  const callSites: ValueCallSite[] = [];
+  for (const match of source.matchAll(LITERAL_CALL_SITE)) {
+    callSites.push({ id: match[1], value: match[2] ?? match[3] ?? match[4] });
+  }
+  return callSites;
+};
 
 const selectValues = (message: string): Set<string> => {
   const values = new Set<string>();
@@ -43,9 +67,29 @@ describe('select values passed as literals exist as branches', () => {
     file => !file.endsWith(path.join('locales', 'messages.ts')) && !file.endsWith('.test.ts') && !file.endsWith('.test.tsx')
   );
 
+  it('matches every literal spelling', () => {
+    const fixture = [
+      `intl.formatMessage(messages.a, { value: 'single' })`,
+      `intl.formatMessage(messages.b, { value: "double" })`,
+      'intl.formatMessage(messages.c, { value: `template` })',
+      'intl.formatMessage(messages.d, { value: computed })',
+      'intl.formatMessage(messages.e, { value: `${dynamic}` })',
+    ].join('\n');
+
+    expect(findValueCallSites(fixture)).toEqual([
+      { id: 'a', value: 'single' },
+      { id: 'b', value: 'double' },
+      { id: 'c', value: 'template' },
+    ]);
+  });
+
   it('finds call sites to check', () => {
-    // Guards against the regex silently matching nothing after a refactor.
-    expect(files.length).toBeGreaterThan(50);
+    // Guards against the regex silently matching nothing after a refactor. The
+    // count is matches, not files: 215 across 37 files when this sentinel was
+    // written, so a floor well below that still fails a regex that stopped
+    // matching a whole spelling.
+    const matched = files.flatMap(file => findValueCallSites(fs.readFileSync(file, 'utf8')));
+    expect(matched.length).toBeGreaterThan(150);
   });
 
   it('every literal is a declared branch', () => {
@@ -53,10 +97,11 @@ describe('select values passed as literals exist as branches', () => {
 
     for (const file of files) {
       const source = fs.readFileSync(file, 'utf8');
-      const callSite = /messages\.(\w+),\s*\{\s*value:\s*'([^']+)'/gs;
+      const callSite = new RegExp(LITERAL_CALL_SITE.source, LITERAL_CALL_SITE.flags);
       let match: RegExpExecArray | null;
       while ((match = callSite.exec(source)) !== null) {
-        const [, id, value] = match;
+        const id = match[1];
+        const value = match[2] ?? match[3] ?? match[4];
         const line = source.slice(0, match.index).split('\n').length;
         const where = `${path.relative(srcDir, file)}:${line}`;
         const message = (messages as Record<string, { defaultMessage?: string }>)[id];

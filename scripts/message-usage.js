@@ -129,4 +129,34 @@ function findUnused({ srcDir, catalogFile, allowlist = [] }) {
   return { unused, testOnly, mismatched, total: ids.length };
 }
 
-module.exports = { findUnused, catalogIds, catalogEntries, templateMatcher };
+/**
+ * exportDrift compares the translator export with the source catalog (#1211).
+ *
+ * `locales/translations.json` is generated (`formatjs extract` over
+ * `src/locales/*.ts`, then `formatjs compile`) and is what translators receive.
+ * Nothing regenerated it when ids were deleted from `messages.ts`, so 11 removed
+ * ids kept shipping in the HCCM export while 10 added ids never reached it. A
+ * prune-only fix leaves the second half broken, so both directions are reported.
+ *
+ * @param {{catalogFile: string, exportFile: string}} args
+ * @returns {{missing: string[], stale: string[], error: string|null}}
+ */
+function exportDrift({ catalogFile, exportFile }) {
+  const ids = new Set(catalogIds(fs.readFileSync(catalogFile, 'utf8')));
+  let exported;
+  try {
+    exported = JSON.parse(fs.readFileSync(exportFile, 'utf8'));
+  } catch (err) {
+    return { missing: [], stale: [], error: `${exportFile}: ${err.message}` };
+  }
+  const keys = new Set(Object.keys(exported));
+  return {
+    // In the catalog but absent from the export: a new string translators never see.
+    missing: [...ids].filter(id => !keys.has(id)).sort(),
+    // In the export but no longer in the catalog: a deleted string translators keep getting.
+    stale: [...keys].filter(key => !ids.has(key)).sort(),
+    error: null,
+  };
+}
+
+module.exports = { findUnused, catalogIds, catalogEntries, exportDrift, templateMatcher };
