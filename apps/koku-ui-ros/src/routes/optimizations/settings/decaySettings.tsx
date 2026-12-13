@@ -63,6 +63,11 @@ interface TermValidation {
   decay_halflife_hours?: string;
 }
 
+// #1205: a reload that fails after a successful save must not blank the form
+// and must not be reported as "save failed" — the write landed. The reload's
+// outcome decides which message the page shows.
+type LoadOutcome = 'ok' | 'failed' | 'superseded';
+
 const termNameLabel = (name: string, intl: ReturnType<typeof useIntl>) => {
   switch (name) {
     case 'short':
@@ -103,19 +108,19 @@ const DecaySettings: React.FC = () => {
   }, [activeTab]);
 
   const loadSettings = useCallback(
-    async (type: RecommendationTermSettingsType) => {
+    async (type: RecommendationTermSettingsType): Promise<LoadOutcome> => {
       const isCurrent = latestSettingsRequest.begin();
       setIsLoading(true);
       setAlert(null);
       try {
         const response = await fetchRecommendationTermSettings(type);
         if (!isCurrent()) {
-          return;
+          return 'superseded';
         }
         if (activeTabRef.current !== type) {
           // Newest request, wrong tab: the user moved away. The tab they
           // moved to has its own load in flight; this one must not write.
-          return;
+          return 'superseded';
         }
         const data = response.data;
         setSettingsLocked(data.settings_locked ?? false);
@@ -131,20 +136,25 @@ const DecaySettings: React.FC = () => {
         setValidation({});
       } catch {
         if (!isCurrent() || activeTabRef.current !== type) {
-          return;
+          return 'superseded';
         }
-        setTerms([]);
-        setFormState({});
+        // #1205: keep the terms and the values already on screen. Blanking them
+        // left an empty form with no explanation — the reload that follows a
+        // save looked like the save had wiped the tenant's settings.
+        setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsReloadError) });
+        return 'failed';
+      } finally {
+        if (isCurrent() && activeTabRef.current === type) {
+          setIsLoading(false);
+        }
       }
-      if (isCurrent() && activeTabRef.current === type) {
-        setIsLoading(false);
-      }
+      return 'ok';
     },
-    [latestSettingsRequest]
+    [intl, latestSettingsRequest]
   );
 
   useEffect(() => {
-    loadSettings(activeTab);
+    void loadSettings(activeTab);
   }, [activeTab, loadSettings]);
 
   const maxWindow = MAX_WINDOW_DAYS[activeTab];
@@ -213,8 +223,15 @@ const DecaySettings: React.FC = () => {
     try {
       await updateRecommendationTermSettings(savedTab, updates);
       if (activeTabRef.current === savedTab) {
-        setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsSaveSuccess) });
-        await loadSettings(savedTab);
+        // #1205: the banner is set AFTER the reload, because the reload clears
+        // it — the success message used to be wiped by the very load it
+        // triggered, so a save never showed an outcome.
+        const outcome = await loadSettings(savedTab);
+        if (outcome === 'ok') {
+          setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsSaveSuccess) });
+        } else if (outcome === 'failed') {
+          setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsSavedReloadError) });
+        }
       }
     } catch {
       if (activeTabRef.current === savedTab) {
@@ -235,8 +252,12 @@ const DecaySettings: React.FC = () => {
     try {
       await resetRecommendationTermSettings(resetTab);
       if (activeTabRef.current === resetTab) {
-        setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsResetSuccess) });
-        await loadSettings(resetTab);
+        const outcome = await loadSettings(resetTab);
+        if (outcome === 'ok') {
+          setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsResetSuccess) });
+        } else if (outcome === 'failed') {
+          setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsSavedReloadError) });
+        }
       }
     } catch {
       if (activeTabRef.current === resetTab) {

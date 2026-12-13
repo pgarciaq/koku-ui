@@ -324,10 +324,63 @@ describe('DecaySettings writes follow the tab the user is on (#1204)', () => {
     fireEvent.change(getNumberInput('window-short'), { target: { value: '4' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    // Same-tab saves keep today's behaviour: the reload runs and refreshes
-    // the values. (The banner itself is flushed away by loadSettings'
-    // setAlert(null) before a paint — U5 owns that behaviour, not this unit.)
+    // Same-tab saves reload and refresh the values. #1205 moved the banner past
+    // the reload that clears it, so the success message is now observable here
+    // (before that fix this assertion could not pass: loadSettings'
+    // setAlert(null) wiped it before a paint).
     await waitFor(() => expect(mockFetch).toHaveBeenNthCalledWith(2, 'container'));
     await waitFor(() => expect(getNumberInput('window-short').value).toBe('4'));
+    expect(screen.getByText('Term settings saved. Changes apply on the next recommendation cycle.')).toBeTruthy();
+  });
+});
+
+// #1205 (V21-LEG1-K4-04): the reload that follows a save had no outcome. When
+// it failed it cleared terms/formState silently and the save's banner had
+// already been wiped, so a committed write looked like a save that erased the
+// page. The reload now reports, keeps the values, and the caller names which
+// half succeeded.
+describe('DecaySettings reports a write and a failed reload separately (#1205)', () => {
+  const getNumberInput = (id: string) => document.querySelector(`#${id} input`) as HTMLInputElement;
+  const reloadError = 'Unable to reload the term settings. The values shown may be out of date.';
+  const savedButNotReread = 'Saved, but the updated settings could not be re-read. Reload the page to confirm.';
+
+  it('keeps the terms on screen and names the reload when a save succeeds and the reload fails', async () => {
+    mockFetch.mockResolvedValueOnce(termsFor([1, 7, 15]) as any).mockRejectedValueOnce(new Error('offline'));
+    mockUpdate.mockResolvedValue({ data: {} } as any);
+
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => expect(getNumberInput('window-short')).toBeTruthy());
+    fireEvent.change(getNumberInput('window-short'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.getByText(savedButNotReread)).toBeTruthy());
+    // The form keeps what the user saved instead of collapsing to an empty page.
+    expect(getNumberInput('window-short').value).toBe('4');
+    expect(screen.getByText('Medium')).toBeTruthy();
+    // The write landed: it must not be reported as a save failure.
+    expect(screen.queryByText('Failed to save term settings.')).toBeNull();
+  });
+
+  it('keeps the terms on screen when a reset succeeds and the reload fails', async () => {
+    mockFetch.mockResolvedValueOnce(termsFor([1, 7, 15]) as any).mockRejectedValueOnce(new Error('offline'));
+    mockResetApi.mockResolvedValue({ data: {} } as any);
+
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => expect(getNumberInput('window-short')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+
+    await waitFor(() => expect(screen.getByText(savedButNotReread)).toBeTruthy());
+    expect(screen.queryByText('Failed to reset term settings.')).toBeNull();
+    expect(screen.getByText('Medium')).toBeTruthy();
+  });
+
+  it('shows a load error when the first load fails', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
+
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => expect(screen.getByText(reloadError)).toBeTruthy());
   });
 });

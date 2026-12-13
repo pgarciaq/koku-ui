@@ -89,6 +89,11 @@ type ThresholdValidation = Partial<Record<ThresholdKey, string>>;
 
 const MAX_RATE_PER_GIB_MONTH = 1000;
 
+// #1205: this page saves in up to two requests (PUT thresholds, then DELETE the
+// org rate). A failure in the second one used to report "save failed" and skip
+// the reload, so the page never showed that the thresholds had committed.
+type LoadOutcome = 'ok' | 'failed' | 'superseded';
+
 const SnapshotSettingsPage: React.FC = () => {
   const intl = useIntl();
   const [isLoading, setIsLoading] = useState(true);
@@ -112,14 +117,14 @@ const SnapshotSettingsPage: React.FC = () => {
   // double-mounted dev tree, gets last-writer-wins prevention for free.
   const latestSettingsRequest = useLatestRequest();
 
-  const loadSettings = useCallback(async () => {
+  const loadSettings = useCallback(async (): Promise<LoadOutcome> => {
     const isCurrent = latestSettingsRequest.begin();
     setIsLoading(true);
     setAlert(null);
     try {
       const response = await fetchSnapshotSettings();
       if (!isCurrent()) {
-        return;
+        return 'superseded';
       }
       const data = response.data;
       setSettings(data);
@@ -139,18 +144,23 @@ const SnapshotSettingsPage: React.FC = () => {
       setRateError(undefined);
     } catch {
       if (!isCurrent()) {
-        return;
+        return 'superseded';
       }
-      setSettings(null);
-      setFormState(null);
+      // #1205: keep whatever was on screen. A reload that fails after a save
+      // must not replace the page with "unable to load" when the save landed;
+      // the caller decides the message. A failed FIRST load leaves settings
+      // null, and the empty state below explains that.
+      return 'failed';
+    } finally {
+      if (isCurrent()) {
+        setIsLoading(false);
+      }
     }
-    if (isCurrent()) {
-      setIsLoading(false);
-    }
+    return 'ok';
   }, [latestSettingsRequest]);
 
   useEffect(() => {
-    loadSettings();
+    void loadSettings();
   }, [loadSettings]);
 
   const lockedFields = new Set(settings?.locked_fields ?? []);
@@ -217,21 +227,40 @@ const SnapshotSettingsPage: React.FC = () => {
     }
     setIsSaving(true);
     setAlert(null);
+    const clearingRate = autoRate && settings.cost_per_gib_month_usd_source === 'tenant';
+    const update: SnapshotSettingsUpdate = { ...formState };
+    if (!autoRate) {
+      update.cost_per_gib_month_usd = Number(rateInput);
+    }
+    // PUT omits the rate by design, so a stored tenant rate survives it; the
+    // narrow clear is what returns the org to per-cluster pricing.
     try {
-      const update: SnapshotSettingsUpdate = { ...formState };
-      if (!autoRate) {
-        update.cost_per_gib_month_usd = Number(rateInput);
-      }
-      // PUT omits the rate by design, so a stored tenant rate survives it; the
-      // narrow clear is what returns the org to per-cluster pricing.
       await updateSnapshotSettings(update);
-      if (autoRate && settings.cost_per_gib_month_usd_source === 'tenant') {
-        await clearSnapshotCostRate();
-      }
-      setAlert({ variant: 'success', message: intl.formatMessage(messages.snapshotSettingsSaveSuccess) });
-      await loadSettings();
     } catch {
       setAlert({ variant: 'danger', message: intl.formatMessage(messages.snapshotSettingsSaveError) });
+      setIsSaving(false);
+      return;
+    }
+    if (clearingRate) {
+      try {
+        await clearSnapshotCostRate();
+      } catch {
+        // #1205: the thresholds are committed; only the rate clear failed. Name
+        // both halves and re-read so the residual rate is visible and the Save
+        // button re-enables for another attempt.
+        await loadSettings();
+        setAlert({ variant: 'danger', message: intl.formatMessage(messages.snapshotSettingsPartialSave) });
+        setIsSaving(false);
+        return;
+      }
+    }
+    // #1205: the banner is set AFTER the reload, which clears it — a success
+    // message set before the load it triggers was never visible.
+    const outcome = await loadSettings();
+    if (outcome === 'ok') {
+      setAlert({ variant: 'success', message: intl.formatMessage(messages.snapshotSettingsSaveSuccess) });
+    } else if (outcome === 'failed') {
+      setAlert({ variant: 'danger', message: intl.formatMessage(messages.snapshotSettingsSavedReloadError) });
     }
     setIsSaving(false);
   };
@@ -244,10 +273,16 @@ const SnapshotSettingsPage: React.FC = () => {
     setAlert(null);
     try {
       await resetSnapshotSettings();
-      setAlert({ variant: 'success', message: intl.formatMessage(messages.snapshotSettingsResetSuccess) });
-      await loadSettings();
     } catch {
       setAlert({ variant: 'danger', message: intl.formatMessage(messages.snapshotSettingsResetError) });
+      setIsSaving(false);
+      return;
+    }
+    const outcome = await loadSettings();
+    if (outcome === 'ok') {
+      setAlert({ variant: 'success', message: intl.formatMessage(messages.snapshotSettingsResetSuccess) });
+    } else if (outcome === 'failed') {
+      setAlert({ variant: 'danger', message: intl.formatMessage(messages.snapshotSettingsSavedReloadError) });
     }
     setIsSaving(false);
   };

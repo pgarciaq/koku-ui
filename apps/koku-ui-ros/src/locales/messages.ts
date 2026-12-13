@@ -3422,6 +3422,16 @@ export default defineMessages({
     description: 'Toast notification on term settings reset error',
     id: 'decaySettingsResetError',
   },
+  decaySettingsReloadError: {
+    defaultMessage: 'Unable to reload the term settings. The values shown may be out of date.',
+    description: 'Error shown when the term settings cannot be re-read after loading or saving',
+    id: 'decaySettingsReloadError',
+  },
+  decaySettingsSavedReloadError: {
+    defaultMessage: 'Saved, but the updated settings could not be re-read. Reload the page to confirm.',
+    description: 'Error shown when a term settings save succeeded but the reload that follows it failed',
+    id: 'decaySettingsSavedReloadError',
+  },
   snapshotSettingsTitle: {
     defaultMessage: 'Snapshot settings',
     description: 'Page title for the snapshot staleness settings page',
@@ -3577,6 +3587,17 @@ export default defineMessages({
     defaultMessage: 'Unable to load snapshot settings.',
     description: 'Error shown when snapshot settings cannot be loaded',
     id: 'snapshotSettingsLoadError',
+  },
+  snapshotSettingsPartialSave: {
+    defaultMessage:
+      'Thresholds saved, but the cost rate could not be cleared. The rate is still in use — save again to retry.',
+    description: 'Error shown when the snapshot threshold save committed but clearing the org cost rate failed',
+    id: 'snapshotSettingsPartialSave',
+  },
+  snapshotSettingsSavedReloadError: {
+    defaultMessage: 'Saved, but the updated settings could not be re-read. Reload the page to confirm.',
+    description: 'Error shown when a snapshot settings save succeeded but the reload that follows it failed',
+    id: 'snapshotSettingsSavedReloadError',
   },
   decayCurveChartTitle: {
     defaultMessage: 'Decay curve',

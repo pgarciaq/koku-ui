@@ -626,6 +626,12 @@
         "value": "VM"
       }
     ],
+    "decaySettingsReloadError": [
+      {
+        "type": 0,
+        "value": "Unable to reload the term settings. The values shown may be out of date."
+      }
+    ],
     "decaySettingsResetDefaults": [
       {
         "type": 0,
@@ -660,6 +666,12 @@
       {
         "type": 0,
         "value": "Term settings saved. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "decaySettingsSavedReloadError": [
+      {
+        "type": 0,
+        "value": "Saved, but the updated settings could not be re-read. Reload the page to confirm."
       }
     ],
     "decaySettingsTermLong": [
@@ -5837,6 +5849,12 @@
         "value": "Days before a snapshot whose source volume no longer exists is classified as orphaned."
       }
     ],
+    "snapshotSettingsPartialSave": [
+      {
+        "type": 0,
+        "value": "Thresholds saved, but the cost rate could not be cleared. The rate is still in use — save again to retry."
+      }
+    ],
     "snapshotSettingsRateEnvLocked": [
       {
         "type": 0,
@@ -5895,6 +5913,12 @@
       {
         "type": 0,
         "value": "Snapshot settings saved. Changes apply on the next recommendation cycle."
+      }
+    ],
+    "snapshotSettingsSavedReloadError": [
+      {
+        "type": 0,
+        "value": "Saved, but the updated settings could not be re-read. Reload the page to confirm."
       }
     ],
     "snapshotSettingsSavingsTitle": [

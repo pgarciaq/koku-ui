@@ -209,6 +209,107 @@ describe('SnapshotSettingsPage', () => {
       expect(mockReset).toHaveBeenCalledTimes(1);
     });
   });
+
+  // #1205: the success banner used to be set before the reload that clears it,
+  // so a save never showed an outcome at all.
+  it('shows the save outcome after the reload that follows it', async () => {
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalled();
+    });
+
+    fireEvent.change(screen.getByLabelText('Stale after (days)'), { target: { value: '91' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Snapshot settings saved. Changes apply on the next recommendation cycle.')).toBeTruthy();
+    });
+  });
+});
+
+// #1205 (V21-LEG1-K4-04): a save is up to two requests (PUT thresholds, then
+// DELETE the org rate) and one reload. The single catch reported every failure
+// as "save failed", skipped the reload on the second request, and the reload
+// itself had no outcome — so a reload that failed after a committed write blanked
+// the page and showed no message at all.
+describe('SnapshotSettings reports each write outcome separately (#1205)', () => {
+  const savedButNotReread = 'Saved, but the updated settings could not be re-read. Reload the page to confirm.';
+  const partialSave =
+    'Thresholds saved, but the cost rate could not be cleared. The rate is still in use — save again to retry.';
+
+  it('keeps the form when a save succeeds and the reload fails', async () => {
+    mockFetch.mockResolvedValueOnce({ data: autoSettings } as any).mockRejectedValueOnce(new Error('offline'));
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Stale after (days)')).toBeTruthy();
+    });
+
+    fireEvent.change(screen.getByLabelText('Stale after (days)'), { target: { value: '91' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(savedButNotReread)).toBeTruthy();
+    });
+    // The write landed: it must not be reported as a save failure, and the page
+    // must not collapse into the "unable to load" empty state.
+    expect(screen.queryByText('Failed to save snapshot settings.')).toBeNull();
+    expect(screen.queryByText('Unable to load snapshot settings.')).toBeNull();
+    expect((screen.getByLabelText('Stale after (days)') as HTMLInputElement).value).toBe('91');
+  });
+
+  it('names the thresholds as committed when clearing the org rate fails', async () => {
+    // Both loads see the tenant rate, so the reload after the failed clear
+    // leaves the residual rate visible.
+    mockFetch.mockResolvedValue({ data: tenantSettings } as any);
+    mockClearRate.mockRejectedValueOnce(new Error('offline'));
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Cost per GiB-month (USD)')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByLabelText("Use each cluster's cost-model storage rate"));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(partialSave)).toBeTruthy();
+    });
+    // The PUT committed; only the clear failed. The old single catch said the
+    // whole save failed and never re-read, hiding the rate that survived.
+    expect(screen.queryByText('Failed to save snapshot settings.')).toBeNull();
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+    expect((screen.getByLabelText('Cost per GiB-month (USD)') as HTMLInputElement).value).toBe('0.25');
+  });
+
+  it('keeps the form when a reset succeeds and the reload fails', async () => {
+    mockFetch.mockResolvedValueOnce({ data: autoSettings } as any).mockRejectedValueOnce(new Error('offline'));
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Stale after (days)')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(savedButNotReread)).toBeTruthy();
+    });
+    expect(screen.queryByText('Failed to reset snapshot settings.')).toBeNull();
+  });
+
+  it('shows the load error when the first load fails', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
+
+    render(<SnapshotSettingsPage />, { wrapper });
+
+    await waitFor(() => {
+      expect(screen.getByText('Unable to load snapshot settings.')).toBeTruthy();
+    });
+  });
 });
 
 // #1204 (V21-LEG1-K4-06) reachability: at the pin, the spinner branch
