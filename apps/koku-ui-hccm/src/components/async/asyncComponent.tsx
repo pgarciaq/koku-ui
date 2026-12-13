@@ -61,7 +61,11 @@ function asyncComponent<Props>(
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     private _isMounted = false;
-    private _timeout: ReturnType<typeof setTimeout> | null = null;
+    // #1212: the timeout belongs to one attempt. The retry installs a new one,
+    // and an attempt may only clear the timer it installed — a shared field let
+    // attempt 1's late settlement cancel attempt 2's guard.
+    private _timer: ReturnType<typeof setTimeout> | null = null;
+    private _attempt = 0;
 
     public state: State = {
       isLoading: !LoadedComponent,
@@ -80,20 +84,26 @@ function asyncComponent<Props>(
 
     public componentWillUnmount() {
       this._isMounted = false;
-      this.clearTimeout();
+      this.clearTimer();
     }
 
-    private clearTimeout() {
-      if (this._timeout !== null) {
-        clearTimeout(this._timeout);
-        this._timeout = null;
+    private clearTimer() {
+      if (this._timer !== null) {
+        clearTimeout(this._timer);
+        this._timer = null;
       }
     }
 
     private load() {
-      this.clearTimeout();
-      this._timeout = setTimeout(() => {
-        this._timeout = null;
+      this.clearTimer();
+      const attempt = ++this._attempt;
+      const isCurrent = () => attempt === this._attempt;
+
+      const timer = setTimeout(() => {
+        if (!isCurrent()) {
+          return;
+        }
+        this._timer = null;
         if (!this._isMounted) {
           return;
         }
@@ -102,18 +112,35 @@ function asyncComponent<Props>(
         console.error('Lazy chunk timed out:', error);
         this.setState({ isLoading: false, error });
       }, CHUNK_LOAD_TIMEOUT_MS);
+      this._timer = timer;
+
+      // #1212: only the attempt holding the live timer may clear it. Attempt 1's
+      // pending promise is still open when the retry starts; its late settlement
+      // used to cancel attempt 2's 15s guard and null the field, so a retried
+      // hung chunk spun forever — the very symptom the timeout prevents.
+      const settle = () => {
+        if (this._timer === timer) {
+          this.clearTimer();
+        }
+      };
 
       loader()
         .then(Comp => {
-          this.clearTimeout();
+          settle();
           LoadedComponent = (Comp as any).default ? (Comp as any).default : Comp;
-          if (this._isMounted) {
-            // A late resolution after the timeout still recovers the page.
-            this.setState({ isLoading: false, error: null });
+          // A superseded attempt may fill the cache, but its state write belongs
+          // to the attempt the user is actually waiting on.
+          if (!isCurrent() || !this._isMounted) {
+            return;
           }
+          // A late resolution after the timeout still recovers the page.
+          this.setState({ isLoading: false, error: null });
         })
         .catch((reason: unknown) => {
-          this.clearTimeout();
+          settle();
+          if (!isCurrent()) {
+            return;
+          }
           const error = toError(reason);
           // eslint-disable-next-line no-console -- the card is generic; keep the cause for debugging
           console.error('Lazy chunk failed to load:', error);
