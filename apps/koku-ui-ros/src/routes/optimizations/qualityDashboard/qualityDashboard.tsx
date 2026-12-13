@@ -1,4 +1,5 @@
 import {
+  Alert,
   EmptyState,
   EmptyStateBody,
   EmptyStateVariant,
@@ -418,7 +419,11 @@ const QualityDashboard: React.FC = () => {
     );
   }
 
-  if (hasError || summaryError) {
+  // #1207: the rows and the summary are independent fetches. Gating the whole
+  // page on either failure returned one EmptyState for both, so a failed
+  // summary blanked rows that had loaded (and vice versa) — the user lost data
+  // the request had already returned.
+  if (hasError && summaryError) {
     return (
       <PageSection>
         {entityToggle}
@@ -429,6 +434,29 @@ const QualityDashboard: React.FC = () => {
           <EmptyStateBody>{intl.formatMessage(messages.qualityDashboardError)}</EmptyStateBody>
         </EmptyState>
       </PageSection>
+    );
+  }
+
+  // Rows failed, the summary (container only) may have loaded: show what
+  // arrived and name the half that did not, instead of "unable to load".
+  if (hasError) {
+    return (
+      <>
+        {entityToggle}
+        <QualityToolbar entityType={entityType} filters={filters} onFiltersChange={handleFiltersChange} />
+        {entityType === 'container' && summary && (
+          <>
+            <QualityKpis summary={summary} />
+            <QualityCharts buckets={summary.buckets} />
+          </>
+        )}
+        <Alert
+          isInline
+          variant="danger"
+          title={intl.formatMessage(messages.qualityDashboardRowsError)}
+          style={{ marginTop: 16 }}
+        />
+      </>
     );
   }
 
@@ -459,6 +487,14 @@ const QualityDashboard: React.FC = () => {
           <QualityKpis summary={summary} />
           <QualityCharts buckets={summary.buckets} />
         </>
+      )}
+      {summaryError && (
+        <Alert
+          isInline
+          variant="warning"
+          title={intl.formatMessage(messages.qualityDashboardSummaryError)}
+          style={{ marginBottom: 16 }}
+        />
       )}
       <InnerScrollContainer>
         <Table aria-label={intl.formatMessage(messages.qualityDashboardTitle)} variant="compact">

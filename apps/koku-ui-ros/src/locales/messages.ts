@@ -1553,6 +1553,16 @@ export default defineMessages({
     description: 'Error state for quality metrics dashboard',
     id: 'qualityDashboardError',
   },
+  qualityDashboardRowsError: {
+    defaultMessage: 'Recommendation rows could not be loaded, so the table is unavailable. Please try again later.',
+    description: 'Inline notice when the quality rows fetch fails but the summary loaded',
+    id: 'qualityDashboardRowsError',
+  },
+  qualityDashboardSummaryError: {
+    defaultMessage: 'The quality summary could not be loaded. The rows below are still current.',
+    description: 'Inline notice when the quality summary fetch fails but the rows loaded',
+    id: 'qualityDashboardSummaryError',
+  },
   qualityKpiStability: {
     defaultMessage: 'Overall stability',
     description: 'KPI card title for overall recommendation stability percentage',
@@ -3718,6 +3728,11 @@ export default defineMessages({
     defaultMessage: 'No recommendation history available for this container.',
     description: 'Empty state when no history data is returned',
     id: 'historyChartEmpty',
+  },
+  historyChartNoRecommendations: {
+    defaultMessage: 'No recommendation values were recorded for this container in this window.',
+    description: 'Empty state when history rows exist but every recommendation value is empty',
+    id: 'historyChartNoRecommendations',
   },
   historyChartCpuTitle: {
     defaultMessage: 'CPU Recommendation Trend',

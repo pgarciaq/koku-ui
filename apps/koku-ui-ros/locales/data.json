@@ -2326,6 +2326,12 @@
         "value": "MiB"
       }
     ],
+    "historyChartNoRecommendations": [
+      {
+        "type": 0,
+        "value": "No recommendation values were recorded for this container in this window."
+      }
+    ],
     "historyChartTitle": [
       {
         "type": 0,
@@ -5014,6 +5020,18 @@
       {
         "type": 0,
         "value": "Unable to load quality metrics. Please try again later."
+      }
+    ],
+    "qualityDashboardRowsError": [
+      {
+        "type": 0,
+        "value": "Recommendation rows could not be loaded, so the table is unavailable. Please try again later."
+      }
+    ],
+    "qualityDashboardSummaryError": [
+      {
+        "type": 0,
+        "value": "The quality summary could not be loaded. The rows below are still current."
       }
     ],
     "qualityDashboardTitle": [

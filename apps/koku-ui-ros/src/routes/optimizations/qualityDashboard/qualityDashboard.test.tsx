@@ -17,9 +17,7 @@ import { QualityDashboard } from './qualityDashboard';
 // carry no logic of their own (all shaping lives in qualitySeries, covered by
 // qualitySeries.test.ts).
 jest.mock('./qualityCharts', () => ({
-  QualityCharts: ({ buckets }: { buckets: unknown[] }) => (
-    <div data-testid="quality-charts">{buckets.length}</div>
-  ),
+  QualityCharts: ({ buckets }: { buckets: unknown[] }) => <div data-testid="quality-charts">{buckets.length}</div>,
 }));
 
 jest.mock('./qualityToolbar', () => ({
@@ -135,7 +133,9 @@ describe('QualityDashboard header (#1039)', () => {
 
     screen.getByRole('button', { name: 'Next' }).click();
 
-    await waitFor(() => expect(fetchQualityMetrics).toHaveBeenLastCalledWith(expect.objectContaining({ offset: '50' })));
+    await waitFor(() =>
+      expect(fetchQualityMetrics).toHaveBeenLastCalledWith(expect.objectContaining({ offset: '50' }))
+    );
     await screen.findByText('ctr-b');
 
     const kpis = kpiValues();
@@ -259,7 +259,13 @@ describe('QualityDashboard summary request ordering (#1203)', () => {
         adoption_pct: 0.25,
         oom_events_total: 7,
         buckets: [
-          { date: '2026-04-04', recommendation_count: 30, stability_pct: 0.55, adoption_pct: 0.25, oom_events_total: 7 },
+          {
+            date: '2026-04-04',
+            recommendation_count: 30,
+            stability_pct: 0.55,
+            adoption_pct: 0.25,
+            oom_events_total: 7,
+          },
         ],
       },
     };
@@ -314,5 +320,58 @@ describe('QualityDashboard summary request ordering (#1203)', () => {
 
     expect(screen.getByText('pvc-new')).toBeInTheDocument();
     expect(screen.queryByText('Unable to load quality metrics. Please try again later.')).toBeNull();
+  });
+});
+
+// #1207 (V21-LEG1-K4-03): the rows and the summary are independent fetches, but
+// the render gate tested them together and returned one EmptyState for both — a
+// failed summary blanked rows that had loaded, and a failed rows fetch hid the
+// summary that had loaded.
+describe('QualityDashboard partial failures (#1207)', () => {
+  const fullError = 'Unable to load quality metrics. Please try again later.';
+  const rowsNotice = 'Recommendation rows could not be loaded, so the table is unavailable. Please try again later.';
+  const summaryNotice = 'The quality summary could not be loaded. The rows below are still current.';
+
+  beforeEach(() => {
+    (fetchQualitySummary as jest.Mock).mockResolvedValue({ data: periodSummary });
+    (fetchQualityMetrics as jest.Mock).mockResolvedValue({
+      data: { data: pageARows, meta: { count: 120 } },
+    });
+  });
+
+  it('renders the loaded rows and names the failed summary', async () => {
+    (fetchQualitySummary as jest.Mock).mockRejectedValue(new Error('summary down'));
+
+    renderDashboard();
+
+    expect(await screen.findByText('ctr-a')).toBeInTheDocument();
+    expect(screen.getByText(summaryNotice)).toBeInTheDocument();
+    // The population header has no data to show, so it is absent rather than a
+    // zero-filled KPI card.
+    expect(screen.queryByText('Overall stability')).toBeNull();
+    expect(screen.queryByText(fullError)).toBeNull();
+  });
+
+  it('renders the loaded summary and names the failed rows', async () => {
+    (fetchQualityMetrics as jest.Mock).mockRejectedValue(new Error('rows down'));
+
+    renderDashboard();
+
+    expect(await screen.findByText('72.0%')).toBeInTheDocument();
+    expect(await screen.findByText(rowsNotice)).toBeInTheDocument();
+    // No rows arrived: the table and the "no data for these filters" empty state
+    // must both be absent, because the rows did not load — they were not empty.
+    expect(screen.queryByText('ctr-a')).toBeNull();
+    expect(screen.queryByText('No quality metrics data is available for the selected filters.')).toBeNull();
+    expect(screen.queryByText(fullError)).toBeNull();
+  });
+
+  it('keeps the full error state when both fetches fail', async () => {
+    (fetchQualitySummary as jest.Mock).mockRejectedValue(new Error('summary down'));
+    (fetchQualityMetrics as jest.Mock).mockRejectedValue(new Error('rows down'));
+
+    renderDashboard();
+
+    expect(await screen.findByText(fullError)).toBeInTheDocument();
   });
 });

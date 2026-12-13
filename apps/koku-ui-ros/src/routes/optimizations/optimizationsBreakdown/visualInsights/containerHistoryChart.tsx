@@ -64,6 +64,20 @@ export const buildHistorySeries = (data: HistoryRow[]) => {
   };
 };
 
+// #1207: rows whose recommendation columns are all null draw titled axes,
+// legends and an empty plot — visually identical to a healthy empty history.
+// #1062 settled the MIXED case (a gap in some series is drawn as a gap); this
+// covers only the degenerate all-null case, where nothing can be drawn at all.
+// Exported so the predicate is asserted without rendering a chart.
+export const hasAnyRecommendation = (data: HistoryRow[]) =>
+  data.some(
+    row =>
+      row.rec_cpu_limit_millicores != null ||
+      row.rec_cpu_request_millicores != null ||
+      row.rec_memory_limit_kib != null ||
+      row.rec_memory_request_kib != null
+  );
+
 const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) => {
   const intl = useIntl();
   const cpuContainerRef = useRef<HTMLDivElement>(null);
@@ -108,6 +122,20 @@ const ContainerHistoryChart: React.FC<ContainerHistoryChartProps> = ({ data }) =
           {intl.formatMessage(messages.historyChartTitle)}
         </Title>
         <EmptyStateBody>{intl.formatMessage(messages.historyChartEmpty)}</EmptyStateBody>
+      </EmptyState>
+    );
+  }
+
+  // #1207: rows came back, but no recommendation was recorded in any of them.
+  // Drawing the axes here produced an empty plot that read as "the container
+  // used nothing" rather than "there is nothing to plot".
+  if (!hasAnyRecommendation(data)) {
+    return (
+      <EmptyState variant={EmptyStateVariant.sm}>
+        <Title headingLevel="h4" size="md">
+          {intl.formatMessage(messages.historyChartTitle)}
+        </Title>
+        <EmptyStateBody>{intl.formatMessage(messages.historyChartNoRecommendations)}</EmptyStateBody>
       </EmptyState>
     );
   }
