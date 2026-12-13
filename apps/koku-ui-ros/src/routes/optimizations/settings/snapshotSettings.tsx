@@ -30,6 +30,7 @@ import {
   resetSnapshotSettings,
   updateSnapshotSettings,
 } from 'api/ros/snapshotSettings';
+import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -103,11 +104,23 @@ const SnapshotSettingsPage: React.FC = () => {
   const [rateError, setRateError] = useState<string | undefined>();
   const [alert, setAlert] = useState<{ variant: 'success' | 'danger'; message: string } | null>(null);
 
+  // #1204 (V21-LEG1-K4-06): this surface never had the request guard the decay
+  // page got in #1062. At the pin the rendered UI serializes loads (the
+  // spinner branch replaces the whole form, including Save and Reset — the
+  // only controls that start a load), so the guard is parity/defence in
+  // depth: any future path that lets two loads overlap, or a StrictMode
+  // double-mounted dev tree, gets last-writer-wins prevention for free.
+  const latestSettingsRequest = useLatestRequest();
+
   const loadSettings = useCallback(async () => {
+    const isCurrent = latestSettingsRequest.begin();
     setIsLoading(true);
     setAlert(null);
     try {
       const response = await fetchSnapshotSettings();
+      if (!isCurrent()) {
+        return;
+      }
       const data = response.data;
       setSettings(data);
       setFormState({
@@ -125,11 +138,16 @@ const SnapshotSettingsPage: React.FC = () => {
       setValidation({});
       setRateError(undefined);
     } catch {
+      if (!isCurrent()) {
+        return;
+      }
       setSettings(null);
       setFormState(null);
     }
-    setIsLoading(false);
-  }, []);
+    if (isCurrent()) {
+      setIsLoading(false);
+    }
+  }, [latestSettingsRequest]);
 
   useEffect(() => {
     loadSettings();

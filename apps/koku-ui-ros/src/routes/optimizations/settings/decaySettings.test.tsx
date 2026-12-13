@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { fetchRecommendationTermSettings, updateRecommendationTermSettings } from 'api/ros/termSettings';
+import { fetchRecommendationTermSettings, resetRecommendationTermSettings, updateRecommendationTermSettings } from 'api/ros/termSettings';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 
@@ -9,6 +9,7 @@ jest.mock('api/ros/termSettings');
 
 const mockFetch = fetchRecommendationTermSettings as jest.MockedFunction<typeof fetchRecommendationTermSettings>;
 const mockUpdate = updateRecommendationTermSettings as jest.MockedFunction<typeof updateRecommendationTermSettings>;
+const mockResetApi = resetRecommendationTermSettings as jest.MockedFunction<typeof resetRecommendationTermSettings>;
 
 const mockTermSettingsResponse = {
   data: {
@@ -226,5 +227,107 @@ describe('DecaySettings request ordering (#1062)', () => {
     });
 
     expect(getNumberInput('window-short').value).toBe('3');
+  });
+});
+
+// #1204 (V21-LEG5-UI-B-03): the #1062 guard keys on request recency, not tab
+// identity. A save or reset that resolves after a tab switch starts a reload
+// for the tab the user left — "newest" by recency — and its write lands under
+// whichever tab is on screen.
+describe('DecaySettings writes follow the tab the user is on (#1204)', () => {
+  const getNumberInput = (id: string) => document.querySelector(`#${id} input`) as HTMLInputElement;
+
+  it('keeps the Node form when a Container save resolves after the tab switch', async () => {
+    const mountFetch = deferred<any>();
+    const nodeFetch = deferred<any>();
+    const putFetch = deferred<any>();
+    mockFetch.mockReturnValueOnce(mountFetch.promise).mockReturnValueOnce(nodeFetch.promise);
+    mockUpdate.mockReturnValueOnce(putFetch.promise);
+
+    render(<DecaySettings />, { wrapper });
+
+    // Mount loads the Container tab; an edit enables Save.
+    await act(async () => {
+      mountFetch.resolve(termsFor([1, 7, 15]) as any);
+    });
+    await waitFor(() => expect(getNumberInput('window-short')).toBeTruthy());
+    fireEvent.change(getNumberInput('window-short'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+    expect(mockUpdate.mock.calls[0][0]).toBe('container');
+
+    // The PUT is in flight: the user switches to Node.
+    fireEvent.click(screen.getByRole('tab', { name: 'Node' }));
+    await waitFor(() => expect(mockFetch).toHaveBeenNthCalledWith(2, 'node'));
+    await act(async () => {
+      nodeFetch.resolve(termsFor([3, 10, 30]) as any);
+    });
+    await waitFor(() => expect(getNumberInput('window-short').value).toBe('3'));
+
+    // The Container PUT resolves late. The reload it triggers is for a tab the
+    // user left: it must not run, and the Node values must survive.
+    await act(async () => {
+      putFetch.resolve(termsFor([1, 7, 15]) as any);
+    });
+
+    expect(getNumberInput('window-short').value).toBe('3');
+    // No 'container' reload was started after the switch.
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    // The success banner belongs to the view the user is no longer on.
+    expect(screen.queryByText('Term settings saved. Changes apply on the next recommendation cycle.')).toBeNull();
+  });
+
+  it('keeps the Node form when a Container reset resolves after the tab switch', async () => {
+    const mountFetch = deferred<any>();
+    const nodeFetch = deferred<any>();
+    const resetFetch = deferred<any>();
+    mockFetch.mockReturnValueOnce(mountFetch.promise).mockReturnValueOnce(nodeFetch.promise);
+    mockResetApi.mockReturnValueOnce(resetFetch.promise);
+
+    render(<DecaySettings />, { wrapper });
+
+    await act(async () => {
+      mountFetch.resolve(termsFor([1, 7, 15]) as any);
+    });
+    await waitFor(() => expect(getNumberInput('window-short')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    await waitFor(() => expect(mockResetApi).toHaveBeenCalledTimes(1));
+    expect(mockResetApi.mock.calls[0][0]).toBe('container');
+
+    // The reset is in flight: the user switches to Node.
+    fireEvent.click(screen.getByRole('tab', { name: 'Node' }));
+    await waitFor(() => expect(mockFetch).toHaveBeenNthCalledWith(2, 'node'));
+    await act(async () => {
+      nodeFetch.resolve(termsFor([3, 10, 30]) as any);
+    });
+    await waitFor(() => expect(getNumberInput('window-short').value).toBe('3'));
+
+    // The Container reset resolves late; its reload must not run for the tab
+    // the user left.
+    await act(async () => {
+      resetFetch.resolve(termsFor([1, 7, 15]) as any);
+    });
+
+    expect(getNumberInput('window-short').value).toBe('3');
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Term settings reset to defaults.')).toBeNull();
+  });
+
+  it('still reloads and reports success when the save resolves on the same tab', async () => {
+    mockFetch.mockResolvedValueOnce(termsFor([1, 7, 15]) as any).mockResolvedValueOnce(termsFor([4, 8, 16]) as any);
+    mockUpdate.mockResolvedValue({ data: {} } as any);
+
+    render(<DecaySettings />, { wrapper });
+
+    await waitFor(() => expect(getNumberInput('window-short')).toBeTruthy());
+    fireEvent.change(getNumberInput('window-short'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    // Same-tab saves keep today's behaviour: the reload runs and refreshes
+    // the values. (The banner itself is flushed away by loadSettings'
+    // setAlert(null) before a paint — U5 owns that behaviour, not this unit.)
+    await waitFor(() => expect(mockFetch).toHaveBeenNthCalledWith(2, 'container'));
+    await waitFor(() => expect(getNumberInput('window-short').value).toBe('4'));
   });
 });

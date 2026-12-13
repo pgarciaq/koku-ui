@@ -31,7 +31,7 @@ import {
 } from 'api/ros/termSettings';
 import { useLatestRequest } from 'hooks/useLatestRequest';
 import messages from 'locales/messages';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import { DecayCurveChart } from './decayCurveChart';
@@ -90,7 +90,17 @@ const DecaySettings: React.FC = () => {
   // The previous tab's response could land after the new tab was already
   // showing, filling the form with another plugin's terms (#1062). Only the
   // newest load may write, including the reload that follows a save.
+  // #1204: recency alone is not enough — a save or reset that resolves after
+  // a tab switch starts a "newest" reload for the tab the user left. Writes
+  // must also match the tab on screen.
   const latestSettingsRequest = useLatestRequest();
+
+  // Mirrors the selected tab for the async save/reset continuations, which
+  // close over the tab that was active when the click happened.
+  const activeTabRef = useRef<RecommendationTermSettingsType>(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
 
   const loadSettings = useCallback(
     async (type: RecommendationTermSettingsType) => {
@@ -100,6 +110,11 @@ const DecaySettings: React.FC = () => {
       try {
         const response = await fetchRecommendationTermSettings(type);
         if (!isCurrent()) {
+          return;
+        }
+        if (activeTabRef.current !== type) {
+          // Newest request, wrong tab: the user moved away. The tab they
+          // moved to has its own load in flight; this one must not write.
           return;
         }
         const data = response.data;
@@ -115,13 +130,13 @@ const DecaySettings: React.FC = () => {
         setFormState(newFormState);
         setValidation({});
       } catch {
-        if (!isCurrent()) {
+        if (!isCurrent() || activeTabRef.current !== type) {
           return;
         }
         setTerms([]);
         setFormState({});
       }
-      if (isCurrent()) {
+      if (isCurrent() && activeTabRef.current === type) {
         setIsLoading(false);
       }
     },
@@ -189,32 +204,47 @@ const DecaySettings: React.FC = () => {
     if (updates.length === 0) {
       return;
     }
+    // #1204: the write belongs to the tab it was made on. If the user switches
+    // tabs while the request is in flight, neither its banner nor the reload
+    // it triggers belong on the view they moved to.
+    const savedTab = activeTab;
     setIsSaving(true);
     setAlert(null);
     try {
-      await updateRecommendationTermSettings(activeTab, updates);
-      setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsSaveSuccess) });
-      await loadSettings(activeTab);
+      await updateRecommendationTermSettings(savedTab, updates);
+      if (activeTabRef.current === savedTab) {
+        setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsSaveSuccess) });
+        await loadSettings(savedTab);
+      }
     } catch {
-      setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsSaveError) });
+      if (activeTabRef.current === savedTab) {
+        setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsSaveError) });
+      }
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
   };
 
   const handleReset = async () => {
     if (settingsLocked) {
       return;
     }
+    const resetTab = activeTab;
     setIsSaving(true);
     setAlert(null);
     try {
-      await resetRecommendationTermSettings(activeTab);
-      setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsResetSuccess) });
-      await loadSettings(activeTab);
+      await resetRecommendationTermSettings(resetTab);
+      if (activeTabRef.current === resetTab) {
+        setAlert({ variant: 'success', message: intl.formatMessage(messages.decaySettingsResetSuccess) });
+        await loadSettings(resetTab);
+      }
     } catch {
-      setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsResetError) });
+      if (activeTabRef.current === resetTab) {
+        setAlert({ variant: 'danger', message: intl.formatMessage(messages.decaySettingsResetError) });
+      }
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
   };
 
   return (

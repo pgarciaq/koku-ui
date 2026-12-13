@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { SnapshotSettings } from 'api/ros/snapshotSettings';
 import {
   clearSnapshotCostRate,
@@ -45,6 +45,18 @@ const tenantSettings: SnapshotSettings = {
 };
 
 const wrapper = ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>;
+
+// A promise the test resolves or rejects by hand, so two loads can land out
+// of order (#1204).
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
 
 describe('SnapshotSettingsPage', () => {
   beforeEach(() => {
@@ -196,5 +208,37 @@ describe('SnapshotSettingsPage', () => {
     await waitFor(() => {
       expect(mockReset).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+// #1204 (V21-LEG1-K4-06) reachability: at the pin, the spinner branch
+// (isLoading ? <Spinner/> : ... ) replaces the whole form — including Save and
+// Reset, the only two controls that start a load — whenever a load is in
+// flight. Two concurrent loads therefore cannot be produced through the
+// rendered UI, which is why the request guard this batch added to
+// loadSettings is parity/defence-in-depth with no red-first behavioural test:
+// any forced-concurrency test would have to mock the page's own render gate.
+// This test pins the serialization fact. If it ever fails, a second
+// load-triggering control appeared during loading and the guard becomes the
+// only protection — revisit the #1204 notes.
+describe('SnapshotSettings load serialization (#1204)', () => {
+  it('no load-triggering control is rendered while a load is in flight', async () => {
+    const pending = deferred<any>();
+    mockFetch.mockReturnValueOnce(pending.promise);
+
+    render(<SnapshotSettingsPage />, { wrapper });
+
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1));
+
+    expect(screen.getByRole('progressbar')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reset to defaults' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+
+    await act(async () => {
+      pending.resolve({ data: autoSettings } as any);
+    });
+
+    expect(screen.getByRole('button', { name: 'Reset to defaults' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
   });
 });
