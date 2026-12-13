@@ -213,12 +213,14 @@ const useMapToProps = ({ queryStateName }: HcpBreakdownMapProps): HcpBreakdownSt
   const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
   const queryFromRoute = useQueryFromRoute();
   const location = useLocation();
-  const listQueryState = location?.state?.[queryStateName] ?? {};
+
+  // #1201: URL-first projection for the fetch, matching the labels.
+  const { term, engine } = useBreakdownProjection(queryStateName);
 
   const reportQueryString = encodeRosDetailFetchQuery({
     id: queryFromRoute ? queryFromRoute.id : '',
-    term: listQueryState.term,
-    engine: listQueryState.engine,
+    term,
+    engine,
     // #694: scope rides the report path (known to the API); the management
     // sub-tab detail must be gated on the same scope its list used, or the
     // detail 404s for management rows.

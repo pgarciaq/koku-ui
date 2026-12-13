@@ -57,13 +57,16 @@ const OptimizationsOcpBreakdown: React.FC<OptimizationsOcpBreakdownProps> = ({
   };
 
   // Both cards share this query, so writing the selection here refetches each
-  // table and keeps the toolbar in sync (#1035).
+  // table and keeps the toolbar in sync (#1035). The cursor must be dropped
+  // too: the generic builder prefers `after` over `offset` whenever it is
+  // set, so zeroing only the offset kept the previous page boundary and the
+  // new projection started past its first rows (#1201).
   const handleOnIntervalSelect = (value: Interval) => {
-    setQuery({ ...query, offset: 0, term: value });
+    setQuery({ ...query, after: undefined, offset: 0, term: value });
   };
 
   const handleOnOptimizationTypeSelect = (value: OptimizationType) => {
-    setQuery({ ...query, engine: value, offset: 0 });
+    setQuery({ ...query, after: undefined, engine: value, offset: 0 });
   };
 
   return (

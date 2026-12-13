@@ -164,3 +164,42 @@ describe('VmBreakdown peak hours', () => {
     expect(screen.getByText('cluster-1')).toBeInTheDocument();
   });
 });
+
+// #1201 (V21-LEG1-K3-01 / V21-LEG5-UI-B-02): the VM breakdown's fetch key took
+// term/engine from location.state only, and the VM row URLs carried identity
+// only — a pasted or shared detail URL fetched the default projection.
+describe('VmBreakdown URL projection fetch (#1201)', () => {
+  test('a stateless URL fetches the URL term and engine, not the default projection', () => {
+    const { rosActions, rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(undefined);
+    rosSelectors.selectRosFetchStatus.mockReturnValue(2);
+    rosSelectors.selectRosError.mockReturnValue(undefined);
+    (rosActions.fetchRosReport as jest.Mock).mockClear();
+
+    const store = createTestStore();
+    render(
+      <Provider store={store}>
+        <IntlProvider locale="en" messages={messages.en}>
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: '/breakdown',
+                search: '?id=web-vm&cluster_uuid=cluster-1&namespace=prod&term=long_term&engine=performance',
+              },
+            ]}
+          >
+            <VmBreakdown queryStateName="vmDetailsState" />
+          </MemoryRouter>
+        </IntlProvider>
+      </Provider>
+    );
+
+    expect(rosActions.fetchRosReport).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.stringContaining('&term=long_term&engine=performance')
+    );
+    const queryString = (rosActions.fetchRosReport as jest.Mock).mock.calls[0][2] as string;
+    expect(queryString).not.toContain('short_term');
+  });
+});

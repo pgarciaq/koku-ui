@@ -23,6 +23,7 @@ import { rosActions, rosSelectors } from 'store/ros';
 import { breadcrumbLabelKey } from 'utils/props';
 
 import { styles } from '../optimizationsBreakdown.styles';
+import { useBreakdownProjection } from '../useBreakdownProjection';
 import { QuotaBreakdownExplanation } from './quotaBreakdownExplanation';
 import { QuotaBreakdownHeader } from './quotaBreakdownHeader';
 import { QuotaBreakdownHistoryCharts } from './quotaBreakdownHistoryCharts';
@@ -131,8 +132,8 @@ const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
   const clusterUuid = (queryFromRoute as any)?.cluster_uuid ?? listQueryState.cluster_uuid;
   const namespace = (queryFromRoute as any)?.namespace ?? listQueryState.namespace;
   const quotaName = normalizeQuotaName(queryFromRoute?.id ?? listQueryState.quota_name);
-  const term = listQueryState.term;
-  const engine = listQueryState.engine;
+  // #1201: URL-first projection for the fetch, matching the labels.
+  const { term, engine } = useBreakdownProjection(queryStateName);
 
   const reportQueryString = encodeQuotaDetailFetchQuery({
     cluster_uuid: clusterUuid,

@@ -348,12 +348,17 @@ const useMapToProps = ({ queryStateName }: VmBreakdownMapProps): VmBreakdownStat
   const namespace = (queryFromRoute as any)?.namespace ?? listQueryState.namespace;
   const vmName = queryFromRoute?.id ?? listQueryState.vm_name;
 
+  // #1201: URL-first projection for the fetch — a fresh tab has no
+  // vmDetailsState, and a state-only fetch ignored even a hand-edited
+  // ?term=&engine=.
+  const { term, engine } = useBreakdownProjection(queryStateName);
+
   const reportQueryString = encodeVmDetailFetchQuery({
     cluster_uuid: clusterUuid ?? '',
     namespace: namespace ?? '',
     vm_name: vmName ?? '',
-    term: listQueryState.term,
-    engine: listQueryState.engine,
+    term,
+    engine,
   });
   const report: any = useSelector((state: RootState) =>
     rosSelectors.selectRos(state, reportPathsType, reportType, reportQueryString)

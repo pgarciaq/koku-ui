@@ -195,3 +195,40 @@ describe('NodeBreakdown peak hours', () => {
     expect(screen.queryByTestId('peak-hours-sizing-card')).not.toBeInTheDocument();
   });
 });
+
+// #1201 (V21-LEG1-K3-01): the node breakdown's fetch key took term/engine from
+// location.state only — a pasted URL fetched the default projection while the
+// detail page labelled itself with the requested one.
+describe('NodeBreakdown URL projection fetch (#1201)', () => {
+  test('a stateless URL fetches the URL term and engine, not the default projection', () => {
+    const { rosActions, rosSelectors } = require('store/ros');
+    rosSelectors.selectRos.mockReturnValue(undefined);
+    rosSelectors.selectRosFetchStatus.mockReturnValue(2);
+    rosSelectors.selectRosError.mockReturnValue(undefined);
+    (rosActions.fetchRosReport as jest.Mock).mockClear();
+
+    const store = createTestStore();
+    render(
+      <Provider store={store}>
+        <IntlProvider locale="en" messages={messages.en}>
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: '/breakdown',
+                search: '?id=worker-1&term=long_term&engine=performance',
+              },
+            ]}
+          >
+            <NodeBreakdown queryStateName="nodeDetailsState" />
+          </MemoryRouter>
+        </IntlProvider>
+      </Provider>
+    );
+
+    expect(rosActions.fetchRosReport).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.stringContaining('filter%5Bterm%5D=long_term&filter%5Bengine%5D=performance')
+    );
+  });
+});

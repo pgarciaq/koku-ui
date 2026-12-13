@@ -125,4 +125,36 @@ describe('OptimizationsBreakdown', () => {
 
     expect(await screen.findByText('Oops!')).toBeTruthy();
   });
+
+  // #1201 (V21-LEG1-K3-01): a pasted detail URL has router state empty, so the
+  // fetch key used to contain no projection filters and the request served the
+  // default projection under the label the URL asked for.
+  test('fetches the URL term and engine when the entry has no router state (#1201)', async () => {
+    const previousSearch = mockLocation.search;
+    const previousState = mockLocation.state;
+    mockLocation.search = '?id=test-id&term=long_term&engine=performance';
+    mockLocation.state = {};
+
+    const { rosActions } = require('store/ros');
+    (rosActions.fetchRosReport as jest.Mock).mockClear();
+
+    try {
+      render(
+        <IntlProvider locale="en">
+          <OptimizationsBreakdown queryStateName={queryStateName} />
+        </IntlProvider>
+      );
+
+      await waitFor(() => {
+        expect(rosActions.fetchRosReport).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.anything(),
+          expect.stringContaining('filter%5Bterm%5D=long_term&filter%5Bengine%5D=performance')
+        );
+      });
+    } finally {
+      mockLocation.search = previousSearch;
+      mockLocation.state = previousState;
+    }
+  });
 });

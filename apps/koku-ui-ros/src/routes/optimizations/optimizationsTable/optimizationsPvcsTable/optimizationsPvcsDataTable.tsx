@@ -187,7 +187,7 @@ const OptimizationsPvcsDataTable: React.FC<OptimizationsPvcsDataTableOwnProps> =
       const clusterLabel = getClusterDisplayLabel(item.cluster_alias, item.cluster_uuid);
       const breakdownPath =
         linkPath && item.cluster_uuid && item.namespace && item.persistentvolumeclaim
-          ? `${linkPath}?id=${encodeURIComponent(item.persistentvolumeclaim)}&cluster_uuid=${encodeURIComponent(item.cluster_uuid)}&namespace=${encodeURIComponent(item.namespace)}`
+          ? `${linkPath}?id=${encodeURIComponent(item.persistentvolumeclaim)}&cluster_uuid=${encodeURIComponent(item.cluster_uuid)}&namespace=${encodeURIComponent(item.namespace)}${term ? `&term=${encodeURIComponent(term)}` : ''}`
           : undefined;
 
       newRows.push({

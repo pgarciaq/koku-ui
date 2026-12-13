@@ -83,6 +83,7 @@ const getSavingsCell = (item: VmRecommendationData, intl: any) => {
 
 const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
   breadcrumbLabel,
+  engine,
   filterBy,
   groupBy = '',
   isLoading,
@@ -93,6 +94,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
   onSort,
   orderBy,
   report,
+  term,
 }) => {
   const intl = useIntl();
   const [columns, setColumns] = useState([]);
@@ -213,7 +215,7 @@ const OptimizationsVmsDataTable: React.FC<OptimizationsVmsDataTableProps> = ({
       const lastReported = item.last_recommended_at ? getTimeFromNow(item.last_recommended_at) : '—';
       const breakdownPath =
         linkPath && item.cluster_uuid && item.namespace && item.vm_name
-          ? `${linkPath}?id=${encodeURIComponent(item.vm_name)}&cluster_uuid=${encodeURIComponent(item.cluster_uuid)}&namespace=${encodeURIComponent(item.namespace)}${breadcrumbLabel ? `&breadcrumb_label=${encodeURIComponent(breadcrumbLabel)}` : ''}`
+          ? `${linkPath}?id=${encodeURIComponent(item.vm_name)}&cluster_uuid=${encodeURIComponent(item.cluster_uuid)}&namespace=${encodeURIComponent(item.namespace)}${breadcrumbLabel ? `&breadcrumb_label=${encodeURIComponent(breadcrumbLabel)}` : ''}${term ? `&term=${encodeURIComponent(term)}` : ''}${engine ? `&engine=${encodeURIComponent(engine)}` : ''}`
           : undefined;
 
       newRows.push({

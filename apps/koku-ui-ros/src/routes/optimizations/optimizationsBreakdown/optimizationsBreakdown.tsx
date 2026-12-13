@@ -245,12 +245,15 @@ const useMapToProps = ({ queryStateName }: OptimizationsBreakdownMapProps): Opti
   const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
   const queryFromRoute = useQueryFromRoute();
   const location = useLocation();
-  const listQueryState = location?.state?.[queryStateName] ?? {};
+  // #1201: the fetch key must use the same URL-first projection the header
+  // labels use — a pasted or shared URL has empty router state, and the
+  // encoder omits undefined projection filters.
+  const { term, engine } = useBreakdownProjection(queryStateName);
 
   const reportQueryString = encodeRosDetailFetchQuery({
     id: queryFromRoute ? queryFromRoute.id : '',
-    term: listQueryState.term,
-    engine: listQueryState.engine,
+    term,
+    engine,
   });
   const report: any = useSelector((state: RootState) =>
     rosSelectors.selectRos(state, reportPathsType, reportType, reportQueryString)
