@@ -106,6 +106,10 @@ const SnapshotSettingsPage: React.FC = () => {
   // env var set a rate (#1092).
   const [autoRate, setAutoRate] = useState(true);
   const [rateInput, setRateInput] = useState('');
+  // #1206: whether the operator edited the rate field since the last load. The
+  // PUT carries the rate only when they did, so a threshold-only save cannot
+  // replace a stored tenant rate with the 6-digit form the field displays.
+  const [rateTouched, setRateTouched] = useState(false);
   const [rateError, setRateError] = useState<string | undefined>();
   const [alert, setAlert] = useState<{ variant: 'success' | 'danger'; message: string } | null>(null);
 
@@ -140,6 +144,8 @@ const SnapshotSettingsPage: React.FC = () => {
       setRateInput(
         isTenantRate && data.cost_per_gib_month_usd !== null ? formatRateForInput(data.cost_per_gib_month_usd) : ''
       );
+      // The reloaded value is the new baseline: nothing is dirty yet.
+      setRateTouched(false);
       setValidation({});
       setRateError(undefined);
     } catch {
@@ -196,6 +202,7 @@ const SnapshotSettingsPage: React.FC = () => {
 
   const handleRateChange = (value: string) => {
     setRateInput(value);
+    setRateTouched(true);
     setRateError(validateRate(value));
   };
 
@@ -208,6 +215,18 @@ const SnapshotSettingsPage: React.FC = () => {
 
   const hasValidationErrors = Object.values(validation).some(Boolean) || (!autoRate && rateError !== undefined);
 
+  // #1206: the field displays `formatRateForInput`'s 6 significant digits while
+  // the column is a REAL (float4), so `0.07` is served as 0.07000000029802322.
+  // Comparing Number(rateInput) against that raw value read the float32
+  // artefact as an edit: the page was dirty on first paint and Save was enabled
+  // before the operator touched anything. The baseline is the same display form
+  // the field starts from, and the comparison is exact — a delta would swallow
+  // real edits (0.001 is 1.4% of 0.07).
+  const baselineRateInput =
+    settings?.cost_per_gib_month_usd_source === 'tenant' && settings.cost_per_gib_month_usd !== null
+      ? formatRateForInput(settings.cost_per_gib_month_usd)
+      : '';
+
   const hasChanges = (() => {
     if (!settings || !formState) {
       return false;
@@ -218,7 +237,9 @@ const SnapshotSettingsPage: React.FC = () => {
     if (autoRate) {
       return settings.cost_per_gib_month_usd_source === 'tenant';
     }
-    return settings.cost_per_gib_month_usd_source !== 'tenant' || Number(rateInput) !== settings.cost_per_gib_month_usd;
+    // Auto off: leaving the per-cluster pricing is itself a change; with a
+    // stored tenant rate only an edited field is.
+    return settings.cost_per_gib_month_usd_source !== 'tenant' || rateInput !== baselineRateInput;
   })();
 
   const handleSave = async () => {
@@ -229,7 +250,11 @@ const SnapshotSettingsPage: React.FC = () => {
     setAlert(null);
     const clearingRate = autoRate && settings.cost_per_gib_month_usd_source === 'tenant';
     const update: SnapshotSettingsUpdate = { ...formState };
-    if (!autoRate) {
+    // #1206: the PUT omits the rate when the operator did not edit the field, so
+    // a threshold-only save leaves a stored tenant rate exactly as served
+    // instead of rewriting it with the 6-digit form the field displays. A new
+    // override (no stored tenant rate) always carries the typed value.
+    if (!autoRate && (rateTouched || settings.cost_per_gib_month_usd_source !== 'tenant')) {
       update.cost_per_gib_month_usd = Number(rateInput);
     }
     // PUT omits the rate by design, so a stored tenant rate survives it; the

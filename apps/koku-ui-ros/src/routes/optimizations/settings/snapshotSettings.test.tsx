@@ -312,6 +312,85 @@ describe('SnapshotSettings reports each write outcome separately (#1205)', () =>
   });
 });
 
+// #1206 (V21-LEG1-K1-01, K1-02): the stored rate is a REAL (float4) column, so
+// `0.07` is served as 0.07000000029802322 while the field shows the 6-significant
+// -digit form. Comparing the field against the raw value made the page dirty on
+// first paint, and every save — including a threshold-only edit — PUT the
+// truncated display string back as the org rate.
+describe('SnapshotSettings cost-rate round trip (#1206)', () => {
+  const float4Rate = 0.07000000029802322;
+  const sevenDigitFloat4 = 0.12345670163631439;
+  const rateInput = () => screen.getByLabelText('Cost per GiB-month (USD)') as HTMLInputElement;
+  const saveButton = () => screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+
+  it('is not dirty on load when the served float4 differs from its display form', async () => {
+    mockFetch.mockResolvedValue({ data: { ...tenantSettings, cost_per_gib_month_usd: float4Rate } } as any);
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(rateInput().value).toBe('0.07');
+    });
+
+    // The float32 artefact is not an edit: Save stays disabled until the
+    // operator changes something.
+    expect(saveButton().disabled).toBe(true);
+
+    // ...and a real threshold edit is what enables it.
+    fireEvent.change(screen.getByLabelText('Stale after (days)'), { target: { value: '91' } });
+    expect(saveButton().disabled).toBe(false);
+  });
+
+  it('leaves a stored tenant rate out of a threshold-only save', async () => {
+    mockFetch.mockResolvedValue({
+      data: { ...tenantSettings, cost_per_gib_month_usd: sevenDigitFloat4 },
+    } as any);
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(rateInput().value).toBe('0.123457');
+    });
+
+    fireEvent.change(screen.getByLabelText('Stale after (days)'), { target: { value: '91' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1);
+    });
+    const body = mockUpdate.mock.calls[0][0] as Record<string, unknown>;
+    expect(body).toMatchObject({ stale_days: 91 });
+    // PUT omits the rate by contract, so the stored float4 survives untouched.
+    expect(body).not.toHaveProperty('cost_per_gib_month_usd');
+  });
+
+  it('sends a typed rate un-rounded and is clean again after the reload', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ data: autoSettings } as any)
+      .mockResolvedValue({ data: { ...tenantSettings, cost_per_gib_month_usd: sevenDigitFloat4 } } as any);
+
+    render(<SnapshotSettingsPage />, { wrapper });
+    await waitFor(() => {
+      expect(rateInput().disabled).toBe(true);
+    });
+
+    fireEvent.click(screen.getByLabelText("Use each cluster's cost-model storage rate"));
+    fireEvent.change(rateInput(), { target: { value: '0.1234567' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1);
+    });
+    // The typed value is what the operator meant, not the field's 6-digit form.
+    expect((mockUpdate.mock.calls[0][0] as Record<string, unknown>).cost_per_gib_month_usd).toBe(0.1234567);
+
+    // The reload serves the float4 again; its display form is the new baseline,
+    // so the page is clean rather than immediately dirty after saving.
+    await waitFor(() => {
+      expect(rateInput().value).toBe('0.123457');
+    });
+    expect(saveButton().disabled).toBe(true);
+  });
+});
+
 // #1204 (V21-LEG1-K4-06) reachability: at the pin, the spinner branch
 // (isLoading ? <Spinner/> : ... ) replaces the whole form — including Save and
 // Reset, the only two controls that start a load — whenever a load is in
