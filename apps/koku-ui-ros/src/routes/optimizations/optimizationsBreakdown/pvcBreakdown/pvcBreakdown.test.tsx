@@ -40,10 +40,10 @@ jest.mock('store/ros', () => ({
   },
 }));
 
-const renderBreakdown = () =>
+const renderBreakdown = (linkState?: any) =>
   render(
     <IntlProvider locale="en">
-      <PvcBreakdown queryStateName={queryStateName} />
+      <PvcBreakdown linkState={linkState} queryStateName={queryStateName} />
     </IntlProvider>
   );
 
@@ -129,5 +129,66 @@ describe('PvcBreakdown error handling', () => {
     expect(screen.queryAllByText(/5\.0 GiB/)).toHaveLength(1);
 
     mockLocation.state[queryStateName].term = Interval.medium_term;
+  });
+});
+
+// #1210 (V21-LEG5-UI-B-01): the #1045 fix corrected the origin the HCCM route
+// passes down, but the destination was still read from router state only. A
+// fresh tab has none, `to={undefined}` resolves to the current pathname, and
+// "Back to optimizations" reloaded the detail route without its identity — the
+// corrected prop was asserted as passed, never as used (#1045 bypassed).
+describe('PvcBreakdown back path on a stateless entry (#1210)', () => {
+  const storageList = '/optimizations?tab=storage&sub=pvc';
+  const stateWithProjection = mockLocation.state;
+
+  beforeEach(() => {
+    // A fresh tab: the URL carries the identity, router state does not.
+    mockLocation.state = {};
+  });
+
+  afterEach(() => {
+    mockLocation.state = stateWithProjection;
+  });
+
+  const detailWithoutError = () =>
+    mockUseSelector
+      .mockImplementationOnce(() => ({
+        cluster_uuid: 'cluster-1',
+        namespace: 'ns-1',
+        persistentvolumeclaim: 'pvc-1',
+      }))
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => undefined);
+
+  it('resolves the back link from the linkState the route always builds', () => {
+    detailWithoutError();
+
+    renderBreakdown({ [queryStateName]: { breadcrumbPath: storageList } });
+
+    // A null href is the state-only lookup: React Router resolved
+    // `to={undefined}` to the current pathname.
+    expect(screen.getByText('Back to optimizations').closest('a')?.getAttribute('href')).toBe(storageList);
+  });
+
+  it('keeps the router-state path wherever one exists', () => {
+    mockLocation.state = { [queryStateName]: { breadcrumbPath: '/from-router-state' } };
+    detailWithoutError();
+
+    renderBreakdown({ [queryStateName]: { breadcrumbPath: storageList } });
+
+    expect(screen.getByText('Back to optimizations').closest('a')?.getAttribute('href')).toBe('/from-router-state');
+  });
+
+  it('gives the failed-fetch view the same fallback', () => {
+    mockUseSelector
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => FetchStatus.complete)
+      .mockImplementationOnce(() => ({ response: { status: 404 } }));
+
+    renderBreakdown({ [queryStateName]: { breadcrumbPath: storageList } });
+
+    // Pre-fix this link rendered `to="#"`: the error view is the one place a
+    // user with a deleted PVC lands, and its only escape went nowhere.
+    expect(screen.getByText('Back to optimizations').closest('a')?.getAttribute('href')).toBe(storageList);
   });
 });

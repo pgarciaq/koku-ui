@@ -45,6 +45,7 @@ const PvcBreakdown: React.FC<PvcBreakdownOwnProps> = ({ linkState, queryStateNam
   const { term } = useBreakdownProjection(queryStateName);
   const activeTermKey = termToApiKey(term);
   const { breadcrumbLabel, breadcrumbPath, report, reportError, reportFetchStatus } = useMapToProps({
+    linkState,
     queryStateName,
   });
   const detail = report as PvcRecommendationDetailResponse | undefined;
@@ -171,7 +172,7 @@ const useQueryFromRoute = () => {
   return parseQuery<Query>(location.search);
 };
 
-const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
+const useMapToProps = ({ linkState, queryStateName }: { linkState?: any; queryStateName: string }) => {
   const dispatch: ThunkDispatch<RootState, any, AnyAction> = useDispatch();
   const queryFromRoute = useQueryFromRoute();
   const location = useLocation();
@@ -203,9 +204,16 @@ const useMapToProps = ({ queryStateName }: { queryStateName: string }) => {
     }
   }, [clusterUuid, dispatch, namespace, pvcName, reportError, reportFetchStatus, reportQueryString]);
 
+  // #1210: on a fresh tab there is no router state, and `to={undefined}`
+  // resolves to the current pathname — "Back to optimizations" reloaded the
+  // detail route without its identity instead of returning to Storage. The HCCM
+  // route always builds this path into `linkState` (#1045), so it is the
+  // fallback; router state still wins wherever it exists.
+  const breadcrumbPath = listQueryState.breadcrumbPath ?? linkState?.[queryStateName]?.breadcrumbPath;
+
   return {
     breadcrumbLabel: queryFromRoute[breadcrumbLabelKey],
-    breadcrumbPath: listQueryState.breadcrumbPath,
+    breadcrumbPath,
     report,
     reportError,
     reportFetchStatus,
