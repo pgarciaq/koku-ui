@@ -23,7 +23,15 @@ jest.mock('./qualityCharts', () => ({
 }));
 
 jest.mock('./qualityToolbar', () => ({
-  QualityToolbar: () => <div data-testid="quality-toolbar" />,
+  QualityToolbar: ({ onFiltersChange }: { onFiltersChange?: (filters: any) => void }) => (
+    <div data-testid="quality-toolbar">
+      {/* Stand-in for the real Search button: applies a cluster filter the same
+          way the real toolbar's handleSearch does. Existing tests ignore it. */}
+      <button type="button" onClick={() => onFiltersChange?.({ 'filter[cluster]': 'x' })}>
+        apply-filter-x
+      </button>
+    </div>
+  ),
 }));
 
 jest.mock('api/ros/quality', () => ({
@@ -181,10 +189,12 @@ const pvcRow: PVCQualityRow = {
 // A promise the test resolves by hand, so two responses can land out of order.
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>(res => {
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
+    reject = rej;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 };
 
 describe('QualityDashboard request ordering (#1062)', () => {
@@ -220,5 +230,89 @@ describe('QualityDashboard request ordering (#1062)', () => {
       'pvc-new'
     );
     expect(screen.queryByText('ctr-a')).toBeNull();
+  });
+});
+
+// #1203 (V21-LEG1-K4-02 / V21-LEG5-UI-B-04): #1062 guarded the table fetches
+// but not the summary — a superseded summary success overwrote the KPI cards
+// with the previous filter's population, and a superseded summary failure set
+// summaryError on whatever view was current, hiding a loaded table behind the
+// global error state.
+describe('QualityDashboard summary request ordering (#1203)', () => {
+  beforeEach(() => {
+    (fetchQualityMetrics as jest.Mock).mockResolvedValue({
+      data: { data: pageARows, meta: { count: 120 } },
+    });
+    (fetchPVCQualityMetrics as jest.Mock).mockResolvedValue({
+      data: { data: [pvcRow], meta: { count: 1 } },
+    });
+  });
+
+  it('never renders a superseded summary success: the newest search wins', async () => {
+    // Two clearly different populations: 72.0% is the mount fetch, 55.0% is
+    // the filtered search.
+    const staleSummary = { data: periodSummary };
+    const freshSummary = {
+      data: {
+        ...periodSummary,
+        stability_pct: 0.55,
+        adoption_pct: 0.25,
+        oom_events_total: 7,
+        buckets: [
+          { date: '2026-04-04', recommendation_count: 30, stability_pct: 0.55, adoption_pct: 0.25, oom_events_total: 7 },
+        ],
+      },
+    };
+    const mountFetch = deferred<any>();
+    const searchFetch = deferred<any>();
+    (fetchQualitySummary as jest.Mock).mockReturnValueOnce(mountFetch.promise).mockReturnValueOnce(searchFetch.promise);
+
+    renderDashboard();
+    await waitFor(() => expect(fetchQualitySummary).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: 'apply-filter-x' }));
+    await waitFor(() => expect(fetchQualitySummary).toHaveBeenCalledTimes(2));
+
+    // The newest response lands first.
+    await act(async () => {
+      searchFetch.resolve(freshSummary);
+    });
+    expect(await screen.findByText('55.0%')).toBeInTheDocument();
+
+    // The mount fetch resolves last — a superseded success must be discarded,
+    // or the KPI cards show the previous population under the new filter.
+    await act(async () => {
+      mountFetch.resolve(staleSummary);
+    });
+
+    const kpis = kpiValues();
+    expect(kpis.stability).toContain('55.0%');
+    expect(kpis.adoption).toContain('25.0%');
+    expect(kpis.oom).toContain('7');
+    expect(await screen.findByTestId('quality-charts')).toHaveTextContent('1');
+  });
+
+  it('a stale summary failure after an entity switch cannot hide the loaded table', async () => {
+    const mountSummary = deferred<any>();
+    (fetchQualitySummary as jest.Mock).mockReturnValueOnce(mountSummary.promise);
+
+    renderDashboard();
+    await waitFor(() => expect(fetchQualitySummary).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByText('PVC'));
+    await act(async () => {
+      // The PVC rows load and render.
+    });
+    expect(await screen.findByText('pvc-new')).toBeInTheDocument();
+
+    // The old container summary rejects after the switch — its failure must
+    // be discarded, or the global gate blanks a loaded PVC table.
+    await act(async () => {
+      mountSummary.promise.catch(() => undefined); // no unhandled rejection in the test
+      mountSummary.reject(new Error('summary down'));
+    });
+
+    expect(screen.getByText('pvc-new')).toBeInTheDocument();
+    expect(screen.queryByText('Unable to load quality metrics. Please try again later.')).toBeNull();
   });
 });

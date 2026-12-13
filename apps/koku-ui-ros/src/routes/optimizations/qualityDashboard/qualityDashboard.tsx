@@ -134,6 +134,7 @@ const QualityDashboard: React.FC = () => {
   // requests in flight, and the slower one wrote its rows last — so the table
   // showed the previous view (#1062). Only the newest request may write.
   const latestTableRequest = useLatestRequest();
+  const latestSummaryRequest = useLatestRequest();
 
   const fetchData = useCallback(async () => {
     const isCurrent = latestTableRequest.begin();
@@ -193,8 +194,15 @@ const QualityDashboard: React.FC = () => {
 
   // Deliberately keyed on the entity type and filters only: paging or re-sorting
   // must not refetch, and must not be able to change what the header shows.
+  // #1203: guarded like the table fetch above, so a superseded success (the
+  // previous filter's KPI population) and a superseded failure (an error
+  // raised against a view the user has left) are both discarded.
   const fetchSummary = useCallback(async () => {
+    const isCurrent = latestSummaryRequest.begin();
     if (entityType !== 'container') {
+      if (!isCurrent()) {
+        return;
+      }
       setSummary(undefined);
       setSummaryError(false);
       return;
@@ -202,11 +210,17 @@ const QualityDashboard: React.FC = () => {
     setSummaryError(false);
     try {
       const response = await fetchQualitySummary(buildFilterParams(filters));
+      if (!isCurrent()) {
+        return;
+      }
       setSummary(response.data);
     } catch {
+      if (!isCurrent()) {
+        return;
+      }
       setSummaryError(true);
     }
-  }, [entityType, filters]);
+  }, [entityType, filters, latestSummaryRequest]);
 
   useEffect(() => {
     fetchSummary();
