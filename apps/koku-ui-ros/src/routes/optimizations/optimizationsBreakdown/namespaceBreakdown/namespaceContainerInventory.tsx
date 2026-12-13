@@ -56,6 +56,21 @@ const NamespaceContainerInventory: React.FC<NamespaceContainerInventoryProps> = 
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(PAGE_SIZE);
 
+  // #1209: a term or engine switch is not a paging action — it is a new result
+  // set, and page N of the old one can sit past the new count. At 28 containers
+  // under `short_term` (page 3 of 10) and 4 under `long_term`, the refetch kept
+  // `offset=20`, came back with zero rows, and the table rendered the "no
+  // optimizations" state for a namespace that has four. Reset during render
+  // rather than in an effect: an effect runs after the stale offset has already
+  // been fetched. `namespace`/`clusterUuid` are part of the key because a new
+  // subject has the same problem.
+  const projectionKey = `${namespace}|${clusterUuid ?? ''}|${term ?? ''}|${engine ?? ''}`;
+  const [pageProjectionKey, setPageProjectionKey] = useState(projectionKey);
+  if (pageProjectionKey !== projectionKey) {
+    setPageProjectionKey(projectionKey);
+    setPage(1);
+  }
+
   const reportQuery = useMemo(() => {
     const q = withRosListProjection({
       project: namespace,
