@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl';
 import {
   buildRecommendationTermSelectOptions,
   defaultPvcTermSettings,
+  defaultVmTermSettings,
   type RecommendationTermSelectOption,
 } from 'routes/optimizations/optimizationsTable/recommendationTermLabels';
 
@@ -110,7 +111,21 @@ export function useRecommendationTermOptions(
   }, [recommendationType]);
 
   const terms = loaded?.type === recommendationType ? loaded.terms : null;
-  const fallback = useMemo(() => (recommendationType === 'pvc' ? defaultPvcTermSettings() : []), [recommendationType]);
+  // Error-path families (#1202): PVC keeps its own 7/30/90 and VM its own
+  // 7/15/30 (the server's documented windows), so a failed settings fetch
+  // cannot relabel them with the container family's 1/7/15. Container-family
+  // types (container/namespace/node/gpu — node and gpu default to the
+  // container table by ADR-0346) keep [], which the projection toolbar's
+  // CONTAINER_TERM_OPTIONS covers by design.
+  const fallback = useMemo(
+    () =>
+      recommendationType === 'pvc'
+        ? defaultPvcTermSettings()
+        : recommendationType === 'vm'
+          ? defaultVmTermSettings()
+          : [],
+    [recommendationType]
+  );
 
   const termOptions = useMemo(
     () => buildRecommendationTermSelectOptions(intl, terms ?? fallback),

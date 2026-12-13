@@ -1,6 +1,7 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
 import type { RosQuery } from 'api/queries/rosQuery';
 import type { RosReport } from 'api/ros/ros';
+import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import type { AxiosError } from 'axios';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
@@ -92,6 +93,7 @@ const OptimizationsContainersTable: React.FC<OptimizationsContainersTableProps> 
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    projectionKey: `${query.term ?? ROS_LIST_TERM}-${query.engine ?? ROS_LIST_ENGINE}`,
     savingsSelector: item => item?.recommendations?.estimated_monthly_savings,
     fallbackOrderBy: 'cpu_variation_short_cost',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),

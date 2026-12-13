@@ -62,6 +62,7 @@ const OptimizationsNodesTable: React.FC<OptimizationsNodesTableProps> = ({
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    projectionKey: `${fallbackTerm}-${fallbackEngine}`,
     savingsSelector: item =>
       item?.recommendation_terms?.[fallbackTerm]?.recommendation_engines?.[fallbackEngine]?.estimated_monthly_savings,
     fallbackOrderBy: 'node',

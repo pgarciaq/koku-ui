@@ -1,4 +1,5 @@
 import { Flex, FlexItem, Pagination, PaginationVariant, ToggleGroup, ToggleGroupItem } from '@patternfly/react-core';
+import { ROS_LIST_ENGINE, ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
@@ -22,7 +23,7 @@ import { useSavingsFallbackSort } from '../useSavingsFallbackSort';
 import { getLinkState } from '../utils';
 import { FleetCapacityPanel } from './fleetCapacityPanel';
 import { HcpSummaryStrip } from './hcpSummaryStrip';
-import { getHcpGroupBy, hcpSubToGroupBy } from './hcpTableUtils';
+import { getHcpGroupBy, hcpSavingsSelector, hcpSubToGroupBy } from './hcpTableUtils';
 import { OptimizationsHcpDataTable } from './optimizationsHcpDataTable';
 import { OptimizationsHcpToolbar } from './optimizationsHcpToolbar';
 
@@ -87,10 +88,15 @@ const OptimizationsHcpTable: React.FC<OptimizationsHcpTableProps> = ({
   const hcpGroupBy = getHcpGroupBy(query);
 
   const currentOrderBy = query.order_by ? Object.keys(query.order_by)[0] : undefined;
+  // #1202 (#1034 residue): grouped rows (Group by → Cluster/Namespace) carry
+  // savings at the top level while flat rows nest them under
+  // `recommendations` — hcpSavingsSelector reads both shapes, so a
+  // nonzero-savings grouped page does not take the flat-row fallback.
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
-    savingsSelector: item => item?.recommendations?.estimated_monthly_savings,
+    projectionKey: `${query.term ?? ROS_LIST_TERM}-${query.engine ?? ROS_LIST_ENGINE}`,
+    savingsSelector: hcpSavingsSelector,
     fallbackOrderBy: 'cpu_variation_short_cost',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),
   });

@@ -31,3 +31,17 @@ export function hcpSubToScopeParams(sub: HcpSubKey): Record<string, string> {
 export function isGroupedHcpRow(item: { count?: number; hosted_cluster_id?: string }) {
   return item.count != null && item.count > 0;
 }
+
+/**
+ * Savings selector for the HCP list (#1202, #1034 residue): flat rows nest
+ * savings under `recommendations.estimated_monthly_savings`, while grouped
+ * rows (Group by → Cluster/Namespace) carry `estimated_savings` at the top
+ * level — the same shape `optimizationsHcpDataTable.tsx` renders. A flat-only
+ * selector reads undefined on grouped rows, the all-zero predicate becomes
+ * vacuously true, and the fallback re-sorts a nonzero-savings page by
+ * variation (which a group drill-down then inherits).
+ * Exported so the savings-fallback hook tests pin both shapes.
+ */
+export function hcpSavingsSelector(item: any) {
+  return item?.estimated_savings ?? item?.recommendations?.estimated_monthly_savings;
+}

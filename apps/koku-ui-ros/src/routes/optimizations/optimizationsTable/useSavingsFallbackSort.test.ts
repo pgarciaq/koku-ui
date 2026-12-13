@@ -1,5 +1,9 @@
+import fs from 'fs';
+import path from 'path';
+
 import { renderHook } from '@testing-library/react';
 
+import { hcpSavingsSelector } from './optimizationsHcpTable/hcpTableUtils';
 import { useSavingsFallbackSort } from './useSavingsFallbackSort';
 
 const flatSavings = (item: any) => item?.estimated_monthly_savings;
@@ -181,5 +185,193 @@ describe('useSavingsFallbackSort', () => {
 
     expect(onSort).not.toHaveBeenCalled();
     expect(result.current.isFallbackActive).toBe(false);
+  });
+
+  // #1202 (V21-LEG1-K2-01): the per-data-set fingerprint must include the
+  // projection inputs the selector reads (term/engine). Same row count across
+  // a term switch is the same fingerprint otherwise, so an armed fallback both
+  // persists where it should not and is suppressed where it should re-fire.
+  describe('projection identity (#1202)', () => {
+    it('restores the requested savings sort when the projection changes to one with savings', () => {
+      const rows = [
+        {
+          recommendation_terms: {
+            short_term: { recommendation_engines: { cost: { estimated_monthly_savings: { value: 0 } } } },
+            long_term: { recommendation_engines: { cost: { estimated_monthly_savings: { value: 40 } } } },
+          },
+        },
+      ];
+      const onSort = jest.fn();
+      const savingsFrom = (projectionKey: string) => (item: any) =>
+        projectionKey === 'short_term-cost'
+          ? item?.recommendation_terms?.short_term?.recommendation_engines?.cost?.estimated_monthly_savings
+          : item?.recommendation_terms?.long_term?.recommendation_engines?.cost?.estimated_monthly_savings;
+
+      const options = (overrides: Record<string, unknown>) => ({
+        data: rows,
+        fallbackOrderBy: 'node',
+        onSort,
+        currentOrderBy: 'estimated_monthly_savings',
+        projectionKey: 'short_term-cost',
+        ...overrides,
+      });
+
+      const { rerender } = renderHook(props => useSavingsFallbackSort(props), {
+        initialProps: options({ savingsSelector: savingsFrom('short_term-cost') }),
+      });
+
+      // short_term has nothing to sort: the fallback fires.
+      expect(onSort).toHaveBeenCalledWith('node', false);
+
+      // The fallback rewrote the URL order; this pass re-arms for this data set.
+      rerender(options({ currentOrderBy: 'node', savingsSelector: savingsFrom('short_term-cost') }));
+      expect(onSort).toHaveBeenCalledTimes(1);
+
+      // Term switch, same row count: long_term has savings — a stale
+      // variation sort must not be inherited.
+      rerender(
+        options({ currentOrderBy: 'node', projectionKey: 'long_term-cost', savingsSelector: savingsFrom('long_term-cost') })
+      );
+      expect(onSort).toHaveBeenCalledWith('estimated_monthly_savings', false);
+      expect(onSort).toHaveBeenCalledTimes(2);
+
+      // Settled back on the savings sort with sortable data: no further writes.
+      rerender(
+        options({
+          currentOrderBy: 'estimated_monthly_savings',
+          projectionKey: 'long_term-cost',
+          savingsSelector: savingsFrom('long_term-cost'),
+        })
+      );
+      expect(onSort).toHaveBeenCalledTimes(2);
+    });
+
+    it('re-arms the fallback on a new projection after the user re-selects the savings column', () => {
+      const zeroRows = [{ estimated_monthly_savings: { value: 0 } }];
+      const onSort = jest.fn();
+      const options = (projectionKey: string, currentOrderBy: string) => ({
+        data: zeroRows,
+        currentOrderBy,
+        fallbackOrderBy: 'variation',
+        onSort,
+        projectionKey,
+        savingsSelector: (item: any) => item?.estimated_monthly_savings,
+      });
+
+      const { rerender } = renderHook(props => useSavingsFallbackSort(props), {
+        initialProps: options('short_term-cost', 'estimated_monthly_savings'),
+      });
+      expect(onSort).toHaveBeenCalledWith('variation', false);
+
+      // URL now carries the fallback order; the next pass re-arms.
+      rerender(options('short_term-cost', 'variation'));
+      expect(onSort).toHaveBeenCalledTimes(1);
+
+      // The user re-selects the savings column under a new term. Everything is
+      // still zero there, so the fallback must fire again — the old
+      // fingerprint for the same length and order must not suppress it.
+      rerender(options('long_term-cost', 'estimated_monthly_savings'));
+      expect(onSort).toHaveBeenCalledTimes(2);
+      expect(onSort).toHaveBeenLastCalledWith('variation', false);
+    });
+
+    it('re-checks a new projection while still sitting on the fallback sort, without re-sorting', () => {
+      const zeroRows = [{ estimated_monthly_savings: { value: 0 } }];
+      const onSort = jest.fn();
+      const options = (projectionKey: string, currentOrderBy: string) => ({
+        data: zeroRows,
+        currentOrderBy,
+        fallbackOrderBy: 'variation',
+        onSort,
+        projectionKey,
+        savingsSelector: (item: any) => item?.estimated_monthly_savings,
+      });
+
+      const { rerender } = renderHook(props => useSavingsFallbackSort(props), {
+        initialProps: options('short_term-cost', 'estimated_monthly_savings'),
+      });
+      expect(onSort).toHaveBeenCalledTimes(1);
+
+      rerender(options('short_term-cost', 'variation'));
+      // Still nothing to sort under the new term — the sort is already right,
+      // so this is a silent re-arm, not another onSort.
+      rerender(options('long_term-cost', 'variation'));
+      expect(onSort).toHaveBeenCalledTimes(1);
+    });
+
+    // #1202 (V21-LEG1-K2-04): all six call sites pass inline-arrow selectors
+    // and onSort callbacks; the effect must treat a plain re-render as
+    // identity, not as a new data set.
+    it('does not re-run the check when only the callbacks change identity', () => {
+      const selectorCalls = jest.fn((item: any) => item?.estimated_monthly_savings);
+      const onSort = jest.fn();
+      const data = [{ estimated_monthly_savings: { value: 12 } }];
+
+      const { rerender } = renderHook(() =>
+        useSavingsFallbackSort({
+          data,
+          currentOrderBy: 'estimated_monthly_savings',
+          // Fresh arrows every render, exactly like the call sites.
+          savingsSelector: (item: any) => selectorCalls(item),
+          fallbackOrderBy: 'variation',
+          onSort: (orderBy, isAscending) => onSort(orderBy, isAscending),
+        })
+      );
+
+      rerender();
+      rerender();
+
+      expect(selectorCalls).toHaveBeenCalledTimes(1);
+    });
+
+    // #1202 (V21-LEG5-UI-A-02-K2, #1034 residue): the default Hosted-clusters
+    // view serves grouped rows whose savings live on `estimated_savings` (the
+    // data table reads item.estimated_savings at :94), not under
+    // `recommendations` — a flat-row selector fires the fallback for a
+    // nonzero-savings grouped page.
+    it('does not fall back for grouped rows with nonzero top-level savings', () => {
+      const groupedRows = [{ estimated_savings: { value: 12, units: 'USD' } }, { estimated_savings: null }];
+      const onSort = jest.fn();
+      renderHook(() =>
+        useSavingsFallbackSort({
+          data: groupedRows,
+          currentOrderBy: 'estimated_monthly_savings',
+          savingsSelector: hcpSavingsSelector,
+          fallbackOrderBy: 'cpu_variation_short_cost',
+          onSort,
+        })
+      );
+
+      expect(onSort).not.toHaveBeenCalled();
+    });
+
+    it('every list call site passes the projection key, so a term switch re-identifies the data set', () => {
+      const callers = [
+        'optimizationsContainersTable/optimizationsContainersTable.tsx',
+        'optimizationsHcpTable/optimizationsHcpTable.tsx',
+        'optimizationsNamespacesTable/optimizationsNamespacesTable.tsx',
+        'optimizationsNodesTable/optimizationsNodesTable.tsx',
+        'optimizationsPvcsTable/optimizationsPvcsTable.tsx',
+        'optimizationsVmsTable/optimizationsVmsTable.tsx',
+      ];
+      const failures: string[] = [];
+
+      for (const file of callers) {
+        const source = fs.readFileSync(path.join(__dirname, file), 'utf-8');
+        const start = source.indexOf('useSavingsFallbackSort({');
+        if (start === -1) {
+          failures.push(`${file}: no useSavingsFallbackSort call found — scan needs a new anchor`);
+          continue;
+        }
+        const block = source.slice(start, source.indexOf('});', start));
+        if (!block.includes('projectionKey:')) {
+          failures.push(
+            `${file}: the fallback call omits projectionKey, so a term/engine switch does not re-identify the data set and a stale fallback decision is inherited`
+          );
+        }
+      }
+
+      expect(failures).toEqual([]);
+    });
   });
 });

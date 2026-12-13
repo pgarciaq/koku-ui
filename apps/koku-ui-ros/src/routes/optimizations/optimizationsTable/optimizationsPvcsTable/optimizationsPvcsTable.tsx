@@ -1,4 +1,5 @@
 import { Pagination, PaginationVariant } from '@patternfly/react-core';
+import { ROS_LIST_TERM } from 'api/ros/rosListParams';
 import { useRecommendationTermOptions } from 'hooks/useRecommendationTermOptions';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
@@ -53,6 +54,8 @@ const OptimizationsPvcsTable: React.FC<OptimizationsPvcsTableOwnProps> = ({
   useSavingsFallbackSort({
     data: report?.data,
     currentOrderBy,
+    // PVC has no engine; the term alone re-identifies the data set.
+    projectionKey: `${query.term ?? ROS_LIST_TERM}`,
     savingsSelector: item => item?.estimated_monthly_savings,
     fallbackOrderBy: 'usage_ratio',
     onSort: (orderBy, isAscending) => handleOnSort(orderBy, isAscending),

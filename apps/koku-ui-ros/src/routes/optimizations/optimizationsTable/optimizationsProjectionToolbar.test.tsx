@@ -97,11 +97,21 @@ describe('OptimizationsProjectionToolbar term labels', () => {
     expect(screen.getByRole('button', { name: 'Last 10 days' })).toBeInTheDocument();
   });
 
-  test('while the settings load the container strings stand in', () => {
+  // #1202 (V21-LEG1-K2-03, corrected scope): this test previously asserted
+  // that the CONTAINER strings ("Last 24 hrs (24h)" / 1-7-15) stand in for the
+  // VM family while its settings load — the same mislabel the issue reports on
+  // the error path. The VM family now stands in with its OWN documented
+  // windows (7/15/30, mirroring PVC's 7/30/90 behaviour) during loading and
+  // errors alike, so the narrowed assertion is strictly stronger: the wrong
+  // label can no longer appear in any phase.
+  test('while the vm settings load the VM windows stand in, not the container 24h (#1202)', () => {
     mockFetch.mockReturnValue(new Promise(() => {}));
 
     renderToolbar('vm');
 
-    expect(screen.getByRole('button', { name: 'Last 24 hrs (24h)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 7 days (168h)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 15 days (360h)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 30 days' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Last 24 hrs (24h)' })).not.toBeInTheDocument();
   });
 });

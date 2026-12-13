@@ -79,6 +79,22 @@ export const PVC_DEFAULT_TERM_MIN_DATA: Record<RecommendationTermName, number> =
   long: 30,
 };
 
+/** VM plugin defaults from the server's single source (ADR-0346,
+ *  librobne/vm/vm_terms.go DefaultVMTermWindows): short 7 / medium 15 /
+ *  long 30, min data 3 / 7 / 15. The VM family's error-path fallback (#1202)
+ *  used to fall through to the container 1/7/15 windows. */
+export const VM_DEFAULT_TERM_WINDOWS: Record<RecommendationTermName, number> = {
+  short: 7,
+  medium: 15,
+  long: 30,
+};
+
+export const VM_DEFAULT_TERM_MIN_DATA: Record<RecommendationTermName, number> = {
+  short: 3,
+  medium: 7,
+  long: 15,
+};
+
 export interface RecommendationTermSelectOption {
   label: string;
   value: string;
@@ -139,6 +155,14 @@ export function defaultPvcTermSettings(): RecommendationTermSetting[] {
     name,
     min_data_days: PVC_DEFAULT_TERM_MIN_DATA[name],
     window_days: PVC_DEFAULT_TERM_WINDOWS[name],
+  }));
+}
+
+export function defaultVmTermSettings(): RecommendationTermSetting[] {
+  return TERM_NAME_ORDER.map(name => ({
+    name,
+    min_data_days: VM_DEFAULT_TERM_MIN_DATA[name],
+    window_days: VM_DEFAULT_TERM_WINDOWS[name],
   }));
 }
 
