@@ -1,6 +1,6 @@
 import { FetchStatus } from 'store/common';
-import { providersReducer, defaultState } from './providersReducer';
-import { stateKey, getFetchId } from './providersCommon';
+import { providersReducer } from './providersReducer';
+import { defaultState, stateKey, getFetchId } from './providersCommon';
 import {
 	fetchProviders,
 	fetchProvidersFailure,

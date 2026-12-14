@@ -435,6 +435,26 @@ export default defineMessages({
     description: 'Choose value',
     id: 'chooseValuePlaceholder',
   },
+  chunkErrorDesc: {
+    defaultMessage: 'A new version may have been deployed. Reload the page to get the latest version.',
+    description: 'Shown when a federated module fails to load, usually after a redeploy',
+    id: 'chunkErrorDesc',
+  },
+  chunkErrorReload: {
+    defaultMessage: 'Reload page',
+    description: 'Button that reloads the page after a federated module failed to load',
+    id: 'chunkErrorReload',
+  },
+  chunkErrorRetry: {
+    defaultMessage: 'Try again',
+    description: 'Button that retries loading a federated module chunk',
+    id: 'chunkErrorRetry',
+  },
+  chunkErrorTitle: {
+    defaultMessage: 'This view failed to load',
+    description: 'Title shown when a federated module fails to load',
+    id: 'chunkErrorTitle',
+  },
   close: {
     defaultMessage: 'Close',
     description: 'Close',
@@ -464,6 +484,11 @@ export default defineMessages({
     defaultMessage: 'Clusters',
     description: 'Clusters',
     id: 'clusters',
+  },
+  container: {
+    defaultMessage: 'Container',
+    description: 'Container',
+    id: 'container',
   },
   continue: {
     defaultMessage: 'Continue',
@@ -1184,6 +1209,12 @@ export default defineMessages({
     description: 'Usage cost on the day you are charged',
     id: 'costTypeUnblendedDesc',
   },
+  costTypeValues: {
+    defaultMessage:
+      '{value, select, ' + 'infrastructure {Infrastructure} ' + 'supplementary {Supplementary} ' + 'other {}}',
+    description: 'Cost type values',
+    id: 'costTypeValues',
+  },
   cpuEfficiency: {
     defaultMessage: 'CPU workload efficiency',
     description: 'CPU workload efficiency',
@@ -1375,11 +1406,6 @@ export default defineMessages({
     description: 'Cloud data',
     id: 'dataDetailsCloudData',
   },
-  dataDetailsCloudIntegration: {
-    defaultMessage: 'Cloud integration data',
-    description: 'Cloud integration data',
-    id: 'dataDetailsCloudIntegration',
-  },
   dataDetailsCloudIntegrationStatus: {
     defaultMessage: 'Cloud integration status',
     description: 'Cloud integration status',
@@ -1414,16 +1440,6 @@ export default defineMessages({
     defaultMessage: 'Data retrieval',
     description: 'Data retrieval',
     id: 'dataDetailsRetrieval',
-  },
-  dataRetentionErrorDesc: {
-    defaultMessage: '{value, select, ' + 'update {Failed to update data retention period} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionErrorDesc',
-  },
-  dataRetentionErrorTitle: {
-    defaultMessage: '{value, select, ' + 'update {Unable to update data retention period} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionErrorTitle',
   },
   dataRetentionInputAriaLabel: {
     defaultMessage: 'Data retention period number input',
@@ -1461,16 +1477,6 @@ export default defineMessages({
     defaultMessage: 'Data retention period plus button',
     description: 'Data retention period plus button',
     id: 'dataRetentionPlusBtnAriaLabel',
-  },
-  dataRetentionSuccess: {
-    defaultMessage: '{value, select, ' + 'update {Data retention period updated} ' + 'other {}}',
-    description: 'Data retention period updated',
-    id: 'dataRetentionSuccess',
-  },
-  dataRetentionSuccessChanges: {
-    defaultMessage: 'Changes will be reflected in report summarizations within 24 hours',
-    description: 'Changes will be reflected in report summarizations within 24 hours',
-    id: 'dataRetentionSuccessChanges',
   },
   dataTableAriaLabel: {
     defaultMessage: 'Details table',
@@ -1822,16 +1828,6 @@ export default defineMessages({
     defaultMessage: 'Display currency',
     description: 'Display currency',
     id: 'displayCurrency',
-  },
-  displayCurrencyDesc: {
-    defaultMessage: 'Uses static rates from the table when they apply; otherwise, dynamic rates',
-    description: 'Uses static rates from the table when they apply; otherwise, dynamic rates',
-    id: 'displayCurrencyDesc',
-  },
-  distribute: {
-    defaultMessage: 'Distribute',
-    description: 'Distribute',
-    id: 'distribute',
   },
   distributeCosts: {
     defaultMessage:
@@ -2208,11 +2204,12 @@ export default defineMessages({
       '{value, select, ' +
       'custom {Custom}' +
       'current_month_to_date {Month to date} ' +
-      'last_ninety_days {Last 90 days} ' +
-      'last_sixty_days {Last 60 days} ' +
-      'last_thirty_days {Last 30 days} ' +
+      'last_two_months {Last 2 months} ' +
+      'last_three_months {Last 3 months} ' +
+      'last_six_months {Last 6 months} ' +
+      'last_twelve_months {Last 12 months} ' +
       'previous_month {Previous month} ' +
-      'previous_month_to_date {Previous month and month to date} ' +
+      'maximum {Maximum ({months} months)} ' +
       'other {}}',
     description: 'Date range based on {value}',
     id: 'explorerDateRange',
@@ -2537,6 +2534,7 @@ export default defineMessages({
       'account {Account} ' +
       'aws_category {Cost category} ' +
       'cluster {Cluster} ' +
+      'cost_type {Cost type} ' +
       'container {Container} ' +
       'currency {Currency} ' +
       'default {Default} ' +
@@ -2546,6 +2544,7 @@ export default defineMessages({
       'gpu_vendor {GPU vendor} ' +
       'group {Group} ' +
       'instance {Instance} ' +
+      'measurement {Measurement} ' +
       'metric {Metric} ' +
       'name {Name} ' +
       'node {Node} ' +
@@ -2593,6 +2592,11 @@ export default defineMessages({
     defaultMessage: 'Finalization',
     description: 'Finalization',
     id: 'finalization',
+  },
+  fleetSummaryTab: {
+    defaultMessage: 'Fleet Summary',
+    description: 'Optimizations top-level Fleet Summary tab label',
+    id: 'fleetSummaryTab',
   },
   forDate: {
     defaultMessage: '{value} for {dateRange}',
@@ -2724,28 +2728,6 @@ export default defineMessages({
       'other {}}',
     description: 'Selected items for export',
     id: 'groupByValueNames',
-  },
-  groupByValues: {
-    defaultMessage:
-      '{value, select, ' +
-      'account {{count, plural, one {account} other {accounts}}} ' +
-      'aws_category {{count, plural, one {cost category} other {cost categories}}} ' +
-      'cluster {{count, plural, one {cluster} other {clusters}}} ' +
-      'gcp_project {{count, plural, one {Google Cloud project} other {Google Cloud projects}}} ' +
-      'node {{count, plural, one {node} other {node}}} ' +
-      'org_unit_id {{count, plural, one {organizational unit} other {organizational units}}} ' +
-      'payer_tenant_id {{count, plural, one {account} other {accounts}}} ' +
-      'product_service {{count, plural, one {service} other {services}}} ' +
-      'project {{count, plural, one {project} other {projects}}} ' +
-      'region {{count, plural, one {region} other {regions}}} ' +
-      'resource_location {{count, plural, one {region} other {regions}}} ' +
-      'service {{count, plural, one {service} other {services}}} ' +
-      'service_name {{count, plural, one {service} other {services}}} ' +
-      'subscription_guid {{count, plural, one {account} other {accounts}}} ' +
-      'tag {{count, plural, one {tag} other {tags}}} ' +
-      'other {}}',
-    description: 'Group by values',
-    id: 'groupByValues',
   },
   groupByValuesTitleCase: {
     defaultMessage:
@@ -2977,7 +2959,7 @@ export default defineMessages({
     defaultMessage:
       '{value, select, ' +
       'count {{count, plural, one {Count} other {Count ({units})}}} ' +
-      'effective_usage {{count, plural, one {Request} other {Effective-usage ({units})}}} ' +
+      'effective_usage {{count, plural, one {Effective-usage} other {Effective-usage ({units})}}} ' +
       'request {{count, plural, one {Request} other {Request ({units})}}} ' +
       'usage {{count, plural, one {Usage} other {Usage ({units})}}} ' +
       'other {}}',
@@ -3079,6 +3061,11 @@ export default defineMessages({
     description: 'Name plural or singular',
     id: 'names',
   },
+  namespace: {
+    defaultMessage: 'Namespace',
+    description: 'Namespace',
+    id: 'namespace',
+  },
   networkUnattributedDistributed: {
     defaultMessage: 'Network unattributed',
     description: 'Network unattributed',
@@ -3127,6 +3114,11 @@ export default defineMessages({
     defaultMessage: 'No',
     description: 'No',
     id: 'no',
+  },
+  node: {
+    defaultMessage: 'Node',
+    description: 'Node',
+    id: 'node',
   },
   noCurrentData: {
     defaultMessage: 'No data available for {dateRange}. You are viewing data for the previous month.',
@@ -3324,9 +3316,14 @@ export default defineMessages({
     id: 'notAuthorizedStateAzure',
   },
   notAuthorizedStateCostModels: {
-    defaultMessage: 'Cost models in cost management',
-    description: 'Cost models in cost management',
+    defaultMessage: 'cost models in cost management',
+    description: 'cost models in cost management',
     id: 'notAuthorizedStateCostModels',
+  },
+  notAuthorizedStatePriceLists: {
+    defaultMessage: 'price lists in cost management',
+    description: 'price lists in cost management',
+    id: 'notAuthorizedStatePriceLists',
   },
   notAuthorizedStateGcp: {
     defaultMessage: 'Google Cloud in cost management',
@@ -3344,8 +3341,8 @@ export default defineMessages({
     id: 'notAuthorizedStateOptimizations',
   },
   notAuthorizedStateSettings: {
-    defaultMessage: 'Settings in cost management',
-    description: 'Settings in cost management',
+    defaultMessage: 'settings in cost management',
+    description: 'settings in cost management',
     id: 'notAuthorizedStateSettings',
   },
   notAvailable: {
@@ -3483,6 +3480,21 @@ export default defineMessages({
     defaultMessage: 'Optimizations',
     description: 'Optimizations',
     id: 'optimizations',
+  },
+  optimizationsDecaySettings: {
+    defaultMessage: 'Decay weighting settings',
+    description: 'Decay weighting settings page title',
+    id: 'optimizationsDecaySettings',
+  },
+  optimizationsSettings: {
+    defaultMessage: 'Optimization settings',
+    description: 'Menu label for the optimization settings pages',
+    id: 'optimizationsSettings',
+  },
+  optimizationsSnapshotSettings: {
+    defaultMessage: 'Snapshot settings',
+    description: 'Snapshot staleness settings page title',
+    id: 'optimizationsSnapshotSettings',
   },
   orderPriceLists: {
     defaultMessage: 'Order price lists',
@@ -3666,11 +3678,6 @@ export default defineMessages({
     defaultMessage: 'This price list is assigned to:',
     description: 'This price list is assigned to:',
     id: 'priceListAssignedTo',
-  },
-  priceListCreateRate: {
-    defaultMessage: 'Create rate',
-    description: 'Create rate',
-    id: 'priceListCreateRate',
   },
   priceListCurrencyReadOnly: {
     defaultMessage: 'Currency is read only. You must create a new price list to change it.',
@@ -3927,11 +3934,6 @@ export default defineMessages({
     description: 'Select metric',
     id: 'priceListSelectMetric',
   },
-  priceListSelectMeasurement: {
-    defaultMessage: 'Select measurement',
-    description: 'Select measurement',
-    id: 'priceListSelectMeasurement',
-  },
   priceListSuccess: {
     defaultMessage:
       '{value, select, ' +
@@ -3947,11 +3949,6 @@ export default defineMessages({
     defaultMessage: 'Changes will be reflected in report summarizations within 24 hours',
     description: 'Changes will be reflected in report summarizations within 24 hours',
     id: 'priceListSuccessChanges',
-  },
-  priceListTagKey: {
-    defaultMessage: 'Tag key',
-    description: 'Tag key',
-    id: 'priceListTagKey',
   },
   priceListTagValue: {
     defaultMessage: 'Tag value',
@@ -3971,7 +3968,7 @@ export default defineMessages({
   priceListTimelineStartDate: {
     defaultMessage: 'Start date: {startDate}',
     description: 'Start date: {startDate}',
-    id: 'priceListTimelineTooltip',
+    id: 'priceListTimelineStartDate',
   },
   projectKoku: {
     defaultMessage: 'Upstream project Koku',
@@ -4018,6 +4015,13 @@ export default defineMessages({
     defaultMessage: 'Read only',
     description: 'Read only',
     id: 'readOnly',
+  },
+  readOnlyDataRetention: {
+    defaultMessage:
+      'Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API',
+    description:
+      'Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API',
+    id: 'readOnlyDataRetention',
   },
   readOnlyPermissions: {
     defaultMessage: 'You have read only permissions',
@@ -4335,6 +4339,26 @@ export default defineMessages({
     description: 'Storage',
     id: 'storage',
   },
+  quota: {
+    defaultMessage: 'Quota',
+    description: 'Optimizations top-level Quota tab label',
+    id: 'quota',
+  },
+  qualityTab: {
+    defaultMessage: 'Quality',
+    description: 'Optimizations top-level Quality metrics tab label',
+    id: 'qualityTab',
+  },
+  hostedControlPlane: {
+    defaultMessage: 'Hosted control plane',
+    description: 'Optimizations top-level Hosted control plane tab label',
+    id: 'hostedControlPlane',
+  },
+  historyTab: {
+    defaultMessage: 'History',
+    description: 'Optimizations top-level History tab label',
+    id: 'historyTab',
+  },
   storageClass: {
     defaultMessage: 'StorageClass',
     description: 'StorageClass',
@@ -4429,7 +4453,7 @@ export default defineMessages({
     description: 'Map tags and labels',
     id: 'tagLabelsMap',
   },
-  tagLabelsTitle: {
+  tagLabels: {
     defaultMessage: 'Tags and labels',
     description: 'Tags and labels',
     id: 'tagLabels',
@@ -4741,12 +4765,12 @@ export default defineMessages({
     description: 'Validity period',
     id: 'validityPeriod',
   },
-  validityPeriodEndMonthError: {
+  validityPeriodEndDateError: {
     defaultMessage: 'End period must be >= start period',
     description: 'End period must be >= start period',
     id: 'validityPeriodEndDateError',
   },
-  validityPeriodStartMonthError: {
+  validityPeriodStartDateError: {
     defaultMessage: 'Start period must be <= end period',
     description: 'Start periodmust be <= end period',
     id: 'validityPeriodStartDateError',

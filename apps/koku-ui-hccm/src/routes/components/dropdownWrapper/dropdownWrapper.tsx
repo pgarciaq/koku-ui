@@ -9,8 +9,8 @@ import { useIntl } from 'react-intl';
 export interface DropdownWrapperItem {
   description?: string; // Item description
   isDisabled?: boolean;
-  onClick: (event: any) => void;
-  toString?: () => string; // Item label
+  onClick?: (event: any) => void;
+  toString: () => string; // Item label
   tooltipProps?: any;
 }
 
@@ -43,7 +43,7 @@ const DropdownWrapper: React.FC<DropdownWrapperProps> = ({
       <DropdownItem
         description={item.description}
         isAriaDisabled={item.isDisabled}
-        key={`${item.value}-${index}`}
+        key={`${item.toString()}-${index}`}
         onClick={item.onClick ? evt => item.onClick(evt) : undefined}
         tooltipProps={item.tooltipProps}
         value={index}
@@ -92,7 +92,7 @@ const DropdownWrapper: React.FC<DropdownWrapperProps> = ({
       }
       toggle={toggle}
     >
-      <DropdownList aria-label={ariaLabel}>{items.map((item, index) => getDropdownItem(item, index))}</DropdownList>
+      <DropdownList aria-label={ariaLabel}>{items?.map((item, index) => getDropdownItem(item, index))}</DropdownList>
     </Dropdown>
   );
 };

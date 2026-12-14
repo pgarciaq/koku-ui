@@ -5,7 +5,7 @@ import messages from 'locales/messages';
 import React from 'react';
 import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router-dom';
-import { routes } from 'routes';
+import { routePaths } from 'routePaths';
 import { OptimizationsContainersTable } from 'routes/optimizations/optimizationsTable';
 import { getGroupById, getGroupByValue } from 'routes/utils/groupBy';
 import { formatPath } from 'utils/paths';
@@ -40,13 +40,13 @@ const OptimizationsContainersTableStaging: React.FC<OptimizationsContainersTable
         breadcrumbLabel={
           intl.formatMessage(messages.breakdownBackToOptimizationsProject, { value: groupByValue }) as string
         }
-        breadcrumbPath={formatPath(`${routes.optimizationsContainersTable.path}${location.search}`)}
+        breadcrumbPath={formatPath(`${routePaths.optimizationsContainersTable.path}${location.search}`)}
         cluster={clusterFilter}
         isClusterHidden={groupBy === 'cluster'}
         isProjectHidden={groupBy === 'project'}
-        linkPath={formatPath(routes.optimizationsDetailsBreakdown.path)}
+        linkPath={formatPath(routePaths.optimizationsDetailsBreakdown.path)}
         project={projectFilter}
-        queryStateName="optimizationsDetailsState"
+        queryStateName="containerDetailsState"
       />
     </PageSection>
   );

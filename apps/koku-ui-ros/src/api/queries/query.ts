@@ -29,6 +29,7 @@ export interface Query {
   key_only?: boolean;
   limit?: number;
   offset?: number;
+  after?: string;
   isOptimizationsDetails?: any;
   optimizationsTab?: any;
   order_by?: any;
@@ -36,6 +37,7 @@ export interface Query {
   perspective?: any;
   project?: any;
   queryStateName?: string;
+  scope?: string;
   search?: any;
   start_date?: any;
   state?: any;

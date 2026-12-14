@@ -45,7 +45,7 @@ export const validateDescription = (value: string) => {
 
 export const validateEndDate = (date: Date, startDate?: Date) => {
   if (startDate !== undefined && date < startDate) {
-    return messages.validityPeriodEndMonthError;
+    return messages.validityPeriodEndDateError;
   }
   return null;
 };
@@ -62,7 +62,7 @@ export const validateName = (value: string) => {
 
 export const validateStartDate = (date: Date, endDate?: Date) => {
   if (endDate !== undefined && date > endDate) {
-    return messages.validityPeriodStartMonthError;
+    return messages.validityPeriodStartDateError;
   }
   return null;
 };

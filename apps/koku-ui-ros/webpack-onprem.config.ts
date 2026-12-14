@@ -7,6 +7,8 @@ import TerserJSPlugin from 'terser-webpack-plugin';
 import type { Configuration } from 'webpack';
 import { DefinePlugin } from 'webpack';
 
+import { FeatureToggleType } from './src/components/featureToggle/featureToggleType';
+
 const NODE_ENV = (process.env.NODE_ENV || 'development') as Configuration['mode'];
 
 const onpremDepsSrc = path.resolve(__dirname, '../../libs/onprem-cloud-deps/src');
@@ -14,14 +16,10 @@ const onpremDepsSrc = path.resolve(__dirname, '../../libs/onprem-cloud-deps/src'
 const srcDir = path.resolve(__dirname, './src');
 const distDir = path.resolve(__dirname, './dist');
 
-const exposedModules = {
-  './OptimizationsBadge': './src/fed-modules/optimizationsBadgeWrapper.tsx',
-  './OptimizationsBreakdown': './src/fed-modules/optimizationsBreakdownWrapper.tsx',
-  './OptimizationsDetails': './src/fed-modules/optimizationsDetailsWrapper.tsx',
-  './OptimizationsLink': './src/fed-modules/optimizationsLinkWrapper.tsx',
-  './OptimizationsSummary': './src/fed-modules/optimizationsSummaryWrapper.tsx',
-  './OptimizationsTable': './src/fed-modules/optimizationsTableWrapper.tsx',
-};
+// Shared with the cloud build; see `fed-modules.manifest.js` (#1063). Onprem
+// does not expose the cloud host's `./RootApp` entry point.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const exposedModules: Record<string, string> = require('./fed-modules.manifest.js');
 
 const config: Configuration = {
   entry: Object.values(exposedModules),
@@ -103,7 +101,6 @@ const config: Configuration = {
         'react-router-dom': { singleton: true, requiredVersion: '*' },
         '@scalprum/react-core': { singleton: true, requiredVersion: '*' },
         '@openshift/dynamic-plugin-sdk': { singleton: true, requiredVersion: '*' },
-        '@koku-ui/ui-lib/': { singleton: true, requiredVersion: '*' },
       },
       pluginMetadata: {
         name: 'costManagementRos',
@@ -114,7 +111,9 @@ const config: Configuration = {
     new DefinePlugin({
       'process.env.KOKU_UI_COMMITHASH': undefined,
       'process.env.KOKU_UI_PKGNAME': undefined,
-      'process.env.ONPREM_UNLEASH_FLAGS': JSON.stringify(process.env.ONPREM_UNLEASH_FLAGS ?? ''),
+      'process.env.ONPREM_UNLEASH_FLAGS': JSON.stringify(
+        process.env.ONPREM_UNLEASH_FLAGS?.trim() || [FeatureToggleType.boxPlot, FeatureToggleType.projectLink].join(',')
+      ),
     }),
   ],
   resolve: {

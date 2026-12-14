@@ -1,4 +1,5 @@
 import UiVersion from '@koku-ui/ui-lib/components/page/uiVersion';
+import { ChunkErrorBoundary } from 'components/chunkErrorBoundary';
 import { getLocale } from 'components/i18n';
 import { ignoreDefaultMessageError } from 'components/i18n/intl';
 import React from 'react';
@@ -27,7 +28,11 @@ const OptimizationsWrapper: React.FC<OptimizationsWrapperProps> = ({ children }:
       onError={ignoreDefaultMessageError}
     >
       <Provider store={rosStore as any}>
-        <div className="costManagementRos">{children}</div>
+        <div className="costManagementRos">
+          {/* Every federated module routes through this wrapper, so one
+              boundary covers each React.lazy table (#1063). */}
+          <ChunkErrorBoundary>{children}</ChunkErrorBoundary>
+        </div>
         <UiVersion />
       </Provider>
     </IntlProvider>

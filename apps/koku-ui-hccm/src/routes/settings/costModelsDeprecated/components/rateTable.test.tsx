@@ -165,7 +165,9 @@ describe('rate-table', () => {
       },
     ];
     render(<RateTable tiers={tiers} />);
-    const metrics = screen.getAllByRole('cell', { name: /"value":"(CPU|Node)"/ });
+    // #939: cells render real ICU labels now ("CPU", "Node"), not the old
+    // mock's `label + params JSON`; the snapshot below pins the rendered text.
+    const metrics = screen.getAllByRole('cell', { name: /^(CPU|Node)$/ });
     expect(metrics).toMatchSnapshot();
     userEvent.click(screen.getByRole('button', { name: /metric/i })).then(() => {
       expect(metrics).toMatchSnapshot();

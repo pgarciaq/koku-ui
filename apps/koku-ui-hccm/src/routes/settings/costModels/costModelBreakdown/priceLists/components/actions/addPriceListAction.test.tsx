@@ -18,7 +18,7 @@ jest.mock('../review', () => ({
     ) : null,
 }));
 
-jest.mock('../add', () => ({
+jest.mock('../add/addPriceListModal', () => ({
   AddPriceListModal: ({ isOpen, onAdd, onClose }: any) =>
     isOpen ? (
       <div data-testid="add-modal">

@@ -6,6 +6,7 @@ const { GitRevisionPlugin } = require('git-revision-webpack-plugin');
 const path = require('path');
 const webpack = require('webpack');
 const { dependencies, insights, name } = require('./package.json');
+const exposedModules = require('./fec.modules');
 
 const moduleName = insights.appname.replace(/-(\w)/g, (_, match) => match.toUpperCase());
 const srcDir = path.resolve(__dirname, './src');
@@ -78,24 +79,7 @@ module.exports = {
      */
     // exclude: ['react-router-dom'],
     exposes: {
-      './RootApp': path.resolve(__dirname, './src/appEntry.tsx'),
-      // Shared component module path. Must include default export!
-      './OptimizationsBadge': path.resolve(__dirname, './src/fed-modules/optimizationsBadgeWrapper.tsx'),
-      './OptimizationsBreakdown': path.resolve(__dirname, './src/fed-modules/optimizationsBreakdownWrapper.tsx'),
-      './OptimizationsContainersTable': path.resolve(
-        __dirname,
-        './src/fed-modules/optimizationsContainersTableWrapper.tsx'
-      ),
-      './OptimizationsDetails': path.resolve(__dirname, './src/fed-modules/optimizationsDetailsWrapper.tsx'),
-      './OptimizationsDetailsTitle': path.resolve(__dirname, './src/fed-modules/optimizationsDetailsTitleWrapper.tsx'),
-      './OptimizationsLink': path.resolve(__dirname, './src/fed-modules/optimizationsLinkWrapper.tsx'),
-      './OptimizationsOcpBreakdown': path.resolve(__dirname, './src/fed-modules/optimizationsOcpBreakdownWrapper.tsx'),
-      './OptimizationsProjectsTable': path.resolve(
-        __dirname,
-        './src/fed-modules/optimizationsProjectsTableWrapper.tsx'
-      ),
-      './OptimizationsSummary': path.resolve(__dirname, './src/fed-modules/optimizationsSummaryWrapper.tsx'),
-      './OptimizationsTable': path.resolve(__dirname, './src/fed-modules/optimizationsTableWrapper.tsx'),
+      ...exposedModules,
     },
     shared: [
       { 'react-redux': { version: dependencies['react-redux'] } },

@@ -1,8 +1,7 @@
 import 'routes/components/dataTable/dataTable.scss';
 
-import { Icon } from '@patternfly/react-core';
-import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
 import type { RecommendationReport } from 'api/ros/recommendations';
+import { NotificationWarningIcon } from 'components/notificationWarningIcon';
 import messages from 'locales/messages';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -12,12 +11,12 @@ import { styles } from 'routes/components/dataTable/dataTable.styles';
 import { NoOptimizationsState } from 'routes/components/page/noOptimizations/noOptimizationsState';
 import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import { getTimeFromNow } from 'utils/dates';
-import { hasNotificationsWarning } from 'utils/notifications';
 
 import { getRequestProps } from '../utils';
 
 interface OptimizationsProjectTableOwnProps {
   breadcrumbLabel?: string;
+  engine?: string; // Engine whose variation populates the Change columns
   filterBy?: any;
   isClusterHidden?: boolean;
   isLoading?: boolean;
@@ -28,12 +27,14 @@ interface OptimizationsProjectTableOwnProps {
   projectPath?: string; // Project path (i.e., OCP details breakdown path)
   report: RecommendationReport;
   reportQueryString: string;
+  term?: string; // Term whose variation populates the Change columns
 }
 
 type OptimizationsProjectTableProps = OptimizationsProjectTableOwnProps;
 
 const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> = ({
   breadcrumbLabel,
+  engine,
   filterBy,
   isClusterHidden,
   isLoading,
@@ -42,6 +43,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
   onSort,
   orderBy,
   report,
+  term,
 }) => {
   const intl = useIntl();
 
@@ -99,7 +101,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'memory_current_request',
+        orderBy: 'memory_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -112,7 +114,7 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
       {
         isSubheader: true,
         name: intl.formatMessage(messages.optimizationsNames, { value: 'current' }),
-        orderBy: 'cpu_current_request',
+        orderBy: 'cpu_request_current',
         ...(hasData && { isSortable: true }),
       },
       {
@@ -123,22 +125,24 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
         ...(hasData && { isSortable: true }),
       },
     ];
-    report?.data.map(item => {
+    report?.data?.map(item => {
       const cluster = item.cluster_alias ?? item.cluster_uuid ?? '';
       const container = item.container ?? '';
       const lastReported = getTimeFromNow(item.last_reported);
       const project = item.project ?? '';
-      const showWarningIcon = hasNotificationsWarning(item?.recommendations, true);
 
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
-        // id: item.id, Todo: for testing
-        id: '91b2a9dc-9143-4f67-9d2a-8fc3bd998183',
+        engine,
+        id: item.id,
+        term,
         title: container,
       });
 
-      const requestProps = getRequestProps(item);
+      // The fetch honours the page's term/engine; the Current and Change
+      // columns must read the same variation (#1036).
+      const requestProps = getRequestProps(item, term, engine);
 
       newRows.push({
         cells: [
@@ -154,13 +158,11 @@ const OptimizationsProjectsDataTable: React.FC<OptimizationsProjectTableProps> =
             value: (
               <>
                 {cluster}
-                {showWarningIcon && (
-                  <span style={styles.warningIcon}>
-                    <Icon status="warning">
-                      <ExclamationTriangleIcon />
-                    </Icon>
-                  </span>
-                )}
+                <NotificationWarningIcon
+                  recommendations={item?.recommendations}
+                  isFilterNotifications
+                  style={styles.warningIcon}
+                />
               </>
             ),
           },

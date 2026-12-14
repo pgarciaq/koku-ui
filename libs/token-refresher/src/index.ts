@@ -1,5 +1,5 @@
 export { TokenRefresher } from './TokenRefresher';
-export type { TokenRefresherOptions } from './TokenRefresher';
+export type { TokenRefresherOptions, TokenRefresherStatus } from './TokenRefresher';
 export { createKeycloakFetcher } from './keycloak';
 export type { KeycloakFetcherOptions } from './keycloak';
 export { createDevServerProxy } from './devServerProxy';

@@ -4,6 +4,14 @@ const FALLBACK_TTL_SEC = 300;
 // From Node.js docs: "When delay is larger than 2147483647 or less than 1, the delay will be set to 1."
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
+// #1063: an unreachable Keycloak endpoint used to be retried every 30s forever.
+// Retries now back off exponentially so a dev machine coming out of suspend does
+// not hammer the endpoint.
+const RETRY_BASE_MS = 1_000;
+const RETRY_MAX_MS = 60_000;
+
+export type TokenRefresherStatus = 'idle' | 'ok' | 'degraded';
+
 export interface TokenRefresherOptions {
   fetchToken: () => Promise<string>;
   fallbackToken?: string;
@@ -38,8 +46,14 @@ export class TokenRefresher {
 
   private cache: CachedToken | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  // #1213: whether the pending timer is a backoff retry (a failed refresh) as
+  // opposed to the scheduled refresh of a healthy token. The `token` getter
+  // must leave the retry to that timer.
+  private timerIsRetry = false;
   private refreshPromise: Promise<string> | null = null;
   private started = false;
+  private state: TokenRefresherStatus = 'idle';
+  private retryAttempt = 0;
 
   constructor(options: TokenRefresherOptions) {
     this.fetchToken = options.fetchToken;
@@ -53,8 +67,19 @@ export class TokenRefresher {
     if (this.cache && !this.isExpiringSoon()) {
       return this.cache.value;
     }
-    this.triggerRefresh();
+    // #1213: while a failed refresh is in backoff, the timer owns the retry.
+    // Every proxied request reads this getter, so starting a refresh here made
+    // the advertised 1s/2s/4s backoff hold only until the next request: an
+    // unreachable Keycloak got one attempt per request.
+    if (!this.isBackingOff()) {
+      this.triggerRefresh();
+    }
     return this.cache?.value ?? this.fallbackToken;
+  }
+
+  /** `degraded` means the last refresh failed and requests are on a stale token. */
+  get status(): TokenRefresherStatus {
+    return this.state;
   }
 
   start(): void {
@@ -78,9 +103,12 @@ export class TokenRefresher {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    this.timerIsRetry = false;
     this.cache = null;
     this.refreshPromise = null;
     this.started = false;
+    this.state = 'idle';
+    this.retryAttempt = 0;
   }
 
   private isExpiringSoon(): boolean {
@@ -90,6 +118,11 @@ export class TokenRefresher {
     return Math.floor(Date.now() / 1000) >= this.cache.exp - this.bufferSec;
   }
 
+  /** A retry timer is pending: the backoff window is open. */
+  private isBackingOff(): boolean {
+    return this.timer !== null && this.timerIsRetry;
+  }
+
   private triggerRefresh(): void {
     if (this.refreshPromise) {
       return;
@@ -97,19 +130,32 @@ export class TokenRefresher {
 
     this.refreshPromise = this.fetchToken()
       .then(token => {
+        const wasDegraded = this.state === 'degraded';
         const exp = parseJwtExp(token);
         const effectiveExp = exp > 0 ? exp : Math.floor(Date.now() / 1000) + FALLBACK_TTL_SEC;
         this.cache = { value: token, exp: effectiveExp };
+        this.state = 'ok';
+        this.retryAttempt = 0;
 
         const ttl = effectiveExp - Math.floor(Date.now() / 1000);
-        this.log(`[token-refresher] Token refreshed, expires in ${ttl}s`);
+        this.log(
+          wasDegraded
+            ? `[token-refresher] Token refresh recovered, expires in ${ttl}s`
+            : `[token-refresher] Token refreshed, expires in ${ttl}s`
+        );
 
         this.scheduleNext(effectiveExp);
         return token;
       })
       .catch(err => {
-        this.log(`[token-refresher] Refresh failed: ${(err as Error).message}`);
-        this.scheduleRetry();
+        this.state = 'degraded';
+        this.retryAttempt += 1;
+        const delay = this.retryDelayMs();
+        this.log(
+          `[token-refresher] Refresh failed: ${(err as Error).message}; ` +
+            `retrying in ${Math.round(delay / 1000)}s (attempt ${this.retryAttempt})`
+        );
+        this.scheduleRetry(delay);
         return this.cache?.value ?? this.fallbackToken;
       })
       .finally(() => {
@@ -117,18 +163,33 @@ export class TokenRefresher {
       });
   }
 
+  private retryDelayMs(): number {
+    return Math.min(RETRY_BASE_MS * 2 ** (this.retryAttempt - 1), RETRY_MAX_MS);
+  }
+
   private scheduleNext(exp: number): void {
     if (this.timer) {
       clearTimeout(this.timer);
     }
+    this.timerIsRetry = false;
     const delay = Math.min(Math.max((exp - this.bufferSec - Math.floor(Date.now() / 1000)) * 1000, 0), MAX_TIMEOUT_MS);
-    this.timer = setTimeout(() => this.triggerRefresh(), delay);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.triggerRefresh();
+    }, delay);
   }
 
-  private scheduleRetry(): void {
+  private scheduleRetry(delayMs: number): void {
     if (this.timer) {
       clearTimeout(this.timer);
     }
-    this.timer = setTimeout(() => this.triggerRefresh(), 30_000);
+    // The flag is set while the timer is pending and cleared the moment it
+    // fires, so `token` reads are gated for exactly the backoff window.
+    this.timerIsRetry = true;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.timerIsRetry = false;
+      this.triggerRefresh();
+    }, delayMs);
   }
 }

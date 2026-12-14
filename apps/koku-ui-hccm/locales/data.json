@@ -1123,6 +1123,30 @@
         "value": "Choose value"
       }
     ],
+    "chunkErrorDesc": [
+      {
+        "type": 0,
+        "value": "A new version may have been deployed. Reload the page to get the latest version."
+      }
+    ],
+    "chunkErrorReload": [
+      {
+        "type": 0,
+        "value": "Reload page"
+      }
+    ],
+    "chunkErrorRetry": [
+      {
+        "type": 0,
+        "value": "Try again"
+      }
+    ],
+    "chunkErrorTitle": [
+      {
+        "type": 0,
+        "value": "This view failed to load"
+      }
+    ],
     "close": [
       {
         "type": 0,
@@ -1157,6 +1181,12 @@
       {
         "type": 0,
         "value": "Clusters"
+      }
+    ],
+    "container": [
+      {
+        "type": 0,
+        "value": "Container"
       }
     ],
     "continue": [
@@ -2250,6 +2280,33 @@
         "value": "Usage cost on the day you are charged"
       }
     ],
+    "costTypeValues": [
+      {
+        "type": 5,
+        "value": "value",
+        "options": {
+          "infrastructure": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Infrastructure"
+              }
+            ]
+          },
+          "supplementary": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Supplementary"
+              }
+            ]
+          },
+          "other": {
+            "value": []
+          }
+        }
+      }
+    ],
     "cpuEfficiency": [
       {
         "type": 0,
@@ -2931,12 +2988,6 @@
         "value": "Cloud data"
       }
     ],
-    "dataDetailsCloudIntegration": [
-      {
-        "type": 0,
-        "value": "Cloud integration data"
-      }
-    ],
     "dataDetailsCloudIntegrationStatus": [
       {
         "type": 0,
@@ -2979,44 +3030,6 @@
         "value": "Data retrieval"
       }
     ],
-    "dataRetentionErrorDesc": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Failed to update data retention period"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
-    "dataRetentionErrorTitle": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Unable to update data retention period"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
     "dataRetentionInputAriaLabel": [
       {
         "type": 0,
@@ -3057,31 +3070,6 @@
       {
         "type": 0,
         "value": "Data retention period plus button"
-      }
-    ],
-    "dataRetentionSuccess": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "update": {
-            "value": [
-              {
-                "type": 0,
-                "value": "Data retention period updated"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
-    "dataRetentionSuccessChanges": [
-      {
-        "type": 0,
-        "value": "Changes will be reflected in report summarizations within 24 hours"
       }
     ],
     "dataTableAriaLabel": [
@@ -4513,18 +4501,6 @@
         "value": "Display currency"
       }
     ],
-    "displayCurrencyDesc": [
-      {
-        "type": 0,
-        "value": "Uses static rates from the table when they apply; otherwise, dynamic rates"
-      }
-    ],
-    "distribute": [
-      {
-        "type": 0,
-        "value": "Distribute"
-      }
-    ],
     "distributeCosts": [
       {
         "type": 5,
@@ -5170,27 +5146,35 @@
               }
             ]
           },
-          "last_ninety_days": {
+          "last_two_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 90 days"
+                "value": "Last 2 months"
               }
             ]
           },
-          "last_sixty_days": {
+          "last_three_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 60 days"
+                "value": "Last 3 months"
               }
             ]
           },
-          "last_thirty_days": {
+          "last_six_months": {
             "value": [
               {
                 "type": 0,
-                "value": "Last 30 days"
+                "value": "Last 6 months"
+              }
+            ]
+          },
+          "last_twelve_months": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Last 12 months"
               }
             ]
           },
@@ -5202,11 +5186,19 @@
               }
             ]
           },
-          "previous_month_to_date": {
+          "maximum": {
             "value": [
               {
                 "type": 0,
-                "value": "Previous month and month to date"
+                "value": "Maximum ("
+              },
+              {
+                "type": 1,
+                "value": "months"
+              },
+              {
+                "type": 0,
+                "value": " months)"
               }
             ]
           },
@@ -8526,6 +8518,14 @@
               }
             ]
           },
+          "cost_type": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Cost type"
+              }
+            ]
+          },
           "container": {
             "value": [
               {
@@ -8595,6 +8595,14 @@
               {
                 "type": 0,
                 "value": "Instance"
+              }
+            ]
+          },
+          "measurement": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Measurement"
               }
             ]
           },
@@ -8818,6 +8826,12 @@
       {
         "type": 0,
         "value": "Finalization"
+      }
+    ],
+    "fleetSummaryTab": [
+      {
+        "type": 0,
+        "value": "Fleet Summary"
       }
     ],
     "forDate": [
@@ -9998,437 +10012,6 @@
         }
       }
     ],
-    "groupByValues": [
-      {
-        "type": 5,
-        "value": "value",
-        "options": {
-          "account": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "aws_category": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cost category"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cost categories"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "cluster": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "cluster"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "clusters"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "gcp_project": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "Google Cloud project"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "Google Cloud projects"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "node": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "node"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "node"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "org_unit_id": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "organizational unit"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "organizational units"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "payer_tenant_id": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "product_service": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "project": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "project"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "projects"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "region": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "region"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "regions"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "resource_location": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "region"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "regions"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "service": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "service_name": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "service"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "services"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "subscription_guid": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "account"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "accounts"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "tag": {
-            "value": [
-              {
-                "type": 6,
-                "value": "count",
-                "options": {
-                  "one": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "tag"
-                      }
-                    ]
-                  },
-                  "other": {
-                    "value": [
-                      {
-                        "type": 0,
-                        "value": "tags"
-                      }
-                    ]
-                  }
-                },
-                "offset": 0,
-                "pluralType": "cardinal"
-              }
-            ]
-          },
-          "other": {
-            "value": []
-          }
-        }
-      }
-    ],
     "groupByValuesTitleCase": [
       {
         "type": 5,
@@ -10986,6 +10569,18 @@
         }
       }
     ],
+    "historyTab": [
+      {
+        "type": 0,
+        "value": "History"
+      }
+    ],
+    "hostedControlPlane": [
+      {
+        "type": 0,
+        "value": "Hosted control plane"
+      }
+    ],
     "inactiveSourcesGoTo": [
       {
         "type": 0,
@@ -11203,7 +10798,7 @@
                     "value": [
                       {
                         "type": 0,
-                        "value": "Request"
+                        "value": "Effective-usage"
                       }
                     ]
                   },
@@ -11581,6 +11176,12 @@
         "pluralType": "cardinal"
       }
     ],
+    "namespace": [
+      {
+        "type": 0,
+        "value": "Namespace"
+      }
+    ],
     "networkUnattributedDistributed": [
       {
         "type": 0,
@@ -11927,6 +11528,12 @@
         "value": "No virtual machines detected"
       }
     ],
+    "node": [
+      {
+        "type": 0,
+        "value": "Node"
+      }
+    ],
     "notAuthorizedStateAws": [
       {
         "type": 0,
@@ -11942,7 +11549,7 @@
     "notAuthorizedStateCostModels": [
       {
         "type": 0,
-        "value": "Cost models in cost management"
+        "value": "cost models in cost management"
       }
     ],
     "notAuthorizedStateGcp": [
@@ -11963,10 +11570,16 @@
         "value": "Optimizations in cost management"
       }
     ],
+    "notAuthorizedStatePriceLists": [
+      {
+        "type": 0,
+        "value": "price lists in cost management"
+      }
+    ],
     "notAuthorizedStateSettings": [
       {
         "type": 0,
-        "value": "Settings in cost management"
+        "value": "settings in cost management"
       }
     ],
     "notAvailable": [
@@ -12163,6 +11776,24 @@
       {
         "type": 0,
         "value": "Optimizations"
+      }
+    ],
+    "optimizationsDecaySettings": [
+      {
+        "type": 0,
+        "value": "Decay weighting settings"
+      }
+    ],
+    "optimizationsSettings": [
+      {
+        "type": 0,
+        "value": "Optimization settings"
+      }
+    ],
+    "optimizationsSnapshotSettings": [
+      {
+        "type": 0,
+        "value": "Snapshot settings"
       }
     ],
     "orderPriceLists": [
@@ -12518,12 +12149,6 @@
       {
         "type": 0,
         "value": "This price list is assigned to:"
-      }
-    ],
-    "priceListCreateRate": [
-      {
-        "type": 0,
-        "value": "Create rate"
       }
     ],
     "priceListCurrencyReadOnly": [
@@ -12954,12 +12579,6 @@
         "value": "Select calculation type"
       }
     ],
-    "priceListSelectMeasurement": [
-      {
-        "type": 0,
-        "value": "Select measurement"
-      }
-    ],
     "priceListSelectMetric": [
       {
         "type": 0,
@@ -13015,12 +12634,6 @@
         "value": "Changes will be reflected in report summarizations within 24 hours"
       }
     ],
-    "priceListTagKey": [
-      {
-        "type": 0,
-        "value": "Tag key"
-      }
-    ],
     "priceListTagValue": [
       {
         "type": 0,
@@ -13043,7 +12656,7 @@
         "value": "endDate"
       }
     ],
-    "priceListTimelineTooltip": [
+    "priceListTimelineStartDate": [
       {
         "type": 0,
         "value": "Start date: "
@@ -13063,6 +12676,18 @@
       {
         "type": 0,
         "value": "Persistent Volume Claims"
+      }
+    ],
+    "qualityTab": [
+      {
+        "type": 0,
+        "value": "Quality"
+      }
+    ],
+    "quota": [
+      {
+        "type": 0,
+        "value": "Quota"
       }
     ],
     "rate": [
@@ -13105,6 +12730,12 @@
       {
         "type": 0,
         "value": "Read only"
+      }
+    ],
+    "readOnlyDataRetention": [
+      {
+        "type": 0,
+        "value": "Data retention is controlled by the RETAIN_NUM_MONTHS environment variable and cannot be modified via the API"
       }
     ],
     "readOnlyPermissions": [

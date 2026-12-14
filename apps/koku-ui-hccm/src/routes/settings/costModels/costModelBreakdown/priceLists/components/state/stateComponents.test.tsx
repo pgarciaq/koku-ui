@@ -5,7 +5,7 @@ import { IntlProvider } from 'react-intl';
 import { NoPriceListState } from './noPriceListState';
 import { NoSelectionsState } from './noSelectionsState';
 
-jest.mock('../actions', () => ({
+jest.mock('../actions/addPriceListAction', () => ({
   AddPriceListAction: () => <button type="button">add-price-list</button>,
 }));
 

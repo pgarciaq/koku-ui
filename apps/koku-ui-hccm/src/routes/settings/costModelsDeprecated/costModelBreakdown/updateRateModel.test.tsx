@@ -247,6 +247,18 @@ function regExp(msg) {
   return new RegExp(msg.defaultMessage);
 }
 
+// #939: options now render real ICU labels (the metricValues / measurementValues
+// selects) instead of the old mock's `defaultMessage + params JSON`, so the
+// suite matches the visible label — `/"value":"request"/` was pinned to the
+// mock's suffix, not to anything a user ever sees.
+function pickOption(options, label) {
+  const option = options.find(o => (o.textContent || '').trim().startsWith(label));
+  if (!option) {
+    throw new Error(`option "${label}" not found among: ${options.map(o => (o.textContent || '').trim()).join(' | ')}`);
+  }
+  return option;
+}
+
 // Update testId accessor since data-testid is not passed to the parent component of Select
 configure({ testIdAttribute: 'data-ouia-component-id' });
 
@@ -294,24 +306,24 @@ describe('update-rate', () => {
     // Popper is setting the menu to aria-hidden after a selection is made the first time"
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option', { hidden: true});
-    await user.click(options.find(o => /"value":"request"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Request'));
 
     expect(saveButton).not.toBeDisabled();
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option', { hidden: true});
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     expect(saveButton).toBeDisabled();
 
     await user.click(screen.getByLabelText('Select metric'));
     options = await screen.findAllByRole('option', { hidden: true});
-    await user.click(options.find(o => /"value":"memory"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Memory'));
 
     // After changing metric, measurement is reset and must be re-selected
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option', { hidden: true});
-    await user.click(options.find(o => /"value":"usage"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Usage'));
 
     expect(saveButton).not.toBeDisabled();
   }, 10000);
@@ -387,7 +399,7 @@ describe('update-rate', () => {
 
     await user.click(screen.getByLabelText('Select measurement'));
     options = await screen.findAllByRole('option');
-    await user.click(options.find(o => /"value":"request"/i.test(o.textContent)));
+    await user.click(pickOption(options, 'Request'));
 
     await user.click(screen.getByLabelText(regExp(messages.costModelsEnterTagRate)));
     await act(async () =>

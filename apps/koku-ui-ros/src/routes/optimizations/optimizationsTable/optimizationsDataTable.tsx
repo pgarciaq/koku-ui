@@ -1,6 +1,6 @@
 import 'routes/components/dataTable/dataTable.scss';
 
-import { Icon } from '@patternfly/react-core';
+import { Icon, Tooltip } from '@patternfly/react-core';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons/dist/esm/icons/exclamation-triangle-icon';
 import type { RecommendationReport } from 'api/ros/recommendations';
 import messages from 'locales/messages';
@@ -14,14 +14,18 @@ import { getOptimizationsBreakdownPath } from 'routes/utils/paths';
 import { getTimeFromNow } from 'utils/dates';
 import { hasNotificationsWarning } from 'utils/notifications';
 
+import { OptimizationStateCell } from './optimizationStateCell';
+import { formatSavingsCellValue } from './savingsCellUtils';
+
 interface OptimizationsDataTableOwnProps {
   breadcrumbLabel?: string;
+  breadcrumbPath?: string;
   filterBy?: any;
   isClusterHidden?: boolean;
   isLoading?: boolean;
   isProjectHidden?: boolean;
-  linkPath?: string; // Optimizations breakdown link path
-  linkState?: any; // Optimizations breakdown link state
+  linkPath?: string;
+  linkState?: any;
   onSort(value: string, isSortAscending: boolean);
   orderBy?: any;
   report: RecommendationReport;
@@ -32,6 +36,7 @@ type OptimizationsDataTableProps = OptimizationsDataTableOwnProps;
 
 const OptimizationsDataTable: React.FC<OptimizationsDataTableProps> = ({
   breadcrumbLabel,
+  breadcrumbPath,
   filterBy,
   isClusterHidden,
   isLoading,
@@ -83,6 +88,14 @@ const OptimizationsDataTable: React.FC<OptimizationsDataTableProps> = ({
         ...(hasData && { isSortable: true }),
       },
       {
+        name: intl.formatMessage(messages.optimizationsNames, { value: 'state' }),
+      },
+      {
+        name: intl.formatMessage(messages.optimizationsNames, { value: 'potential_savings' }),
+        orderBy: 'estimated_monthly_savings',
+        ...(hasData && { isSortable: true }),
+      },
+      {
         name: intl.formatMessage(messages.optimizationsNames, { value: 'last_reported' }),
         orderBy: 'last_reported',
         style: styles.lastItemColumn,
@@ -90,7 +103,7 @@ const OptimizationsDataTable: React.FC<OptimizationsDataTableProps> = ({
       },
     ];
 
-    report?.data.map(item => {
+    report?.data?.map(item => {
       const cluster = item.cluster_alias ?? item.cluster_uuid ?? '';
       const container = item.container ?? '';
       const lastReported = getTimeFromNow(item.last_reported);
@@ -98,13 +111,34 @@ const OptimizationsDataTable: React.FC<OptimizationsDataTableProps> = ({
       const workload = item.workload ?? '';
       const workloadType = item.workload_type ?? '';
       const showWarningIcon = hasNotificationsWarning(item?.recommendations, true);
+      const savings = item.recommendations?.estimated_monthly_savings;
+      const category = (item as any).category;
+      const idleDays = (item as any).idle_duration_days;
+      const waste = (item as any).estimated_monthly_waste;
+      const analyticsIncomplete = (item as any).analytics_incomplete;
+      const ingestHooksFailed = (item as any).ingest_hooks_failed;
 
       const optimizationsBreakdownPath = getOptimizationsBreakdownPath({
         basePath: linkPath,
         breadcrumbLabel,
+        breadcrumbPath,
         id: item.id,
         title: container,
       });
+
+      const isIdleOrZombie = category === 'idle' || category === 'zombie';
+      const potentialSavingsSource = isIdleOrZombie ? waste : savings;
+      const potentialSavingsCell = (() => {
+        const formatted = formatSavingsCellValue(potentialSavingsSource?.value, potentialSavingsSource?.units);
+        if (formatted != null) {
+          return formatted;
+        }
+        return (
+          <Tooltip content={intl.formatMessage(messages.savingsNoDataTooltip)}>
+            <span>—</span>
+          </Tooltip>
+        );
+      })();
 
       newRows.push({
         cells: [
@@ -133,6 +167,17 @@ const OptimizationsDataTable: React.FC<OptimizationsDataTableProps> = ({
             ),
             hidden: isClusterHidden,
           },
+          {
+            value: (
+              <OptimizationStateCell
+                analyticsIncomplete={analyticsIncomplete}
+                category={category}
+                idleDays={idleDays}
+                ingestHooksFailed={ingestHooksFailed}
+              />
+            ),
+          },
+          { value: potentialSavingsCell },
           { value: lastReported, style: styles.lastItem },
         ],
         optimization: {

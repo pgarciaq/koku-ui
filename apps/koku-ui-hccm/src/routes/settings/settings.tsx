@@ -4,18 +4,14 @@ import { getUserAccessQuery } from 'api/queries/userAccessQuery';
 import type { UserAccess } from 'api/userAccess';
 import { UserAccessType } from 'api/userAccess';
 import type { AxiosError } from 'axios';
-import { useIsDisplayToggleEnabled, useIsPriceListToggleEnabled } from 'components/featureToggle';
-import {
-  isSettingsDataRetentionPeriodEnabled,
-  isSettingsSourcesTabEnabled,
-} from 'components/featureToggle/featureToggle';
+import { isSettingsSourcesTabEnabled, useIsPriceListToggleEnabled } from 'components/featureToggle';
 import messages from 'locales/messages';
 import type { RefObject } from 'react';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { routes } from 'routes';
+import { routePaths } from 'routePaths';
 import { NotAuthorized } from 'routes/components/page/notAuthorized';
 import { LoadingState } from 'routes/components/state/loadingState';
 import { Calculations } from 'routes/settings/calculations';
@@ -29,7 +25,12 @@ import { userAccessQuery, userAccessSelectors } from 'store/userAccess';
 import type { ChromeComponentProps } from 'utils/chrome';
 import { withChrome } from 'utils/chrome';
 import { formatPath } from 'utils/paths';
-import { hasCostModelAccess, hasSettingsAccess } from 'utils/userAccess';
+import {
+  hasCostModelAccess,
+  hasCostModelWritePermission,
+  hasSettingsAccess,
+  hasSettingsWritePermission,
+} from 'utils/userAccess';
 
 import { CostCategory } from './costCategory';
 import { CostModel } from './costModels';
@@ -84,7 +85,6 @@ export interface SettingsMapProps {
 
 export interface SettingsStateProps {
   activeTabKey?: number;
-  isDisplayToggleEnabled: boolean;
   isPriceListToggleEnabled: boolean;
   userAccess: UserAccess;
   userAccessError: AxiosError;
@@ -100,7 +100,6 @@ const Settings: React.FC<SettingsProps> = () => {
 
   const {
     activeTabKey: activeTabKeyState,
-    isDisplayToggleEnabled,
     isPriceListToggleEnabled,
     userAccess,
     userAccessFetchStatus,
@@ -110,17 +109,8 @@ const Settings: React.FC<SettingsProps> = () => {
     setActiveTabKey(activeTabKeyState ?? 0);
   }, [activeTabKeyState]);
 
-  const canWrite = () => {
-    let result = false;
-    if (userAccess) {
-      const data = (userAccess.data as any).find(d => d.type === 'settings');
-      result = data?.access && data?.write;
-    }
-    return result;
-  };
-
   const getAvailableTabs = () => {
-    const showDisplayTab = isDisplayToggleEnabled || isSettingsDataRetentionPeriodEnabled;
+    const showDisplayTab = true;
 
     const availableTabs: AvailableTab[] = [
       {
@@ -203,43 +193,46 @@ const Settings: React.FC<SettingsProps> = () => {
   };
 
   const getTabItem = (tab: SettingsTab, index: number) => {
-    const notAuthorized = <NotAuthorized pathname={formatPath(routes.settings.path)} />;
+    const notAuthorized = <NotAuthorized pathname={formatPath(routePaths.settings.path)} />;
     const emptyTab = <></>; // Lazily load tabs
 
-    if (activeTabKey !== index) {
+    if (activeTabKey !== index || userAccessFetchStatus !== FetchStatus.complete) {
       return emptyTab;
     }
 
+    const canWriteCostModels = hasCostModelWritePermission(userAccess);
+    const canWriteSettings = hasSettingsWritePermission(userAccess);
     const currentTab = getIdKeyForTab(tab);
+
     if (currentTab === SettingsTab.costModels) {
       return hasCostModelAccess(userAccess) ? (
         isPriceListToggleEnabled ? (
-          <CostModel canWrite={canWrite()} />
+          <CostModel canWrite={canWriteCostModels} />
         ) : (
           <CostModelsDetails />
         )
       ) : (
-        <NotAuthorized pathname={formatPath(routes.costModelBreakdown.path)} />
+        <NotAuthorized pathname={formatPath(routePaths.costModelBreakdown.basePath)} />
       );
     } else if (currentTab === SettingsTab.calculations) {
-      return hasSettingsAccess(userAccess) ? <Calculations canWrite={canWrite()} /> : notAuthorized;
+      return hasSettingsAccess(userAccess) ? <Calculations canWrite={canWriteSettings} /> : notAuthorized;
     } else if (currentTab === SettingsTab.costCategory) {
-      return hasSettingsAccess(userAccess) ? <CostCategory canWrite={canWrite()} /> : notAuthorized;
+      return hasSettingsAccess(userAccess) ? <CostCategory canWrite={canWriteSettings} /> : notAuthorized;
     } else if (currentTab === SettingsTab.display) {
-      return hasSettingsAccess(userAccess) ? <Display canWrite={canWrite()} /> : notAuthorized;
+      return hasSettingsAccess(userAccess) ? <Display canWrite={canWriteSettings} /> : notAuthorized;
     } else if (currentTab === SettingsTab.platformProjects) {
-      return hasSettingsAccess(userAccess) ? <PlatformProjects canWrite={canWrite()} /> : notAuthorized;
+      return hasSettingsAccess(userAccess) ? <PlatformProjects canWrite={canWriteSettings} /> : notAuthorized;
     } else if (currentTab === SettingsTab.priceList) {
-      return hasSettingsAccess(userAccess) ? <PriceList canWrite={canWrite()} /> : notAuthorized;
+      return hasCostModelAccess(userAccess) ? <PriceList canWrite={canWriteCostModels} /> : notAuthorized;
     } else if (currentTab === SettingsTab.tags) {
-      return hasSettingsAccess(userAccess) ? <TagLabels canWrite={canWrite()} /> : notAuthorized;
+      return hasSettingsAccess(userAccess) ? <TagLabels canWrite={canWriteSettings} /> : notAuthorized;
     } else if (currentTab === SettingsTab.sources) {
       return hasSettingsAccess(userAccess) ? (
         <ScalprumComponent
           scope="sources"
           module="./SourcesPage"
           fallback={<LoadingState />}
-          {...({ canWrite: canWrite() } as Record<string, unknown>)}
+          {...({ canWrite: canWriteSettings } as Record<string, unknown>)}
         />
       ) : (
         notAuthorized
@@ -271,7 +264,7 @@ const Settings: React.FC<SettingsProps> = () => {
     } else if (tab === SettingsTab.priceList) {
       return intl.formatMessage(messages.priceList, { count: 1 });
     } else if (tab === SettingsTab.tags) {
-      return intl.formatMessage(messages.tagLabelsTitle);
+      return intl.formatMessage(messages.tagLabels);
     } else if (tab === SettingsTab.sources) {
       return intl.formatMessage(messages.sourcesTabTitle);
     }
@@ -326,7 +319,6 @@ const useMapToProps = (): SettingsStateProps => {
 
   return {
     activeTabKey: queryState?.activeTabKey,
-    isDisplayToggleEnabled: useIsDisplayToggleEnabled(),
     isPriceListToggleEnabled: useIsPriceListToggleEnabled(),
     userAccess,
     userAccessError,
