@@ -201,7 +201,10 @@ const OptimizationsNamespacesDataTable: React.FC<OptimizationsNamespacesDataTabl
                     href="#"
                     onClick={e => {
                       e.preventDefault();
-                      onFilterAdded({ type: 'cluster', value: cluster });
+                      // The cell shows the alias; the filter must bind the UUID,
+                      // or the server unions every alias substring match (#947,
+                      // #1215).
+                      onFilterAdded({ type: 'cluster', value: item.cluster_uuid ?? '' });
                     }}
                   >
                     {cluster}

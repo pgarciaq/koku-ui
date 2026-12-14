@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,13 +41,13 @@ import { OptimizationsHcpDataTable } from './optimizationsHcpDataTable';
 // show the hosted cluster ID for those rows, and the management alias only
 // for rows with no hosted association (management-overhead rows).
 
-const renderTable = (data: any[]) =>
+const renderTable = (data: any[], onFilterAdded = jest.fn()) =>
   render(
     <IntlProvider locale="en" messages={messages.en}>
       <MemoryRouter>
         <OptimizationsHcpDataTable
           breakdownPath="/optimizations/hcp-breakdown"
-          onFilterAdded={jest.fn()}
+          onFilterAdded={onFilterAdded}
           onSort={jest.fn()}
           report={{ meta: { count: data.length, limit: 10, offset: 0 }, data }}
           reportQueryString=""
@@ -123,5 +123,67 @@ describe('OptimizationsHcpDataTable flat view — the hosted cluster column (#93
     const cell = hostedCellOf('clusters-other-hc');
     const link = within(cell).getByRole('link');
     expect(link).toHaveTextContent('11111111-2222-3333-4444-555555555555');
+  });
+});
+
+// #1215 (V21-LEG1-K2-02): the cluster cell displays the alias, but the filter
+// must send the UUID — the shape the VM, PVC and containers tables use
+// (#1003, #1208). The server resolves a non-UUID include value as an
+// org-scoped, case-insensitive alias *substring* and unions every match
+// (`internal/api/cluster_filter_predicate.go`, #947), so an alias filter
+// widens the table instead of narrowing it.
+describe('OptimizationsHcpDataTable cluster filter (#1215)', () => {
+  test('the cluster cell shows the alias and the filter sends the UUID', async () => {
+    const onFilterAdded = jest.fn();
+    renderTable(
+      [
+        {
+          ...baseItem,
+          cluster_alias: 'demo-special',
+          container: 'kube-apiserver',
+          hosted_cluster_id: undefined,
+          management: true,
+          project: 'clusters-demo-mgmt',
+        },
+      ],
+      onFilterAdded
+    );
+    await waitFor(() => screen.getByText('clusters-demo-mgmt'));
+
+    const link = screen.getByRole('link', { name: 'demo-special' });
+    expect(link).toHaveTextContent('demo-special');
+
+    fireEvent.click(link);
+
+    await waitFor(() => expect(onFilterAdded).toHaveBeenCalledTimes(1));
+    // The regression marker: the alias reached `filter[cluster]`, which the
+    // server resolves as a substring union (#947).
+    expect(onFilterAdded).toHaveBeenCalledWith({ type: 'cluster', value: 'mgmt-uuid' });
+  });
+
+  test('a row without an alias labels and filters on its UUID', async () => {
+    const onFilterAdded = jest.fn();
+    renderTable(
+      [
+        {
+          ...baseItem,
+          cluster_alias: undefined,
+          container: 'kube-apiserver',
+          hosted_cluster_id: undefined,
+          management: true,
+          project: 'clusters-demo-mgmt',
+        },
+      ],
+      onFilterAdded
+    );
+    await waitFor(() => screen.getByText('clusters-demo-mgmt'));
+
+    const link = screen.getByRole('link', { name: 'mgmt-uuid' });
+    expect(link).toHaveTextContent('mgmt-uuid');
+
+    fireEvent.click(link);
+
+    await waitFor(() => expect(onFilterAdded).toHaveBeenCalledTimes(1));
+    expect(onFilterAdded).toHaveBeenCalledWith({ type: 'cluster', value: 'mgmt-uuid' });
   });
 });

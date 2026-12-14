@@ -37,9 +37,9 @@ import { OptimizationsContainersDataTable } from './optimizationsContainersDataT
 
 // #1208 (V21-LEG1-K2-02): the cluster cell displays the alias, but the filter
 // must send the UUID — the shape the VM and PVC tables already use (#1003).
-// The server resolves a non-UUID include value as an org-scoped, case-sensitive
-// *substring* and unions every match (#947), so an alias filter widens the
-// table to every cluster whose alias contains it instead of narrowing it.
+// The server resolves a non-UUID include value as an org-scoped,
+// case-insensitive *substring* and unions every match (#947), so an alias
+// filter widens the table to every cluster whose alias contains it.
 const renderTable = (data: any[], onFilterAdded = jest.fn()) =>
   render(
     <IntlProvider locale="en" messages={messages.en}>

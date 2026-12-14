@@ -27,15 +27,13 @@ const DIRECT_UUID = /(?:item\.)?cluster_uuid\b/;
 /**
  * Sites that still filter on the alias, with the issue that owns the repair.
  *
- * Two tables are in this state today and are fixed outside #1208 (#1215). The
- * entry asserts the site *still* draws the alias, so repairing one without
- * deleting its entry fails here: the debt cannot silently outlive the fix, and
- * it cannot grow unnoticed because every other site is held to the UUID.
+ * Empty today: #1215 repaired the last two (HCP and namespaces), so every site
+ * reaches the UUID and the strict case holds all of them. Add an entry only
+ * with the issue that owns the repair — the debt case then asserts the alias
+ * explicitly, so an entry cannot outlive the defect, and it cannot grow
+ * unnoticed because every other site is held to the UUID.
  */
-const KNOWN_ALIAS_FILTER_DEBT: Record<string, string> = {
-  'optimizationsHcpTable/optimizationsHcpDataTable.tsx': '#1215',
-  'optimizationsNamespacesTable/optimizationsNamespacesDataTable.tsx': '#1215',
-};
+const KNOWN_ALIAS_FILTER_DEBT: Record<string, string> = {};
 
 /**
  * Resolves the filter expression to the source it is drawn from.
@@ -69,9 +67,7 @@ function listSources(dir: string, prefix = ''): string[] {
   return out.sort();
 }
 
-const sources = new Map(
-  listSources(TABLE_DIR).map(rel => [rel, fs.readFileSync(path.join(TABLE_DIR, rel), 'utf8')])
-);
+const sources = new Map(listSources(TABLE_DIR).map(rel => [rel, fs.readFileSync(path.join(TABLE_DIR, rel), 'utf8')]));
 
 const sites = [...sources].flatMap(([rel, source]) =>
   [...source.matchAll(CLUSTER_FILTER)].map(match => {
@@ -79,6 +75,10 @@ const sites = [...sources].flatMap(([rel, source]) =>
     return { expr, rel, resolved: resolveSource(source, expr) };
   })
 );
+
+// The debt half of the tripwire (see KNOWN_ALIAS_FILTER_DEBT). Computed once:
+// Jest refuses `it.each([])`, so its length decides whether the case exists.
+const debtSites = sites.filter(site => KNOWN_ALIAS_FILTER_DEBT[site.rel]);
 
 describe('optimizations cluster filter value (#1208)', () => {
   it('scans every table that filters by cluster', () => {
@@ -88,27 +88,26 @@ describe('optimizations cluster filter value (#1208)', () => {
     expect(sites.length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(sites.filter(site => !KNOWN_ALIAS_FILTER_DEBT[site.rel]))(
-    '$rel sends the UUID ($expr)',
-    ({ resolved }) => {
-      // An unresolvable expression is a failure, not a pass: the tripwire
-      // cannot vouch for a value it could not trace back to a field.
-      expect(resolved).not.toBeNull();
-      expect(resolved).toMatch(DIRECT_UUID);
-      expect(resolved).not.toContain('cluster_alias');
-    }
-  );
+  it.each(sites.filter(site => !KNOWN_ALIAS_FILTER_DEBT[site.rel]))('$rel sends the UUID ($expr)', ({ resolved }) => {
+    // An unresolvable expression is a failure, not a pass: the tripwire
+    // cannot vouch for a value it could not trace back to a field.
+    expect(resolved).not.toBeNull();
+    expect(resolved).toMatch(DIRECT_UUID);
+    expect(resolved).not.toContain('cluster_alias');
+  });
 
-  it.each(sites.filter(site => KNOWN_ALIAS_FILTER_DEBT[site.rel]))(
-    '$rel still draws the alias, as its debt entry records',
-    ({ rel, resolved }) => {
+  // Jest 30 refuses `it.each([])` — ".each called with an empty Array of table
+  // data" — so the debt case is registered only while debt exists. The strict
+  // case above is the ratchet either way: it covers every site.
+  if (debtSites.length > 0) {
+    it.each(debtSites)('$rel still draws the alias, as its debt entry records', ({ rel, resolved }) => {
       // Deliberately asserting the bug: fixing the site without dropping its
       // entry must fail here, so the list cannot outlive the defect.
       expect(resolved).not.toBeNull();
       expect(resolved).toContain('cluster_alias');
       expect(KNOWN_ALIAS_FILTER_DEBT[rel]).toMatch(/^#\d+$/);
-    }
-  );
+    });
+  }
 
   it('lists only real, still-alias-filtering sites as debt', () => {
     const scanned = sites.map(site => site.rel);
